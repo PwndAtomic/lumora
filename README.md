@@ -1,6 +1,10 @@
 # Lumora
 
+![Lumora](logo.svg)
+
 A modern, minimalist flashcard study app inspired by Quizlet. Zero dependencies, runs fully in the browser, data is stored locally.
+
+**Live:** https://pwndatomic.github.io/lumora-flash-7k2q/
 
 ## Features
 - Create, edit, duplicate, delete, import and export sets (JSON)
@@ -10,7 +14,7 @@ A modern, minimalist flashcard study app inspired by Quizlet. Zero dependencies,
 - Learn (multiple choice with retries), Write, Match (timed) and Test modes
 - Star cards and study starred only
 - Streaks, daily stats, weekly chart, mastery progress
-- Dark mode, rounded UI, animations, confetti, keyboard shortcuts, responsive, reduced-motion support
+- Dark mode, rounded UI, animations, confetti, keyboard shortcuts, responsive, installable (PWA manifest)
 
-## Run
-Open `index.html` or enable GitHub Pages (Settings > Pages > main / root).
+## Run locally
+Open `index.html` in a browser.
