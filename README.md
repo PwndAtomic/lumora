@@ -18,3 +18,12 @@ A modern, minimalist flashcard study app inspired by Quizlet. Zero dependencies,
 
 ## Run locally
 Open `index.html` in a browser.
+
+## Backup and offline
+Export individual sets or use Backup on the home page to include all sets and study statistics. Importing a full backup replaces local data after confirmation. The app caches its shell after a successful online visit. Account sign-in requires an internet connection and does not synchronise cards.
+
+## Optional email login
+Create a Supabase project and enable email magic links. In `auth-config.js`, provide its HTTPS project URL and public publishable key or legacy anon key. Never commit a secret or service-role key. Set the Supabase Site URL and permitted redirect URL to `https://pwndatomic.github.io/lumora-flash-7k2q/`. The public configuration intentionally ships empty. Login stays disabled until configured. The account feature does not upload, sync or protect the local flashcards. Configure SMTP and check provider limits before expecting public traffic.
+
+## Data
+Sets and history are held in browser localStorage. Browsers can clear local storage, so keep backups. Import validates JSON before changing the collection and preserves scheduling fields on set import.
