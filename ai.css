@@ -1,0 +1,27 @@
+.generator{width:min(100%,780px);margin:0 auto 5rem;display:grid;gap:16px;overflow-wrap:anywhere}
+.generator [hidden]{display:none!important}
+.generator fieldset,.generator article{min-inline-size:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:clamp(14px,3vw,24px);display:grid;gap:14px}
+.generator article fieldset{border:0;padding:0;gap:6px}
+.generator label,.generator legend{display:grid;gap:7px;font-size:.925rem;font-weight:550;min-width:0}
+.generator legend{padding-bottom:8px}
+.generator input,.generator textarea,.generator select{max-inline-size:100%;min-width:0;accent-color:var(--brand);font:inherit}
+.generator .input{width:100%;background:var(--surface-soft);color:var(--ink);border:1px solid var(--line);border-radius:var(--control);padding:11px;min-height:44px;font-weight:400}
+.generator textarea{resize:vertical;line-height:1.55}
+.generator [type=file]::file-selector-button{border:1px solid var(--line);background:var(--surface-soft);color:var(--ink);cursor:pointer;padding:12px;border-radius:var(--control);margin-inline-end:12px}
+.generator .ai-row,.generator .ai-row label,.generator #ai-list label,.generator .ai-option{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.generator .ai-option{flex-wrap:nowrap}
+.generator input:is([type=checkbox],[type=radio]){width:19px;height:19px;flex-shrink:0}
+.generator .ai-row label,.generator #ai-list label,.generator summary,.generator .btn{min-height:44px;cursor:pointer}
+.generator summary{color:var(--brand);padding-block:10px}
+.generator #ai-list{max-height:260px;overflow:auto}
+.generator #ai-list label{flex-wrap:nowrap}
+.generator :focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.generator progress{accent-color:var(--brand);width:min(180px,100%)}
+.generator :is(output,small,blockquote,#ai-status){color:var(--muted);line-height:1.55}
+.generator :empty:is(p,small,div){display:none}
+.generator #ai-error{font-weight:600}
+.generator article,.generator #ai-review>label,.generator #ai-review>p{margin-block:16px}
+.generator article .ai-row{justify-content:space-between}
+.generator .btn:disabled{opacity:.5;cursor:default}
+.generator>*,.generator fieldset>*,.generator article>*{min-width:0}
+@media(max-width:640px){.generator .input{font-size:16px}.generator .ai-row .btn{flex:auto}.generator #ai-go{flex:1 1 50%}}

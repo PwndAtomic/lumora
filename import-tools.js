@@ -144,6 +144,10 @@
   const heading=el('div','import-heading');
   const h=el('div');h.append(el('h1','',append?'Add cards in bulk':'Import flashcards'),el('p','muted',append?'Preview and edit cards before adding them to your draft.':'Bring a set in from a file, spreadsheet, or shared link. Nothing is saved until you confirm.'));
   const back=btn(append?'Close':'Back to sets','btn ghost');back.onclick=()=>opts.onCancel?.();heading.append(h,back);panel.append(heading);
+  if(!append&&!opts.token){
+   const generator=el('a','btn',window.aiLabels()[0]);
+   generator.href='#/import/ai';generator.dataset.aiLink='';panel.append(generator)
+  }
   const drop=el('div','import-dropzone');const label=el('label','btn primary','Choose file');const file=el('input');file.type='file';file.accept='.csv,.tsv,.txt,.json,text/csv,text/tab-separated-values,text/plain,application/json';file.className='import-file-input';label.append(file);
   drop.append(el('strong','','Drop CSV, TSV, TXT or JSON here'),el('span','muted','Text up to 5 MB · JSON up to 12 MB · one file at a time'),label);panel.append(drop);
   const source=el('div','import-source'),paste=el('textarea','input');paste.rows=5;paste.placeholder='Term,Definition\nFemur,Thigh bone\n\nOr paste a Lumora share link…';

@@ -21,3 +21,6 @@ Export regular backups for important progress. A full backup restore replaces lo
 
 ## Hosting and privacy
 The Cloudflare build includes only referenced static assets and versions every script and stylesheet. Only `/api/*` invokes Pages Functions; study modes run locally in the browser. The service worker never caches account API responses. See [the audit](AUDIT.md) for recent improvements and remaining operational limits.
+
+## Study generator
+See [AI flashcards](AI.md) for local import, account drafts, optional Pages secrets, limits and provider checks.

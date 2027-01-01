@@ -1,3 +1,4 @@
+import {aiRoute} from '../../ai-router.mjs';
 /* Cloudflare Pages Functions. Private D1 binding; never expose tokens or DB credentials.
  * The browser derives a salted PBKDF2-SHA256 verifier (600,000 iterations) over HTTPS.
  * The server stores only a hash of the verifier, never the password or verifier itself.
@@ -134,6 +135,11 @@ export async function onRequest({request:req,env}){
  const path=new URL(req.url).pathname.replace(/\/$/,'');
  let stage='ROUTE';
  try{
+  if(path==='/api/ai'||path==='/api/ai/draft'){
+   stage='AI';
+   const account=await user(req,db);
+   return await aiRoute(req,env,account.id,path,{response,json,ApiError});
+  }
   if(path==='/api/health'&&req.method==='GET'){
    stage='HEALTH_CRYPTO';
    // Exercise the same crypto primitive as login/registration, without creating an account.
@@ -144,6 +150,8 @@ export async function onRequest({request:req,env}){
    stage='HEALTH_SCHEMA';
    // Validate every required table/column against the live binding; never read account data.
    await db.batch([
+    db.prepare('SELECT user_id,rev,data FROM ai_draft WHERE 0'),
+    db.prepare('SELECT k,used,expires,owner FROM ai_meter WHERE 0'),
     db.prepare('SELECT id,username,salt,verifier_hash,created_at FROM accounts WHERE 0'),
     db.prepare('SELECT token_hash,user_id,expires_at FROM sessions WHERE 0'),
     db.prepare('SELECT key,bucket,count FROM auth_limits WHERE 0'),
@@ -151,7 +159,7 @@ export async function onRequest({request:req,env}){
     db.prepare('SELECT key,value FROM auth_settings WHERE 0'),
     db.prepare('SELECT id,user_id,title,snapshot,content_hash,created_at FROM shared_folders WHERE 0')
    ]);
-   return response(req,{ok:true,service:'lumora-d1',revision:5,authCrypto:true,authHmac:true,passwordChange:true,stateGuards:true,folderShares:true})
+   return response(req,{ok:true,service:'lumora-d1',revision:5,authCrypto:true,authHmac:true,passwordChange:true,stateGuards:true,folderShares:true,aiDrafts:true})
   }
 
   if(path==='/api/folders'&&req.method==='POST'){

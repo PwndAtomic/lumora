@@ -66,5 +66,24 @@ for file in sorted(parser.files):
         assets.append(file+"?v="+VERSION)
     elif file.endswith(".svg") and file not in assets: assets.append(file)
 (DIST/"shell-manifest.json").write_text(json.dumps({"version":VERSION,"assets":list(dict.fromkeys(assets))},separators=(",",":"))+"\n")
+# Lazy modules stay outside the service worker install manifest.
+import base64, hashlib, subprocess, tarfile, tempfile
+for name in ('ai-ui.mjs','ai-files.mjs','ai-core.mjs'):
+    shutil.copyfile(ROOT/name,DIST/name)
+for name in ('app.js','ai-ui.mjs'):
+    asset=DIST/name
+    asset.write_text(re.sub(r'(\./ai-[a-z]+\.mjs)',r'\g<1>?v='+VERSION,asset.read_text()))
+with tempfile.TemporaryDirectory() as work:
+    subprocess.run(['npm','pack','--silent','--ignore-scripts','pdfjs-dist@5.4.624'],cwd=work,check=True,timeout=120)
+    package=pathlib.Path(work)/'pdfjs-dist-5.4.624.tgz'
+    integrity=base64.b64encode(hashlib.sha512(package.read_bytes()).digest()).decode()
+    if integrity!='sm6TxKTtWv1Oh6n3C6J6a8odejb5uO4A4zo/2dgkHuC0iu8ZMAXOezEODkVaoVp8nX1Xzr+0WxFJJmUr45hQzg==':
+        raise ValueError('Unexpected PDF.js package')
+    with tarfile.open(package) as archive:
+        for name in ('pdf.min.mjs','pdf.worker.min.mjs','LICENSE'):
+            src='package/'+('build/' if name!='LICENSE' else '')+name
+            (DIST/(name if name!='LICENSE' else 'pdfjs-LICENSE.txt')).write_bytes(archive.extractfile(src).read())
+
 sizes=[f.stat().st_size for f in DIST.rglob('*') if f.is_file()]
 print(f"Lumora static bundle: {len(sizes)} files, {sum(sizes)/1024:.1f} KiB; no API responses or legacy anatomy assets included.")
+

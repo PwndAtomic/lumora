@@ -45,3 +45,12 @@ CREATE TABLE IF NOT EXISTS shared_folders (
  UNIQUE(user_id,content_hash)
 );
 CREATE INDEX IF NOT EXISTS shared_folders_owner_idx ON shared_folders(user_id);
+
+CREATE TABLE IF NOT EXISTS ai_meter (
+ k TEXT PRIMARY KEY, used INTEGER NOT NULL, expires INTEGER NOT NULL, owner TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ai_expiry ON ai_meter(expires);
+CREATE TABLE IF NOT EXISTS ai_draft (
+ user_id TEXT PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,
+ rev INTEGER NOT NULL, data TEXT NOT NULL CHECK(length(CAST(data AS BLOB))<=900000)
+);

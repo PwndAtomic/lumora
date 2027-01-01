@@ -23,15 +23,17 @@
   set(AUTH,JSON.stringify(s));return s
  }
  class ApiError extends Error{constructor(status,message){super(message);this.status=status}}
- async function request(path,{method='GET',body,token}={}){
+ async function request(path,{method='GET',body,token,signal}={}){
   if(!enabled)throw Error('Cloud accounts are not connected');
-  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),method==='PUT'?60000:15000);
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),path.startsWith('/api/ai')?48000:method==='PUT'?60000:15000);
+  const cancel=()=>controller.abort();
+  if(signal?.aborted)cancel();else signal?.addEventListener('abort',cancel,{once:true});
   try{
    const r=await fetch(endpoint+path,{method,signal:controller.signal,credentials:'omit',cache:'no-store',headers:{...(body===undefined?{}:{'Content-Type':'application/json'}),...(token?{Authorization:'Bearer '+token}:{})},...(body===undefined?{}:{body:JSON.stringify(body)})});
    const t=await r.text(),d=parse(t,t);
    if(!r.ok)throw new ApiError(r.status,(typeof d==='object'&&(d?.error||d?.message))||('Server returned '+r.status));
    return d
-  }finally{clearTimeout(timer)}
+  }finally{clearTimeout(timer);signal?.removeEventListener('abort',cancel)}
  }
  async function authed(path,opts={}){
   const {expectedUser,...requestOptions}=opts;
@@ -241,5 +243,8 @@
   if(prepared.pending)schedule(100);
   return sync
  }
- window.LumoraCloud={enabled,signIn,signUp,changePassword,restore,signOut,prepare,startSync,folderCreate:(id,body)=>authed('/api/folders',{method:'POST',body,expectedUser:id}),folderList:id=>authed('/api/folders',{expectedUser:id}),folderRevoke:(id,shareId)=>authed('/api/folders/'+shareId,{method:'DELETE',expectedUser:id}),folderRead:shareId=>request('/api/folders/'+shareId)};
+ window.LumoraCloud={enabled,
+  ai:(expectedUser,suffix,opts={})=>authed('/api/ai'+suffix,{...opts,expectedUser}),
+  isCurrent:id=>readSession()?.user.id===id,
+  signIn,signUp,changePassword,restore,signOut,prepare,startSync,folderCreate:(id,body)=>authed('/api/folders',{method:'POST',body,expectedUser:id}),folderList:id=>authed('/api/folders',{expectedUser:id}),folderRevoke:(id,shareId)=>authed('/api/folders/'+shareId,{method:'DELETE',expectedUser:id}),folderRead:shareId=>request('/api/folders/'+shareId)};
 })();

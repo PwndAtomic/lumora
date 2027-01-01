@@ -40,7 +40,7 @@
  <section class="ll-hero" aria-labelledby="ll-title">
  <div class="ll-hero-content">
  <h1 id="ll-title">Make studying<br><em class="ll-script">time well spent.</em></h1><p class="ll-lead">Turn your notes into flashcards, practise what you know and build confidence for your next exam. Everything you need to study, in one place.</p>
- <div class="ll-actions"><a class="ll-btn ll-primary" href="#/sets">Start studying ${icon('arrow')}</a><a class="ll-btn ll-secondary" href="#/import">Import a set</a></div>
+ <div class="ll-actions"><a class="ll-btn ll-primary" href="#/sets">Start studying ${icon('arrow')}</a><a class="ll-btn ll-secondary" href="#/import">Import a set</a><a class="ll-btn ll-secondary" data-ai-link href="#/import/ai">${window.aiLabels()[0]}</a></div>
  <p class="ll-note">${icon('check')} No account required to get started. <a href="#/signin">Sign in</a> to sync.</p></div>
  <div class="ll-preview" aria-label="Interactive demo of a Lumora flashcard"><div class="ll-preview-top"><span class="ll-preview-brand"><img src="favicon.svg" alt="">Flashcards</span><span class="ll-counter"><span data-ll-index>1</span> / 3</span></div>
  <div class="ll-meter" aria-hidden="true"><span data-ll-progress></span></div>
