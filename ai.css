@@ -29,3 +29,43 @@
 .generator .ai-ocr-settings .ai-option{grid-column:1/-1}
 .generator #ai-ocr-notice{margin:0}
 @media(max-width:540px){.generator .ai-ocr-settings{grid-template-columns:1fr}}
+
+/* The generator lives inside the normal editor; the same set title and save action apply. */
+#editor-ai-slot:has(.editor-ai-host[hidden]){display:none}
+.editor-ai-host[hidden]{display:none!important}
+.editor-ai-host{min-width:0}
+.editor-ai-host .generator{width:100%;margin:0;padding:clamp(12px,2.4vw,20px);border:1px solid var(--line);border-radius:var(--r);background:var(--surface-soft);gap:12px}
+.generator .ai-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.generator .ai-heading h2{margin:0;font-size:1.2rem}
+.generator #ai-input{border:0;background:transparent;padding:0;gap:12px}
+.generator .ai-drop{border:1px dashed var(--line);background:var(--surface);border-radius:var(--r);padding:16px;justify-items:start;gap:8px;cursor:pointer}
+.generator .ai-drop.drag-active{background:var(--hover-fill);border-color:var(--brand)}
+.generator .ai-drop input{width:100%}
+.generator #ai-text{background:var(--surface);min-height:120px}
+.generator #ai-ocr-options,.generator #ai-parts{border-bottom:1px solid var(--line)}
+.generator .ai-local,.generator .ai-cloud{background:var(--surface);padding:12px;border:1px solid var(--line);border-radius:var(--control);display:grid;gap:7px}
+.generator .ai-local .ai-option,.generator .ai-cloud .ai-option{min-height:44px}
+.generator .ai-service-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:4px 12px}
+.generator .ai-service-grid .ai-option{font-weight:500;overflow-wrap:anywhere}
+.generator #ai-select-wrap{border-bottom:1px solid var(--line)}
+.generator #ai-go{min-width:130px}
+.generator #ai-progress{flex:1;min-width:100px}
+.generator #ai-review{border-top:1px solid var(--line);padding-top:12px}
+.generator #ai-review>h2{font-size:1.2rem;margin:0}
+.generator #ai-review>p{margin:6px 0}
+.generator #ai-review article{margin:10px 0;padding:12px}
+.generator #ai-review article textarea,.generator #ai-review article input.input{background:var(--surface-soft)}
+.generator #ai-review #ai-save{margin-inline-start:auto}
+.generator #ai-error{color:var(--bad);margin:0}
+.generator #ai-status{margin:0}
+#editor-ai.selected{background:var(--hover-fill);border-color:var(--brand);color:var(--brand)}
+@media(max-width:600px){
+ .editor-ai-host .generator{padding:10px}
+ .generator .ai-service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .generator #ai-review #ai-save{margin:0;flex:1 1 100%}
+ .generator .ai-heading .btn{flex-shrink:0}
+ .generator .ai-drop{padding:12px}
+}
+.generator .ai-quiz-details{border-top:1px solid var(--line);padding-top:2px}
+.generator .ai-quiz-details[open]{display:grid;gap:8px}
+.generator article>label input[data-answer]{border-color:color-mix(in srgb,var(--brand) 35%,var(--line))}
