@@ -66,7 +66,10 @@ async function authLimit(db,req,username,registration=false){
 }
 async function sessionFor(db,account){
  const token=random(32),hash=await digest(token),expires=now()+SESSION_SECONDS;
- await db.prepare('INSERT INTO sessions(token_hash,user_id,expires_at) VALUES(?,?,?)').bind(hash,account.id,expires).run();
+ // Bind issuance to the verified credential version so an in-flight sign-in
+ // using a password that was just changed cannot create a new live session.
+ const issued=await db.prepare('INSERT INTO sessions(token_hash,user_id,expires_at) SELECT ?,id,? FROM accounts WHERE id=? AND salt=? AND verifier_hash=?').bind(hash,expires,account.id,account.salt,account.verifier_hash).run();
+ if(issued.meta?.changes!==1)throw new ApiError(401,'Password changed. Please sign in again.');
  if(Math.random()<.03)await db.prepare('DELETE FROM sessions WHERE expires_at < ?').bind(now()).run().catch(()=>{});
  return {access_token:token,expires_at:expires,user:{id:account.id,username:account.username,user_metadata:{name:account.username}}}
 }
@@ -103,7 +106,7 @@ export async function onRequest({request:req,env}){
     db.prepare('SELECT user_id,state,revision,updated_at FROM progress WHERE 0'),
     db.prepare('SELECT key,value FROM auth_settings WHERE 0')
    ]);
-   return response(req,{ok:true,service:'lumora-d1',revision:3,authCrypto:true,authHmac:true})
+   return response(req,{ok:true,service:'lumora-d1',revision:4,authCrypto:true,authHmac:true,passwordChange:true})
   }
   if(path==='/api/auth/challenge'&&req.method==='POST'){
    const body=await json(req),username=normalize(body?.username);
@@ -127,7 +130,7 @@ export async function onRequest({request:req,env}){
    const result=await db.prepare('INSERT OR IGNORE INTO accounts(id,username,salt,verifier_hash,created_at) VALUES(?,?,?,?,?)').bind(id,username,salt,hash,now()).run();
    if(!result.meta?.changes)throw new ApiError(409,'This username is already taken');
    stage='AUTH_SESSION';
-   return response(req,await sessionFor(db,{id,username}),201)
+   return response(req,await sessionFor(db,{id,username,salt,verifier_hash:hash}),201)
   }
   if(path==='/api/auth/login'&&req.method==='POST'){
    const body=await json(req),username=normalize(body?.username),verifier=body?.verifier;
@@ -143,6 +146,26 @@ export async function onRequest({request:req,env}){
    if(!row||!ok)throw new ApiError(401,'Wrong username or password');
    stage='AUTH_SESSION';
    return response(req,await sessionFor(db,row))
+  }
+  if(path==='/api/auth/password'&&req.method==='POST'){
+   stage='AUTH_PASSWORD';
+   const a=await user(req,db),body=await json(req);
+   const current=body?.currentVerifier,salt=body?.salt,verifier=body?.verifier;
+   if(!validHex(current,64)||!validHex(salt,32)||!validHex(verifier,64))throw new ApiError(400,'Invalid password details');
+   await authLimit(db,req,a.username);
+   const account=await db.prepare('SELECT salt,verifier_hash FROM accounts WHERE id=?').bind(a.id).first();
+   const oldHash=await digest('lumora-v1:'+(account?.salt||'0'.repeat(32))+':'+current);
+   if(!account||!same(oldHash,account.verifier_hash))throw new ApiError(401,'Current password is incorrect');
+   if(salt===account.salt)throw new ApiError(400,'Choose a fresh password');
+   const newHash=await digest('lumora-v1:'+salt+':'+verifier);
+   // Change credentials and revoke other sessions in one D1 transaction. The
+   // account's immutable ID, username, progress row and current session stay intact.
+   const changed=await db.batch([
+    db.prepare('UPDATE accounts SET salt=?,verifier_hash=? WHERE id=? AND salt=? AND verifier_hash=? AND EXISTS (SELECT 1 FROM sessions WHERE token_hash=? AND user_id=? AND expires_at>?)').bind(salt,newHash,a.id,account.salt,account.verifier_hash,a.tokenHash,a.id,now()),
+    db.prepare('DELETE FROM sessions WHERE user_id=? AND token_hash<>? AND EXISTS (SELECT 1 FROM accounts WHERE id=? AND salt=? AND verifier_hash=?)').bind(a.id,a.tokenHash,a.id,salt,newHash)
+   ]);
+   if(changed[0]?.meta?.changes!==1)throw new ApiError(409,'Password changed elsewhere. Please sign in again.');
+   return response(req,{ok:true})
   }
   if(path==='/api/auth/logout'&&req.method==='POST'){
    stage='AUTH_LOGOUT';

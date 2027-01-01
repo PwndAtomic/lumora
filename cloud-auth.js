@@ -62,6 +62,20 @@
   const salt=hex(crypto.getRandomValues(new Uint8Array(16))),proof=await verifier(password,salt);
   return remember(await request('/api/auth/register',{method:'POST',body:{username,salt,verifier:proof}}))
  }
+ async function changePassword(userId,currentPassword,newPassword){
+  const s=readSession();
+  if(!s||s.user.id!==userId||typeof s.user.username!=='string')throw new ApiError(401,'Please sign in again');
+  if(typeof currentPassword!=='string'||!currentPassword||currentPassword.length>256)throw Error('Enter your current password');
+  if(typeof newPassword!=='string'||newPassword.length<8||newPassword.length>256)throw Error('Use a new password of 8–256 characters');
+  if(currentPassword===newPassword)throw Error('Choose a different new password');
+  const challenge=await request('/api/auth/challenge',{method:'POST',body:{username:s.user.username}});
+  if(challenge?.iterations!==600000)throw Error('Account server is not ready');
+  const salt=hex(crypto.getRandomValues(new Uint8Array(16)));
+  const [currentVerifier,newVerifier]=await Promise.all([verifier(currentPassword,challenge.salt),verifier(newPassword,salt)]);
+  if(readSession()?.access_token!==s.access_token)throw new ApiError(401,'Account changed in another tab');
+  const result=await authed('/api/auth/password',{method:'POST',expectedUser:userId,body:{currentVerifier,salt,verifier:newVerifier}});
+  if(result?.ok!==true)throw Error('Password could not be changed');
+ }
  async function restore(){return {session:readSession(),recovery:false}}
  async function signOut(){const s=readSession();try{if(s&&navigator.onLine!==false)await request('/api/auth/logout',{method:'POST',token:s.access_token})}catch{}finally{if(!s||readSession()?.access_token===s.access_token)del(AUTH)}}
  const safeKeys=o=>Object.keys(o||{}).filter(k=>!['__proto__','prototype','constructor'].includes(k));
@@ -190,5 +204,5 @@
   if(prepared.pending)schedule(100);
   return sync
  }
- window.LumoraCloud={enabled,signIn,signUp,restore,signOut,prepare,startSync};
+ window.LumoraCloud={enabled,signIn,signUp,changePassword,restore,signOut,prepare,startSync};
 })();

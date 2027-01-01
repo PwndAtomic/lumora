@@ -36,12 +36,21 @@
    }
    localStorage.removeItem(SK);if(configured&&key==='guest')sessionStorage.setItem(CHOICE,'1');location.reload()
   };
-  chip.append(av,nm);
+  if(key==='guest')chip.append(av,nm);
+  else{const account=document.createElement('a');account.className='lumora-account-link';account.href='#/account';account.title='Account settings';account.setAttribute('aria-label','Account settings');account.append(av,nm);chip.append(account)}
   if(prepared){chip.append(status);sync=cloud.startSync(prepared,s=>{last=s;status.textContent=s.text;status.title=s.conflict?'Click to reload and merge device changes':'Click to sync now';status.dataset.pending=String(s.pending)});status.onclick=()=>last?.conflict?location.reload():sync.flush()}
   else if(configured&&key!=='guest'){const btn=document.createElement('button');btn.className='btn ghost';btn.textContent='Online account';btn.onclick=chooseCloud;chip.append(btn)}
   chip.append(out);$('header').insertBefore(chip,$('#th'));
-  window.LumoraAccount={isGuest:key==='guest',open(){if(key==='guest')out.click()}};
-  const sc=document.createElement('script');sc.src='app.js?v=20270101k';document.body.append(sc)
+  async function changePassword(current,next){
+   if(prepared)return cloud.changePassword(prepared.session.user.id,current,next);
+   if(key==='guest')throw Error('Please sign in first');
+   const before=users()[key];if(!before||await hash(current,before.salt)!==before.hash)throw Error('Current password is incorrect');
+   const salt=rnd(),nextHash=await hash(next,salt),latest=users();
+   if(latest[key]?.hash!==before.hash)throw Error('Password changed elsewhere. Please reload.');
+   latest[key]={...latest[key],salt,hash:nextHash};saveUsers(latest);
+  }
+  window.LumoraAccount={isGuest:key==='guest',open(){if(key==='guest')out.click();else location.hash='#/account'},render(app){if(window.LumoraAccountSettings)window.LumoraAccountSettings.mount(app,{label,guest:key==='guest',online:!!prepared,changePassword,onSignIn:()=>out.click()});else{app.className='simple-home';app.innerHTML='<section class="empty-sets"><h2>Account settings unavailable</h2><p>Reload Lumora to update the app.</p><a class="btn" href="#/">Back to sets</a></section>'}}};
+  const sc=document.createElement('script');sc.src='app.js?v=20270101p';document.body.append(sc)
  }
  function panel(content){
   const before=$('.auth');if(before)before.remove();

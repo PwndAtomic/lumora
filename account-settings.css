@@ -1,0 +1,20 @@
+/* Account settings, scoped to this page and its header entry. */
+.lumora-account-link{display:flex;align-items:center;gap:6px;min-height:44px;min-width:44px;text-decoration:none;color:var(--ink);border-radius:var(--control);padding:3px 6px}
+.lumora-account-link:hover{background:var(--bg)}
+.lumora-account-link:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.lumora-account .lumora-account-link .avatar{display:grid}
+.account-settings{max-width:760px;margin:0 auto}
+.account-settings-card{display:grid;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,4vw,30px)}
+.account-settings-card h2{font-size:clamp(1.15rem,3vw,1.35rem);margin:0}
+.account-profile{display:flex;align-items:center;gap:12px}
+.account-profile>div{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}
+.account-settings-card hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+.account-settings-card p{line-height:1.55;font-size:.92rem;margin:0}
+.account-password-form{display:grid;gap:12px}
+.account-password-form label{display:grid;gap:5px;font-weight:600;font-size:.9rem}
+.account-password-form .input{width:100%;min-height:48px;font-size:16px}
+.account-password-form input[hidden]{display:none}
+.account-password-form [type=submit]{justify-self:start;min-height:44px}
+.account-password-message{min-height:1.25em;color:var(--bad);overflow-wrap:anywhere}
+.account-password-message.success{color:var(--good,#22a06b)}
+@media(max-width:600px){.lumora-account-link{padding:3px;justify-content:center}.account-settings-card{gap:12px}.account-password-form [type=submit]{width:100%;justify-content:center}}
