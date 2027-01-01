@@ -15,7 +15,7 @@ function init(){
  async function share(s){
   if(!window.CompressionStream){downloadJson(s,(s.title||'lumora-set')+'.json');return}
   try{
-   const data=enc.encode(JSON.stringify(s.cards.some(c=>c.atlas||window.LumoraAnatavio?.chapters(c).length)?{title:s.title,desc:s.desc,atlasSource:s.atlasSource,cards:s.cards.map(c=>({t:c.t,d:c.d,...(c.atlas?{atlas:c.atlas}:{}),...(window.LumoraAnatavio?.chapterMeta(c)||{})}))}:{t:s.title,d:s.desc,c:s.cards.map(c=>[c.t,c.d])}));
+   const data=enc.encode(JSON.stringify(s.cards.some(c=>c.atlas||window.LumoraAnatavio?.chapters(c).length)?{title:s.title,desc:s.desc,atlasSource:s.atlasSource,cards:s.cards.map(c=>({t:c.t,d:c.d,...(c.atlas?{atlas:c.atlas}:{}),...(window.LumoraAnatavio?.chapterMeta(c)||{}),...(window.LumoraAnatavio?.studyMeta(c)||{})}))}:{t:s.title,d:s.desc,c:s.cards.map(c=>[c.t,c.d])}));
    const compressed=await transform(data,CompressionStream,300000);
    const link='https://uselumora.pages.dev/#/import/'+b64(compressed);
    if(navigator.share){try{await navigator.share({title:s.title,url:link});return}catch(e){if(e.name==='AbortError')return}}

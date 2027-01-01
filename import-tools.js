@@ -98,9 +98,9 @@
     const d=Array.isArray(c)?c[1]:c?.d??c?.definition??c?.back??c?.answer;
     let issue=(Array.isArray(c)&&c.length!==2)||c?.invalid||typeof t!=='string'||typeof d!=='string'?'Expected two text fields':'';
     const img=c?.image??c?.img??s.imgs?.[c?.id]??backup?.data?.imgs?.[c?.id];
-    const atlas=window.LumoraAnatavio?.cardMeta(c?.atlas);return row(typeof t==='string'?t:'',typeof d==='string'?d:'',k+1,issue,{...schedule(c),...(window.LumoraAnatavio?.chapterMeta(c)||{}),...(atlas?{atlas}:{})},img);
+    const atlas=window.LumoraAnatavio?.cardMeta(c?.atlas);return row(typeof t==='string'?t:'',typeof d==='string'?d:'',k+1,issue,{...schedule(c),...(window.LumoraAnatavio?.chapterMeta(c)||{}),...(window.LumoraAnatavio?.studyMeta(c)||{}),...(atlas?{atlas}:{})},img);
    });
-   const meta={};const atlasSource=window.LumoraAnatavio?.setMeta(s.atlasSource);if(atlasSource)meta.atlasSource=atlasSource;if(Array.isArray(s.chapterSelection))meta.chapterSelection=s.chapterSelection.map(v=>window.LumoraAnatavio?.normalizeHC(v)).filter(Boolean);
+   const meta={};const atlasSource=window.LumoraAnatavio?.setMeta(s.atlasSource);if(atlasSource)meta.atlasSource=atlasSource;if(s.courseLevel==='all'||s.courseLevel==='easy')meta.courseLevel=s.courseLevel;if(Array.isArray(s.chapterSelection))meta.chapterSelection=s.chapterSelection.map(v=>window.LumoraAnatavio?.normalizeHC(v)).filter(Boolean);
    if(typeof s.folder==='string')meta.folder=s.folder.slice(0,80);
    if(typeof s.lang==='string'&&/^[a-zA-Z0-9-]{0,40}$/.test(s.lang))meta.lang=s.lang;
    if(finite(s.best,0,10000000))meta.best=s.best;

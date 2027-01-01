@@ -16,6 +16,7 @@ function cardMeta(a){
 const CHAPTER_NAMES={'3':'Arm en hand · botten','4':'Arm en schouder · spieren','5':'Zenuwstelsel','6':'Lichaamswand','7':'Arm · plexus en zenuwen','8':'Been en voet · botten','9':'Been · spieren','10':'Been · plexus en zenuwen','11':'Hersenschedel','12':'Aangezichtsschedel','13':'Hoofd en hals','14':'Herhalingsronde'};
 function normalizeHC(value){const m=String(value??'').trim().match(/^(?:HC\s*)?(\d{1,2})$/i);return m&&+m[1]>0?String(+m[1]):null}
 function chapters(c){const values=[c?.hc,...(Array.isArray(c?.chapters)?c.chapters.slice(0,100):[])];return [...new Set(values.map(normalizeHC).filter(Boolean))].sort((a,b)=>+a-+b)}
+function studyMeta(c){return {...(c?.studyLevel==='easy'||c?.studyLevel==='hard'?{studyLevel:c.studyLevel}:{}),...(c?.studyKind==='identify'||c?.studyKind==='fact'?{studyKind:c.studyKind}:{})}}
 function chapterMeta(c){const list=chapters(c),hc=normalizeHC(c?.hc)||list[0];return list.length?{hc,chapters:list}:{}}
 function chapterLabel(id){return CHAPTER_NAMES[id]||'Hoofdstuk '+id}
 function setMeta(a){const id=sourceId(a?.sourceId),m=model(a?.modelSet);return a?.source==='anatavio'&&id&&m?{source:'anatavio',sourceId:id,modelSet:m}:null;}
@@ -49,7 +50,7 @@ function validateDeck(raw){
  const cards=raw.cards.map(c=>{
   if(!c||typeof c.t!=='string'||!c.t.trim()||c.t.length>10000||typeof c.d!=='string'||!c.d.trim()||c.d.length>30000)throw Error('Invalid card in Anatavio set.');
   const a=cardMeta(c.atlas);if(a&&a.modelSet!==meta.modelSet)throw Error('This set mixes unsupported model types.');
-  return {t:c.t,d:c.d,...chapterMeta(c),...(a?{atlas:a}:{})};
+  return {t:c.t,d:c.d,...chapterMeta(c),...studyMeta(c),...(/:course:/.test(meta.sourceId)?{studyKind:c.studyKind==='fact'?'fact':'identify'}:{}),...(a?{atlas:a}:{})};
  });
  return {title:raw.title.trim(),desc:typeof raw.desc==='string'?raw.desc.slice(0,5000):'',atlasSource:meta,cards};
 }
@@ -78,8 +79,11 @@ async function importDeck(hash,db,save,go,toast,host){
      const candidates=exact?[exact]:compatible;if(!candidates.length)return c;
      const current=chapters(c),all=[...new Set([...current,...candidates.flatMap(chapters)])].sort((a,b)=>+a-+b);
      const ref=candidates[0].atlas,atlas=(!c.atlas&&ref&&candidates.every(x=>JSON.stringify(x.atlas)===JSON.stringify(ref)))?ref:null;
-     if(!atlas&&JSON.stringify(current)===JSON.stringify(all))return c;
-     return {...c,...(atlas?{atlas}:{}),...(all.length?{hc:normalizeHC(c.hc)||all[0],chapters:all}:{})};
+     const levels=candidates.map(x=>x.studyLevel).filter(Boolean),kinds=candidates.map(x=>x.studyKind).filter(Boolean);
+     const studyLevel=c.studyLevel||(levels.includes('easy')?'easy':levels.includes('hard')?'hard':undefined);
+     const studyKind=c.studyKind||((kinds.length&&kinds.every(k=>k===kinds[0]))?kinds[0]:undefined);
+     if(!atlas&&JSON.stringify(current)===JSON.stringify(all)&&studyLevel===c.studyLevel&&studyKind===c.studyKind)return c;
+     return {...c,...(atlas?{atlas}:{}),...(all.length?{hc:normalizeHC(c.hc)||all[0],chapters:all}:{}),...(studyLevel?{studyLevel}:{}),...(studyKind?{studyKind}:{})};
    }
    if(same){const cards=same.cards.map(upgrade);if(cards.some((c,i)=>c!==same.cards[i])){const before=same.cards;same.cards=cards;if(!save()){same.cards=before;throw Error('Could not update the Anatavio references.');}toast('Anatavio chapters and 3D references updated')}else toast('Anatavio set is already in your library');go('set/'+same.id);return}
    // Upgrade only a clear match of an older, text-only Anatavio export. Retain all
@@ -128,12 +132,14 @@ function start(c,newSlot){
  }else if(ready){transmit()}else{status('loading');awaitModel()}
  measure();if(window.ResizeObserver){observer=new ResizeObserver(measure);observer.observe(slot)}
 }
-window.addEventListener('resize',measure,{passive:true});window.addEventListener('scroll',measure,{passive:true,capture:true});window.visualViewport?.addEventListener('resize',measure,{passive:true});
+window.addEventListener('resize',measure,{passive:true});window.addEventListener('scroll',measure,{passive:true,capture:true});
+const visualSize=()=>{if(window.visualViewport)document.documentElement.style.setProperty('--course-viewport-height',window.visualViewport.height+'px');measure()};
+window.visualViewport?.addEventListener('resize',visualSize,{passive:true});visualSize();
 function onFlip(c,swap,flipped){
  const cd=document.getElementById('cd');if(!cd?.classList.contains('atlas-card-flip'))return;
  cd.querySelector('.atlas-card-front').hidden=flipped;cd.querySelector('.atlas-card-back').hidden=!flipped;
  cd.setAttribute('aria-label',flipped?'Show question':'Reveal answer');const link=document.querySelector('.atlas-card-open');if(link)link.hidden=!flipped;
 }
 function unmount(){importCancel();destroy()}
-window.LumoraAnatavio={cardMeta,setMeta,chapterMeta,chapters,normalizeHC,chapterLabel,frontText,cardHTML,onFlip,start,conceal,unmount,importDeck,fullURL};
+window.LumoraAnatavio={cardMeta,setMeta,studyMeta,chapterMeta,chapters,normalizeHC,chapterLabel,frontText,cardHTML,onFlip,start,conceal,unmount,importDeck,fullURL};
 })();
