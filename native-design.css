@@ -1,0 +1,179 @@
+/* Lumora product styling. Load after all existing stylesheets.
+   One quiet surface system; keep functional layouts and 3D canvases intact. */
+:root{
+  --bg:#f7f7f9;--surface:#fff;--surface-soft:#fafafc;--ink:#22232b;
+  --muted:#646975;--line:#dedfe6;--brand:#5145c0;--brand2:#327790;
+  --accent:var(--brand);--focus:#5547c0;--hover-fill:#f1f0f8;--active-fill:#e9e7f7;
+  --r:12px;--control:9px;--sh:0 10px 24px #14172a12;--soft-shadow:0 1px 2px #14172a08;
+}
+[data-theme=dark]{
+  --bg:#14161b;--surface:#1d2027;--surface-soft:#23262e;--ink:#edeef2;
+  --muted:#a9adb9;--line:#353944;--brand:#b1a7ff;--brand2:#77bdcf;
+  --focus:#c6beff;--hover-fill:#2a293c;--active-fill:#35304b;
+  --sh:0 10px 24px #0004;--soft-shadow:0 1px 2px #0002;
+}
+html{scrollbar-gutter:stable}
+body{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.55;background:var(--bg);color:var(--ink)}
+body>header{gap:12px;padding-block:12px;max-width:1160px}
+body>header .logo{letter-spacing:-.025em;font-weight:720;min-width:0;margin:0;margin-inline-end:auto}
+body>header .logo img{flex:none}
+body>header .chip{margin:0;margin-inline-start:auto}
+body>header #th{border-radius:var(--control);box-shadow:none;background:transparent}
+body>header .btn{font-size:.875rem}
+main{max-width:1160px}
+#app h1,#app h2,#app h3{letter-spacing:-.025em}
+#app h1{font-weight:710}#app h2{font-weight:680}#app h3{font-weight:650}
+#app .btn,.btn,.mini,.input,.fchip{border-radius:var(--control);box-shadow:none}
+.btn.primary{background:#5145c0;border-color:#5145c0;color:#fff}
+.btn.primary:hover{background:#4438a7;border-color:#4438a7;color:#fff}
+.btn:not(.primary):not(.ghost):not(:disabled):hover,.mini:not(:disabled):hover{background:var(--hover-fill);border-color:var(--line)}
+.btn:focus-visible,.mini:focus-visible,.input:focus-visible,.fchip:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.btn:disabled,.mini:disabled{opacity:.52}
+#app .setcard,#app .mode,#app .stat,#app .item,#app .opt,#app .tq,#app .tile{box-shadow:none;border-radius:var(--r)}
+#app .setcard:hover,#app .mode:hover,#app .opt:hover,#app .tile:hover{transform:none;box-shadow:none}
+#app .pill{border-radius:5px;font-weight:620;font-size:.75rem;padding:3px 7px;background:var(--surface-soft);color:var(--muted);border:1px solid var(--line);white-space:normal}
+#app .fchip{border-radius:7px;background:var(--surface);min-height:44px}
+#app .fchip.on{color:var(--ink);background:var(--active-fill);border-color:var(--brand)}
+#app .prog{border:0;background:var(--line);height:5px;border-radius:3px}
+.simple-home .simple-hero{padding:10px 0 16px;margin:6px 0 18px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none}
+.simple-home .simple-hero h1{font-size:clamp(1.7rem,3.8vw,2.4rem);line-height:1.15;letter-spacing:-.032em}
+.simple-home .simple-hero p{font-size:.9rem}
+.simple-home .simple-stats{padding:10px 0 12px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;gap:12px 25px}
+.simple-home .simple-stats>span:first-child b{color:var(--ink)}
+.simple-home .simple-week>div{background:var(--surface);border-radius:7px}
+.simple-home .simple-sets{gap:12px}
+.simple-home .simple-sets .setcard{padding:17px;border-radius:12px;min-height:120px;gap:12px;background:var(--surface);transition:background .15s,border-color .15s}
+.simple-home .simple-sets .setcard h3{font-size:1.02rem;line-height:1.35;font-weight:660}
+.simple-home .simple-sets .setcard .meta{font-size:.8rem;margin-top:auto}
+.simple-home .empty-sets{border-color:var(--line);border-radius:12px;background:var(--surface);border-style:dashed}
+.simple-home .simple-atlas-link{border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;padding-block:10px}
+.simple-deck .simple-study-actions{padding:0;background:transparent;border:0;border-radius:0;margin-block:16px 20px;gap:10px}
+.simple-deck .simple-more-modes .mode{border-radius:10px;box-shadow:none}
+.simple-deck .set-more>div{inset-inline-end:0;right:auto;border-radius:10px;box-shadow:var(--sh)}
+.simple-deck .list{gap:4px}
+.simple-deck .list .item{border-radius:9px;padding-block:12px}
+.study .face{border-radius:14px;box-shadow:none}
+.study .face.back{background:var(--surface);border-color:var(--brand)}
+.study .tools{right:auto;inset-inline-end:10px}
+.study .tools .mini{border-radius:8px;box-shadow:none}
+#app .editor-panel{border-radius:var(--r);box-shadow:none}
+#app #rows .row{border-radius:10px;box-shadow:none}
+#app .cimg,#app .q .cimg,#app .thumb{border-radius:8px}
+#a.auth{backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.authcard{border-radius:16px;box-shadow:var(--sh);animation:none}
+.authcard .tabs{border-radius:9px}
+.authcard .tabs button{border-radius:6px}
+.authcard .tabs button.on{box-shadow:var(--soft-shadow)}
+.avatar{background:#5145c0;border-radius:8px}
+/* Editorial homepage: whitespace and rules instead of tinted hero/card walls. */
+main.lumora-landing{
+  max-width:1160px;padding-block:24px 54px;
+  --ll-accent:var(--brand);--ll-tint:var(--surface-soft);--ll-hero:transparent;
+  --ll-panel:var(--surface);--ll-border:var(--line);
+}
+[data-theme=dark] main.lumora-landing{--ll-accent:var(--brand);--ll-hero:transparent;--ll-tint:var(--surface-soft);--ll-panel:var(--surface);--ll-border:var(--line)}
+.lumora-landing .ll-hero{padding:clamp(32px,5vw,62px) 0 clamp(39px,6vw,72px);border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;gap:clamp(30px,6vw,88px);overflow:visible;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr)}
+.lumora-landing .ll-eyebrow,.lumora-landing .ll-kicker{background:none;border:0;border-radius:0;padding:0;letter-spacing:.065em;font-size:.74rem;line-height:1.35;font-weight:680;color:var(--muted);text-transform:uppercase}
+.lumora-landing .ll-eyebrow .ll-indicator{display:none}
+.lumora-landing .ll-indicator{box-shadow:none}
+#app.lumora-landing .ll-hero h1{font-size:clamp(2.5rem,5vw,4.0rem);font-weight:730;line-height:1.045;letter-spacing:-.047em;margin-block:14px 19px;overflow-wrap:anywhere;max-width:100%}
+#app.lumora-landing .ll-script{font-family:"Palatino Linotype",Palatino,Baskerville,Georgia,serif;font-weight:500;letter-spacing:-.046em;color:var(--ll-accent);display:inline;white-space:normal}
+.lumora-landing .ll-lead{font-size:1.04rem;line-height:1.65;max-width:43ch;color:var(--muted)}
+.lumora-landing .ll-actions{gap:9px;margin-block-start:23px}
+.lumora-landing .ll-btn{border-radius:9px;min-height:47px;font-weight:640;font-size:.94rem;white-space:normal;text-align:center;padding:11px 17px}
+.lumora-landing .ll-primary{background:#5145c0;border-color:#5145c0;color:white}
+.lumora-landing .ll-primary:hover{background:#4438a7;border-color:#4438a7;color:white}
+.lumora-landing .ll-secondary{background:transparent;border-color:var(--line);color:var(--ink)}
+.lumora-landing .ll-secondary:hover{background:var(--hover-fill);border-color:var(--brand)}
+.lumora-landing .ll-note{display:flex;flex-wrap:wrap;gap:3px 6px;line-height:1.5;font-size:.82rem;margin-top:12px}
+.lumora-landing .ll-note svg{width:15px;height:15px;flex:none;color:var(--ok)}
+.lumora-landing .ll-note a{color:var(--ll-accent);font-weight:650}
+.lumora-landing .ll-preview{border-radius:14px;padding:17px;box-shadow:0 6px 24px #14172a0b;max-width:460px}
+[data-theme=dark] .lumora-landing .ll-preview{box-shadow:none}
+.lumora-landing .ll-preview-brand{font-weight:650}
+.lumora-landing .ll-meter{border-radius:3px;height:4px;margin-block:13px 15px}
+.lumora-landing .ll-meter span{background:#6558ce;border-radius:3px}
+.lumora-landing .ll-demo-card{min-height:224px;border-radius:10px;background:var(--surface-soft);border-color:var(--line);padding:19px;gap:14px}
+.lumora-landing .ll-demo-card[aria-pressed=true]{background:color-mix(in srgb,var(--ok) 8%,var(--surface));border-color:color-mix(in srgb,var(--ok) 33%,var(--line))}
+.lumora-landing .ll-demo-card strong{font-weight:650;letter-spacing:-.024em;font-size:clamp(1.25rem,2.2vw,1.62rem);line-height:1.3}
+.lumora-landing .ll-demo-card[aria-pressed=true] strong{font-size:clamp(1.04rem,1.8vw,1.34rem)}
+.lumora-landing .ll-demo-label{letter-spacing:.055em;font-size:.72rem;font-weight:620}
+.lumora-landing .ll-demo-controls button{border-radius:8px}
+.lumora-landing .ll-demo-controls button:not(:disabled):hover{border-color:var(--brand);background:var(--hover-fill)}
+.lumora-landing .ll-section{padding-block-start:49px}
+.lumora-landing .ll-section-heading{margin-bottom:20px;gap:12px;align-items:flex-end}
+#app.lumora-landing h2{font-weight:690;letter-spacing:-.027em;font-size:clamp(1.45rem,2.9vw,2.02rem);line-height:1.2;margin-top:5px}
+.lumora-landing .ll-text-link{font-weight:640;font-size:.88rem;white-space:normal}
+.lumora-landing .ll-four,.lumora-landing .ll-three{gap:clamp(14px,2.2vw,30px)}
+.lumora-landing .ll-feature{padding:16px 0 2px;border:0;border-top:1px solid var(--line);border-radius:0;background:none;gap:8px;box-shadow:none}
+.lumora-landing .ll-icon,.lumora-landing .ll-guide-icon{width:35px;height:35px;display:grid;place-items:start;background:none;color:var(--ll-accent);border-radius:0;margin:0}
+.lumora-landing .ll-icon svg,.lumora-landing .ll-guide-icon svg{width:23px;height:23px;stroke-width:1.65}
+#app.lumora-landing .ll-feature h3{font-weight:650;font-size:1rem;letter-spacing:-.01em}
+.lumora-landing .ll-feature p{font-size:.89rem;line-height:1.55;max-width:40ch}
+.lumora-landing .ll-atlas{margin-block-start:49px;border-radius:13px;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);box-shadow:none}
+.lumora-landing .ll-atlas-art{background:var(--surface-soft);min-width:0}
+.lumora-landing .ll-atlas-live{min-height:325px;isolation:isolate;overflow:hidden}
+.lumora-landing .ll-atlas-grid{background:none;mask-image:none}
+.lumora-landing .ll-atlas-frame{opacity:0;transition:opacity .2s ease}
+.lumora-landing .ll-atlas-frame.ll-atlas-frame-ready{opacity:1}
+.lumora-landing .ll-atlas-video{display:block;width:100%;height:100%;object-fit:contain;object-position:center;background:var(--surface-soft)}
+.lumora-landing .ll-atlas-preview-bar{inset-inline:11px;gap:8px;z-index:2}
+.lumora-landing .ll-atlas-preview-bar .ll-art-label{background:var(--surface);backdrop-filter:none;box-shadow:none;border-radius:7px;min-width:0;overflow-wrap:anywhere}
+.lumora-landing .ll-atlas-preview-controls button{border-radius:7px;min-width:44px;min-height:44px}
+.lumora-landing .ll-atlas-copy{padding:clamp(24px,4.1vw,48px);min-width:0}
+.lumora-landing .ll-atlas-copy p{font-size:.95rem;line-height:1.6}
+.lumora-landing .ll-atlas-copy .ll-actions{gap:6px 12px;margin-top:17px}
+.lumora-landing .ll-guide-strip{margin-top:42px;padding:18px 0;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;background:none;gap:12px}
+#app.lumora-landing .ll-guide-strip h2{font-size:1.06rem;margin:0 0 4px;letter-spacing:-.012em}
+.lumora-landing .ll-guide-links{gap:4px 16px}
+.lumora-landing .ll-guide-links a{font-weight:610;min-height:44px}
+.lumora-landing .ll-bottom{background:none;border:0;border-radius:0;margin-top:0;padding:28px 0 0;gap:16px}
+#app.lumora-landing .ll-bottom h2{font-size:clamp(1.3rem,2.6vw,1.7rem);margin:0 0 5px}
+/* Respect bidirectional languages; never force Latin letterspacing or italic onto Arabic/Urdu. */
+[dir=rtl] #app h1,[dir=rtl] #app h2,[dir=rtl] #app h3,[dir=rtl] #app.lumora-landing .ll-hero h1,[dir=rtl] #app.lumora-landing .ll-script,[dir=rtl] .lumora-landing .ll-kicker,[dir=rtl] .lumora-landing .ll-eyebrow,[dir=rtl] .lumora-landing .ll-demo-label{letter-spacing:normal}
+[dir=rtl] #app.lumora-landing .ll-script{font-family:inherit;font-style:normal;font-weight:650}
+[dir=rtl] .lumora-landing .ll-btn svg,[dir=rtl] .lumora-landing .ll-text-link svg,[dir=rtl] .lumora-landing .ll-guide-links svg,[dir=rtl] .lumora-landing .ll-demo-controls svg{transform:scaleX(-1)}
+[dir=rtl] .lumora-landing .ll-demo-controls svg.ll-back-arrow{transform:none}
+[dir=rtl] .simple-stats details{margin-left:0;margin-inline-start:auto}
+[dir=rtl] .simple-stats summary::after{margin-left:0;margin-inline-start:auto}
+[dir=rtl] .simple-deck-head>.acts .set-more{margin-left:0;margin-inline-start:auto}
+[dir=rtl] .ll-atlas-preview-bar .ll-art-label strong{direction:ltr;unicode-bidi:isolate}
+@media(max-width:850px){.lumora-landing .ll-hero{gap:28px;padding-block:32px 48px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#app.lumora-landing .ll-hero h1{font-size:clamp(2.25rem,5.2vw,3.3rem)}.lumora-landing .ll-four{gap:16px}.lumora-landing .ll-atlas{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:620px){
+  body>header{gap:6px;padding-block:8px}body>header .btn{font-size:.8rem}
+  html{scrollbar-gutter:auto}
+  main.lumora-landing{padding:6px 15px 32px}
+  .lumora-landing .ll-hero{grid-template-columns:1fr;padding-block:25px 30px;gap:25px}
+  #app.lumora-landing .ll-hero h1{font-size:clamp(2.25rem,8.5vw,3.05rem);margin-block:12px 15px}
+  .lumora-landing .ll-lead{font-size:1rem;line-height:1.6}
+  .lumora-landing .ll-preview{padding:12px;max-width:100%}.lumora-landing .ll-demo-card{min-height:195px;padding:15px}
+  .lumora-landing .ll-actions{margin-top:18px}.lumora-landing .ll-btn{font-size:.9rem;padding:11px 12px;min-height:44px}
+  .lumora-landing .ll-section{padding-top:30px}.lumora-landing .ll-section-heading{margin-bottom:12px}
+  .lumora-landing .ll-four{gap:12px 16px}.lumora-landing .ll-feature{padding-top:12px;gap:6px}
+  .lumora-landing .ll-feature p{font-size:.85rem}.lumora-landing .ll-three{gap:13px}
+  .lumora-landing .ll-three .ll-feature{grid-template-columns:30px minmax(0,1fr);column-gap:9px}
+  .lumora-landing .ll-atlas{margin-top:33px;grid-template-columns:1fr}.lumora-landing .ll-atlas-live{min-height:240px;aspect-ratio:4/3}
+  .lumora-landing .ll-atlas-copy{padding:20px 17px}
+  .lumora-landing .ll-guide-strip{margin-top:30px;padding:17px 0;gap:8px}
+  .lumora-landing .ll-guide-links a{font-size:.81rem}.lumora-landing .ll-bottom{padding:22px 0 0}
+  .simple-home .simple-hero{margin:5px 0 12px;padding-block:6px 12px}.simple-home .simple-hero h1{font-size:1.55rem}
+  .simple-home .simple-hero p{font-size:.82rem}.simple-home .simple-stats{gap:7px 12px;padding-block:8px 10px}
+  .simple-home .simple-sets{gap:9px}.simple-home .simple-sets .setcard{padding:12px;min-height:104px}
+  .simple-home .simple-sets .setcard h3{font-size:.95rem}.simple-home .simple-sets .setcard .meta{font-size:.73rem}
+  .simple-deck .simple-study-actions{gap:7px}.study .tools{inset-inline-end:6px}
+}
+@media(max-width:350px){.lumora-landing .ll-four{grid-template-columns:1fr}.lumora-landing .ll-guide-links{grid-template-columns:1fr}.lumora-landing .ll-hero .ll-actions{align-items:stretch;flex-direction:column}.lumora-landing .ll-atlas-preview-bar{inset-inline:5px}.lumora-landing .ll-atlas-preview-bar .ll-art-label{font-size:.68rem}}
+@media(prefers-reduced-motion:reduce){.lumora-landing .ll-atlas-frame,.lumora-landing .ll-meter span,.lumora-landing .ll-demo-card{transition:none!important}.lumora-landing .ll-atlas-spinner{animation:none!important}}
+@media(forced-colors:active){.lumora-landing .ll-btn,.lumora-landing .ll-demo-card,.lumora-landing .ll-demo-controls button,.lumora-landing .ll-preview{border:1px solid ButtonText}.lumora-landing .ll-kicker,.lumora-landing .ll-eyebrow,.lumora-landing .ll-script{color:CanvasText!important}}
+
+/* The recorded atlas preview intentionally has a dark studio background in either theme. */
+#app.lumora-landing .ll-atlas-recorded{min-height:320px;background:#1a222e;position:relative;overflow:hidden}
+#app.lumora-landing .ll-atlas-recorded .ll-atlas-video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;background:#1a222e}
+#app.lumora-landing .ll-atlas-recorded .ll-atlas-preview-bar{inset-inline:11px;bottom:30px}
+#app.lumora-landing .ll-atlas-recorded .ll-art-label{background:#1b2435e8;color:#f1f3f5;border:1px solid #ffffff30}
+#app.lumora-landing .ll-atlas-recorded .ll-atlas-preview-controls button{background:#1b2435e8;border-color:#ffffff30;color:#fff}
+#app.lumora-landing .ll-atlas-credit{position:absolute;inset-inline-start:13px;bottom:8px;font-size:10px;color:#c5cbd6;z-index:2;white-space:nowrap;line-height:1.2}
+#app.lumora-landing .ll-atlas-credit a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+html[dir=rtl] #app h1,html[dir=rtl] #app h2,html[dir=rtl] #app h3{letter-spacing:normal}
+.lumora-language-icon svg{display:block;width:16px;height:16px;stroke:currentColor}
+@media(max-width:620px){#app.lumora-landing .ll-atlas-recorded{min-height:255px;aspect-ratio:4/3}}

@@ -29,6 +29,29 @@
  function t(source,values={}){return format(lookup(String(source))??String(source),values)}
  const branded=/^(?:[^\p{L}\p{N}]+)(?=\p{L})/u;
  const trailing=/[ \t]*[←→↗‹›▾×✓✕]+$/u;
+
+ const grammar={
+  en:{card:['card','cards'],set:['set','sets'],due:'{n} due',today:'{n} reviewed today',streak:['day streak','days in a row'],mastered:'{n} mastered',point:['point','points'],of:'{a} of {b} {sets}',cardsDue:'{cards} due'},
+  nl:{card:['kaart','kaarten'],set:['set','sets'],due:'{n} te herhalen',today:'{n} vandaag herhaald',streak:['dag op rij','dagen op rij'],mastered:'{n} beheerst',point:['punt','punten'],of:'{a} van {b} {sets}',cardsDue:'{cards} te herhalen'},
+  fr:{card:['carte','cartes'],set:['série','séries'],due:'{n} à réviser',today:'{n} révisées aujourd’hui',streak:['jour consécutif','jours consécutifs'],mastered:'{n} maîtrisées',point:['point','points'],of:'{a} séries sur {b}',cardsDue:'{cards} à réviser'},
+  de:{card:['Lernkarte','Lernkarten'],set:['Lernset','Lernsets'],due:'{n} fällig',today:'{n} heute wiederholt',streak:['Tag in Folge','Tage in Folge'],mastered:'{n} beherrscht',point:['Punkt','Punkte'],of:'{a} von {b} {sets}',cardsDue:'{cards} fällig'},
+  pt:{card:['cartão','cartões'],set:['conjunto','conjuntos'],due:'{n} por rever',today:'{n} revistos hoje',streak:['dia seguido','dias seguidos'],mastered:'{n} dominados',point:['ponto','pontos'],of:'{a} de {b} {sets}',cardsDue:'{cards} por rever'},
+  es:{card:['tarjeta','tarjetas'],set:['conjunto','conjuntos'],due:'{n} pendientes',today:'{n} repasadas hoy',streak:['día seguido','días seguidos'],mastered:'{n} dominadas',point:['punto','puntos'],of:'{a} de {b} {sets}',cardsDue:'{cards} pendientes'},
+  ar:{card:['بطاقة','بطاقات'],set:['مجموعة','مجموعات'],due:'{n} للمراجعة',today:'تمت مراجعة {n} اليوم',streak:['يوم متتالٍ','أيام متتالية'],mastered:'تم إتقان {n}',point:['نقطة','نقاط'],of:'{a} من أصل {b} {sets}',cardsDue:'{cards} للمراجعة'},
+  ur:{card:['کارڈ','کارڈز'],set:['سیٹ','سیٹس'],due:'{n} دہرانے باقی',today:'آج {n} دہرائے',streak:['دن مسلسل','دن مسلسل'],mastered:'{n} یاد ہو گئے',point:['پوائنٹ','پوائنٹس'],of:'{b} میں سے {a} سیٹس',cardsDue:'{cards} دہرانے باقی'},
+  hi:{card:['कार्ड','कार्ड'],set:['सेट','सेट'],due:'{n} दोहराने बाकी',today:'आज {n} दोहराए',streak:['दिन लगातार','दिन लगातार'],mastered:'{n} याद हो चुके',point:['अंक','अंक'],of:'{b} में से {a} सेट',cardsDue:'{cards} दोहराने बाकी'},
+  'zh-Hans':{card:['张卡片','张卡片'],set:['个学习集','个学习集'],due:'待复习 {n} 张',today:'今日已复习 {n} 张',streak:['天连续学习','天连续学习'],mastered:'已掌握 {n} 张',point:['分','分'],of:'{a} / {b} 个学习集',cardsDue:'待复习 {cards}'}
+ };
+ function countPhrase(n,kind){
+  const g=grammar[language]||grammar.en,one=Number(n)===1;
+  if(kind==='cardsDue')return format(g.cardsDue,{cards:countPhrase(n,'card')});
+  const w=g[kind];if(typeof w==='string')return format(w,{n});
+  if(!w)return n+' '+kind;
+  if(language==='ar'&&['card','set','point'].includes(kind)){
+   const count=Number(n),noun=count%100>=3&&count%100<=10?w[1]:w[0];return n+' '+noun;
+  }
+  return n+' '+w[one?0:1];
+ }
  function localized(s){
   const found=lookup(s);if(found!==null)return found;
   // Preserve user-entered values and the original numerical quantities.
@@ -36,16 +59,12 @@
   if(s.startsWith(textPrefix+' '))return t(textPrefix)+' '+localized(s.slice(textPrefix.length).trim());
   const correct=/^(Correct answer:|Juist antwoord:|Answer:|Antwoord:)\s*(.+)$/s.exec(s);if(correct)return t('Correct answer:')+' '+correct[2];
   const link=/^(Create share link|Review due|Cards|Import all)\s*\(([\d.,]+)(?:\s+(sets|cards))?\)$/.exec(s);
-  if(link)return t(link[1])+' ('+link[2]+(link[3]?' '+t(link[3]):'')+')';
-  const imp=/^Import(?: all)? (\d+) (?:selected )?sets?$/.exec(s);if(imp)return t('Import')+' '+imp[1]+' '+t('sets');
-  const of=/^(\d+) of (\d+) sets$/.exec(s);if(of)return of[1]+' / '+of[2]+' '+t('sets');
+  if(link)return t(link[1])+' ('+(link[3]?countPhrase(link[2],link[3]==='sets'?'set':'card'):link[2])+')';
+  const imp=/^Import( all)? (\d+) (?:selected )?sets?$/.exec(s);if(imp)return t(imp[1]?'Import all':'Import')+' '+countPhrase(imp[2],'set');
+  const of=/^(\d+) of (\d+) sets$/.exec(s);if(of){const g=grammar[language]||grammar.en;return format(g.of,{a:of[1],b:of[2],sets:g.set[Number(of[2])===1?0:1]})}
   if(s.includes(' · ')){const parts=s.split(' · '),mapped=parts.map(part=>localized(part));if(mapped.some((v,i)=>v!==parts[i]))return mapped.join(' · ')}
-  const number=/^(\d+(?:[.,]\d+)?)\s+(cards?|sets?|due|reviewed today|day streak|punten)\b(.*)$/u.exec(s);
-  if(number){const k={card:'cards',set:'sets',punten:'Points'}[number[2]]||number[2];return number[1]+' '+t(k)+(number[3].trim()==='due'?' '+t('due'):number[3])}
-  if(s.includes(' · ')){
-   const parts=s.split(' · '),mapped=parts.map(part=>{const x=lookup(part);if(x!==null)return x;const n=/^(\d+)\s+(cards?|sets?|due|punten)$/.exec(part);return n?n[1]+' '+t(({card:'cards',set:'sets',punten:'Points'}[n[2]]||n[2])):part});
-   if(mapped.some((v,i)=>v!==parts[i]))return mapped.join(' · ')
-  }
+  const number=/^(\d+(?:[.,]\d+)?)\s+(cards? due|cards?|sets?|due|reviewed today|day streak|mastered|points?|punten)$/.exec(s);
+  if(number){const k={'cards due':'cardsDue','card due':'cardsDue',cards:'card',card:'card',sets:'set',set:'set',due:'due','reviewed today':'today','day streak':'streak',mastered:'mastered',point:'point',points:'point',punten:'point'}[number[2]];return countPhrase(number[1],k)}
   const left=branded.exec(s)?.[0]||'',tail=trailing.exec(s)?.[0]||'';
   if(left||tail){const inner=s.slice(left.length,tail?s.length-tail.length:s.length).trim(),l=lookup(inner);if(l!==null)return left+l+tail}
   return s
@@ -89,7 +108,7 @@
  }
  function picker(){
   const shell=document.createElement('label');shell.className='lumora-language-picker';shell.dir='ltr';
-  const globe=document.createElement('span');globe.className='lumora-language-icon';globe.setAttribute('aria-hidden','true');globe.textContent='🌐';
+  const globe=document.createElement('span');globe.className='lumora-language-icon';globe.setAttribute('aria-hidden','true');globe.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>';
   const select=document.createElement('select');select.name='lumora-language';select.setAttribute('aria-label',t('Language'));select.title=t('Language');
   for(const [code,label] of supported){const option=document.createElement('option');option.value=code;option.lang=code;option.textContent=label;select.append(option)}
   select.value=language;select.onchange=()=>setLanguage(select.value);

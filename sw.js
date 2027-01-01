@@ -2,7 +2,7 @@
 const BUILD='__LUMORA_BUILD__';
 const CACHE='lumora-shell-'+(BUILD.startsWith('__')?'legacy':BUILD);
 const base=new URL(self.registration.scope);
-const FALLBACK=['./','index.html','favicon.svg','manifest.webmanifest','styles.css','simple.css','auth.css','extras.css','atlas-quiz.css','app.js','auth.js','auth-config.js','cloud-auth.js','extras.js','atlas-quiz.js','import-tools.js','import-tools.css','account-settings.js','account-settings.css','anatavio-cards.js','anatavio-cards.css','exam-study.js','exam-study.css','folder-share.js','folder-share.css','landing.js','landing.css','confirmation.js','confirmation.css','locale-data.js','i18n.js','i18n.css','anatavio-promo.js','anatavio-promo.css'];
+const FALLBACK=['./','index.html','favicon.svg','manifest.webmanifest','styles.css','simple.css','auth.css','extras.css','atlas-quiz.css','app.js','auth.js','auth-config.js','cloud-auth.js','extras.js','atlas-quiz.js','import-tools.js','import-tools.css','account-settings.js','account-settings.css','anatavio-cards.js','anatavio-cards.css','exam-study.js','exam-study.css','folder-share.js','folder-share.css','landing.js','landing.css','confirmation.js','confirmation.css','locale-data.js','i18n.js','i18n.css','anatavio-promo.js','anatavio-promo.css','native-design.css'];
 const local=u=>new URL(u,base).href;
 const isApi=(u,r)=>u.pathname.startsWith('/api/')||u.pathname.includes('/api/auth/')||r.headers.has('Authorization');
 // Public crawl/ownership metadata should always be read from the network.

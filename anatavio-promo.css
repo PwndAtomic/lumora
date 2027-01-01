@@ -20,20 +20,22 @@
   box-sizing: border-box;
   overflow: hidden;
   isolation: isolate;
-  animation: ap-arrive 380ms cubic-bezier(.18,.75,.22,1) both;
+  --ap-inline-shift: 56px;
+  animation: ap-arrive 620ms cubic-bezier(.19,.8,.26,1) both;
 }
 .anatavio-promo::before {
   content: "";
   position: absolute;
   z-index: -1;
-  inset: -10% auto -10% -30%;
-  width: 66%;
-  background: linear-gradient(120deg, #ddf2eb00, #bce3d866, #ddf2eb00);
+  inset: -18% auto -18% -45%;
+  width: 72%;
+  background: linear-gradient(115deg, transparent 10%, #a9e3ce60 48%, #f7fffbbb 54%, transparent 85%);
   transform: skewX(-15deg);
   pointer-events: none;
-  animation: ap-swoosh 900ms ease-out both;
+  animation: ap-swoosh 1050ms 100ms cubic-bezier(.16,.72,.28,1) both;
 }
-[dir=rtl] .anatavio-promo::before { inset-inline-start: -30%; inset-inline-end: auto; }
+[dir=rtl] .anatavio-promo { --ap-inline-shift:-56px; }
+[dir=rtl] .anatavio-promo::before { inset-inline-start: -45%; inset-inline-end: auto; animation-name: ap-swoosh-rtl; }
 [data-theme=dark] .anatavio-promo {
   background: #172a2c;
   color: #f1f8f6;
@@ -64,7 +66,7 @@
   stroke-linecap: round;
   transform-origin: center;
   transform-box: fill-box;
-  animation: ap-breathe 5s ease-in-out infinite;
+
 }
 .anatavio-promo .ap-accent {
   fill: none;
@@ -75,7 +77,7 @@
   opacity: .9;
   transform-origin: center;
   transform-box: fill-box;
-  animation: ap-highlight 5s ease-in-out infinite;
+
 }
 .anatavio-promo .ap-content { min-width: 0; }
 .anatavio-promo .ap-brand {
@@ -135,22 +137,93 @@
   outline-offset: 2px;
 }
 @keyframes ap-arrive {
-  0% { opacity:0; transform:translateY(14px) scale(.98); }
+  0% { opacity:0; transform:translate(var(--ap-inline-shift),16px) scale(.93); }
+  64% { opacity:1; transform:translate(calc(var(--ap-inline-shift) * -.05),-2px) scale(1.015); }
   100% { opacity:1; transform:none; }
 }
+
 @keyframes ap-swoosh {
-  0% { transform:translateX(-20%) skewX(-15deg); opacity:0; }
-  35% { opacity:1; }
-  100% { transform:translateX(180%) skewX(-15deg); opacity:0; }
+  0% { transform:translateX(-20%) skewX(-17deg); opacity:0; }
+  24% { opacity:.9; }
+  100% { transform:translateX(265%) skewX(-17deg); opacity:0; }
 }
-@keyframes ap-breathe {
-  0%,100% { transform:translateY(0) rotate(-1.6deg); }
-  50% { transform:translateY(-2px) rotate(1.6deg); }
+@keyframes ap-swoosh-rtl {
+  0% { transform:translateX(20%) skewX(17deg); opacity:0; }
+  24% { opacity:.9; }
+  100% { transform:translateX(-265%) skewX(17deg); opacity:0; }
 }
-@keyframes ap-highlight {
-  0%,100% { opacity:.9; }
-  50% { opacity:.55; }
+
+/* Every variant has its own motion. The drawings remain true to their
+   original schematic anatomy: joint rotations always use a fixed pivot. */
+.anatavio-promo .ap-structure { transform-box:view-box; transform-origin:50% 50%; }
+.anatavio-promo .ap-head,
+.anatavio-promo .ap-lung,
+.anatavio-promo .ap-humerus,
+.anatavio-promo .ap-forearm,
+.anatavio-promo .ap-biceps,
+.anatavio-promo .ap-shin,
+.anatavio-promo .ap-foot,
+.anatavio-promo .ap-diaphragm { transform-box:view-box; }
+.anatavio-promo .ap-hip-left,
+.anatavio-promo .ap-hip-right { transform-box:fill-box; transform-origin:center; }
+.anatavio-promo[data-variant=skeleton] .ap-head { transform-origin:50% 37%; animation:ap-nod 3.2s ease-in-out infinite; }
+.anatavio-promo[data-variant=skeleton] .ap-structure { transform-origin:50% 83%; animation:ap-skeleton 3.2s ease-in-out infinite; }
+.anatavio-promo[data-variant=skull] .ap-structure { transform-origin:50% 76%; animation:ap-skull 4.1s ease-in-out infinite; }
+.anatavio-promo[data-variant=skull] .ap-accent path { stroke-dasharray:75; animation:ap-scan 4.1s ease-in-out infinite; }
+.anatavio-promo[data-variant=heart] .ap-piece { fill:#f9d5c9; stroke:#8b514b; }
+.anatavio-promo[data-variant=heart] .ap-structure { transform-origin:52% 54%; animation:ap-heart 1.65s ease-in-out infinite; }
+.anatavio-promo[data-variant=heart] .ap-accent { stroke:#bf403c; animation:ap-beat-highlight 1.65s ease-in-out infinite; }
+.anatavio-promo[data-variant=lungs] .ap-lung { fill:#f7d8ca; stroke:#7f5a53; }
+.anatavio-promo[data-variant=lungs] .ap-lung-left,
+.anatavio-promo[data-variant=lungs] .ap-lung-right { transform-origin:50% 32%; animation:ap-lung-breathe 4s ease-in-out infinite; }
+.anatavio-promo[data-variant=lungs] .ap-airway { fill:none; stroke:#dd6d57; stroke-width:3.3; }
+.anatavio-promo[data-variant=lungs] .ap-diaphragm { transform-origin:50% 80%; animation:ap-diaphragm 4s ease-in-out infinite; }
+.anatavio-promo[data-variant=spine] .ap-structure { transform-origin:50% 88%; animation:ap-spine-flex 4.4s ease-in-out infinite; }
+.anatavio-promo[data-variant=spine] .ap-accent { animation:ap-highlight 4.4s ease-in-out infinite; }
+.anatavio-promo[data-variant=shoulder] .ap-humerus { transform-origin:73.2% 46.4%; animation:ap-shoulder 3.6s ease-in-out infinite; }
+.anatavio-promo[data-variant=shoulder] .ap-accent circle { animation:ap-joint-highlight 3.6s ease-in-out infinite; }
+.anatavio-promo[data-variant=arm] .ap-forearm { transform-origin:36.6% 60%; animation:ap-elbow 3.8s ease-in-out infinite; }
+.anatavio-promo[data-variant=arm] .ap-biceps { fill:#edc4b4; animation:ap-biceps 3.8s ease-in-out infinite; transform-origin:43% 54%; }
+.anatavio-promo[data-variant=arm] .ap-accent path { animation:ap-highlight 3.8s ease-in-out infinite; }
+.anatavio-promo[data-variant=hand] .ap-structure { transform-origin:55% 93%; animation:ap-wrist 3.8s ease-in-out infinite; }
+.anatavio-promo[data-variant=hand] .ap-accent { animation:ap-highlight 3.8s ease-in-out infinite; }
+.anatavio-promo[data-variant=pelvis] .ap-structure { transform-origin:50% 57%; animation:ap-pelvis 4s ease-in-out infinite; }
+.anatavio-promo[data-variant=pelvis] .ap-hip-left { animation:ap-hip 4s ease-in-out infinite; }
+.anatavio-promo[data-variant=pelvis] .ap-hip-right { animation:ap-hip 4s 2s ease-in-out infinite; }
+.anatavio-promo[data-variant=knee] .ap-shin { transform-origin:38.4% 60.1%; animation:ap-knee 3.6s ease-in-out infinite; }
+.anatavio-promo[data-variant=knee] .ap-accent circle { animation:ap-joint-highlight 3.6s ease-in-out infinite; }
+.anatavio-promo[data-variant=foot] .ap-foot { transform-origin:44.6% 48%; animation:ap-ankle 3.7s ease-in-out infinite; }
+.anatavio-promo[data-variant=nerves] .ap-piece { fill:#f5e2a8; stroke:#8f7750; }
+.anatavio-promo[data-variant=nerves] .ap-accent { stroke:#c4872b; }
+.anatavio-promo[data-variant=nerves] .ap-impulse { stroke:#fff5c3; stroke-width:5.5; stroke-dasharray:11 80; animation:ap-nerve-signal 1.75s linear infinite; }
+.anatavio-promo[data-variant=nerves] .ap-accent circle { animation:ap-joint-highlight 1.75s ease-in-out infinite; }
+@keyframes ap-nod { 0%,100% {transform:rotate(-7deg)} 50% {transform:rotate(8deg)} }
+@keyframes ap-skeleton { 0%,100% {transform:rotate(-3deg)} 50% {transform:rotate(4deg) translateY(-2px)} }
+@keyframes ap-skull { 0%,100% {transform:rotate(-12deg)} 50% {transform:rotate(12deg) translateY(-2px)} }
+@keyframes ap-scan { 0%,100% {stroke-dashoffset:75;opacity:.5} 40%,65% {stroke-dashoffset:0;opacity:1} }
+@keyframes ap-heart {
+  0%,34%,62%,100% {transform:scale(1)}
+  15% {transform:scale(1.16)}
+  44% {transform:scale(1.085)}
 }
+@keyframes ap-beat-highlight { 0%,34%,62%,100% {opacity:.72} 15%,44% {opacity:1;stroke-width:4.2} }
+@keyframes ap-lung-breathe {
+  0%,100% {transform:scale(.94,.94)}
+  46%,56% {transform:scale(1.14,1.08)}
+}
+@keyframes ap-diaphragm { 0%,100% {transform:translateY(-2px)} 46%,56% {transform:translateY(5px) scaleY(.5)} }
+@keyframes ap-spine-flex { 0%,100% {transform:rotate(-5deg) skewX(0)} 50% {transform:rotate(9deg) skewX(-8deg) scaleY(.95)} }
+@keyframes ap-shoulder { 0%,100% {transform:rotate(2deg)} 50% {transform:rotate(30deg)} }
+@keyframes ap-elbow { 0%,100% {transform:rotate(-4deg)} 50% {transform:rotate(-40deg)} }
+@keyframes ap-biceps { 0%,100% {transform:scale(1)} 50% {transform:scale(1.13,.91)} }
+@keyframes ap-wrist { 0%,100% {transform:rotate(-11deg)} 50% {transform:rotate(10deg)} }
+@keyframes ap-pelvis { 0%,100% {transform:rotate(-8deg)} 50% {transform:rotate(8deg)} }
+@keyframes ap-hip { 0%,100% {transform:scale(.85);opacity:.45} 50% {transform:scale(1.24);opacity:1} }
+@keyframes ap-knee { 0%,100% {transform:rotate(0)} 50% {transform:rotate(29deg)} }
+@keyframes ap-ankle { 0%,100% {transform:rotate(-8deg)} 50% {transform:rotate(14deg)} }
+@keyframes ap-nerve-signal { 0% {stroke-dashoffset:91} 100% {stroke-dashoffset:0} }
+@keyframes ap-joint-highlight { 0%,100% {opacity:.65;stroke-width:2.6} 50% {opacity:1;stroke-width:4.6} }
+@keyframes ap-highlight { 0%,100% {opacity:.62} 50% {opacity:1;stroke-width:4.4} }
 @media (max-width: 560px) {
   .anatavio-promo {
     inset-inline: max(9px, env(safe-area-inset-left)) max(9px, env(safe-area-inset-right));
@@ -161,9 +234,11 @@
     gap: 8px;
     padding: 7px 4px 7px 7px;
     border-radius: 12px;
+    --ap-inline-shift: 20px;
   }
+  [dir=rtl] .anatavio-promo { --ap-inline-shift: -20px; }
   .anatavio-promo .ap-art { width:48px; height:66px; border-radius:7px; }
-  .anatavio-promo .ap-art svg { width:41px; height:58px; }
+  .anatavio-promo .ap-art svg { width:44px; height:61px; }
   .anatavio-promo .ap-brand { font-size:8px; margin-bottom:2px; }
   .anatavio-promo .ap-title { font-size:13px; }
   .anatavio-promo .ap-desc { display:none; }
@@ -174,7 +249,7 @@
 @media (prefers-reduced-motion: reduce) {
   .anatavio-promo,
   .anatavio-promo::before,
-  .anatavio-promo .ap-piece,
-  .anatavio-promo .ap-accent { animation:none !important; }
+  .anatavio-promo .ap-art svg,
+  .anatavio-promo .ap-art svg * { animation:none !important; transition:none !important; }
   .anatavio-promo::before { display:none; }
 }
