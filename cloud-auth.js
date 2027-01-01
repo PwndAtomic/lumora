@@ -32,8 +32,13 @@
   }finally{clearTimeout(timer)}
  }
  async function authed(path,opts={}){
-  const s=readSession();if(!s||s.expires_at<=Date.now()/1000)throw new ApiError(401,'Please sign in again');
-  return request(path,{...opts,token:s.access_token})
+  const {expectedUser,...requestOptions}=opts;
+  const s=readSession();if(!s||s.expires_at<=Date.now()/1000||(expectedUser&&s.user.id!==expectedUser))throw new ApiError(401,'Please sign in again');
+  const result=await request(path,{...requestOptions,token:s.access_token});
+  // Another tab can switch accounts while a request is in flight. Never copy or
+  // upload one user's study data under another account's local namespace.
+  if(expectedUser&&readSession()?.user.id!==expectedUser)throw new ApiError(401,'Account changed in another tab');
+  return result
  }
  const enc=new TextEncoder(),hex=b=>Array.from(new Uint8Array(b),n=>n.toString(16).padStart(2,'0')).join('');
  const normalize=s=>String(s||'').trim().toLowerCase();
@@ -58,7 +63,7 @@
   return remember(await request('/api/auth/register',{method:'POST',body:{username,salt,verifier:proof}}))
  }
  async function restore(){return {session:readSession(),recovery:false}}
- async function signOut(){try{if(readSession())await authed('/api/auth/logout',{method:'POST'})}catch{}finally{del(AUTH)}}
+ async function signOut(){const s=readSession();try{if(s&&navigator.onLine!==false)await request('/api/auth/logout',{method:'POST',token:s.access_token})}catch{}finally{if(!s||readSession()?.access_token===s.access_token)del(AUTH)}}
  const safeKeys=o=>Object.keys(o||{}).filter(k=>!['__proto__','prototype','constructor'].includes(k));
  const eq=(a,b)=>a===b||JSON.stringify(a)===JSON.stringify(b);
  const isObject=o=>o&&typeof o==='object'&&!Array.isArray(o);
@@ -106,11 +111,12 @@
   return {data,omitted}
  }
  function preserveLocalImages(remote,local,omitted){if(!remote||!local?.imgs||!omitted?.length)return remote;const ids=new Set((remote.sets||[]).flatMap(s=>(s.cards||[]).map(c=>c.id)));const out={...remote,imgs:{...(remote.imgs||{})}};for(const id of omitted)if(ids.has(id)&&typeof local.imgs[id]==='string'&&!out.imgs[id])out.imgs[id]=local.imgs[id];return out}
- async function pull(id){const r=await authed('/api/state');if(r&&!validState(r.state))throw Error('Invalid cloud study data. No changes were made.');return r}
+ async function pull(id){const r=await authed('/api/state',{expectedUser:id});if(r&&(!validState(r.state)||!Number.isSafeInteger(r.revision)||r.revision<1))throw Error('Invalid cloud study data. No changes were made.');return r}
  function meta(id){return parse(get(META+id),{})}
  function saveMeta(id,m){set(META+id,JSON.stringify(m))}
  async function prepare(s,migration){
   const id=s.user.id,cache=CACHE+id;let local=parse(get(cache)),m=meta(id),row;
+  const assertAccount=()=>{if(readSession()?.user.id!==id)throw new ApiError(401,'Account changed in another tab')};assertAccount();
   const hadCache=validState(local);if(!hadCache)local=null;
   try{row=await pull(id)}catch(e){
    if(!hadCache||[401,403].includes(e.status))throw e;
@@ -130,13 +136,14 @@
    await baseline(id,{revision:row.revision,state:row.state})
   }else if(local){state=local;dirty=true}
   else if(validState(migration)&&confirm('Import the flashcards and study progress from your existing on-device account into this new cloud account?')){state=migration;dirty=true}
+  assertAccount();
   if(state)set(cache,JSON.stringify(state));
   saveMeta(id,{revision:Number(row?.revision)||0,dirty,omitted:m.omitted||[]});
   return {session:s,cache,status:merged?'Device changes merged':dirty?'Changes waiting to sync':'Cloud account ready',pending:dirty}
  }
  let sync=null;
  function startSync(prepared,onStatus){
-  const id=prepared.session.user.id,cache=prepared.cache;let stopped=false,timer=0,running=null,blocked=false;
+  const id=prepared.session.user.id,cache=prepared.cache;let stopped=false,timer=0,running=null,blocked=false,attempt=0;
   const status=(s,pending=false,conflict=false)=>{if(!stopped)onStatus({text:s,pending,conflict})};
   status(prepared.status,prepared.pending);
   function schedule(delay=900){if(stopped||blocked)return;clearTimeout(timer);timer=setTimeout(()=>flush(),delay)}
@@ -153,8 +160,9 @@
    status('Syncing…',true);
    try{
     const out=payload(state),rev=Number(m.revision)||0;
-    const result=await authed('/api/state',{method:'PUT',body:{state:out.data,expectedRevision:rev}});
-    if(!result)throw new ApiError(409,'Cloud state changed');
+    const result=await authed('/api/state',{method:'PUT',expectedUser:id,body:{state:out.data,expectedRevision:rev}});
+    if(!result||!Number.isSafeInteger(result.revision)||result.revision!==rev+1)throw new ApiError(409,'Cloud state changed');
+    attempt=0;
     await baseline(id,{revision:result.revision,state:out.data});
     const again=get(cache)!==raw;saveMeta(id,{revision:Number(result.revision),dirty:again,omitted:out.omitted});
     status(again?'More changes waiting':out.omitted.length?'Synced · some large images stay local':'Cloud synced',again);
@@ -162,7 +170,11 @@
     return !again
    }catch(e){
     if(e.status===409){blocked=true;status('Cloud changed — reload to merge',true,true)}
-    else status(e.status===401||e.status===403?'Sign in again to sync':e.message?.includes('size limit')||e.status===413?'Cloud storage limit — local copy safe':'Offline or server unavailable — local copy safe',true);
+    else {
+     const auth=e.status===401||e.status===403,limit=e.message?.includes('size limit')||e.status===413;
+     status(auth?'Sign in again to sync':limit?'Cloud storage limit — local copy safe':'Offline or server unavailable — local copy safe',true);
+     if(!auth&&!limit&&(e.status===undefined||e.status>=500||e.status===429)&&navigator.onLine!==false)schedule(Math.min(60000,2000*Math.pow(2,Math.min(++attempt,5))));
+    }
     return false
    }
   }
@@ -172,7 +184,7 @@
    if(running)return running;
    running=upload().finally(()=>running=null);return running
   }
-  const online=()=>schedule(0),hidden=()=>{if(document.visibilityState==='hidden')flush()},other=e=>{if(e.key===cache||e.key===META+id){blocked=true;status('Changed in another tab — reload to merge',true,true)}};
+  const online=()=>schedule(0),hidden=()=>{if(document.visibilityState==='hidden')flush()},other=e=>{if(e.key===AUTH&&readSession()?.user.id!==id){blocked=true;status('Account changed in another tab — reload',!!meta(id).dirty,true)}else if(e.key===cache||e.key===META+id){blocked=true;status('Changed in another tab — reload to merge',true,true)}};
   addEventListener('online',online);document.addEventListener('visibilitychange',hidden);addEventListener('storage',other);
   sync={changed,flush,stop(){stopped=true;clearTimeout(timer);removeEventListener('online',online);document.removeEventListener('visibilitychange',hidden);removeEventListener('storage',other)}};
   if(prepared.pending)schedule(100);

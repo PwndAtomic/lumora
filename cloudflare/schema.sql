@@ -26,3 +26,10 @@ CREATE TABLE IF NOT EXISTS auth_limits (
  count INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS auth_limits_bucket ON auth_limits(bucket);
+
+-- Private installation secret is generated using Workers Web Crypto on first use.
+-- No credentials are committed or printed.
+CREATE TABLE IF NOT EXISTS auth_settings (
+ key TEXT PRIMARY KEY,
+ value TEXT NOT NULL CHECK(length(value)=64)
+);
