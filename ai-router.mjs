@@ -76,10 +76,12 @@ async function catalog(p){
 const fixed={cloudflare:['@cf/openai/gpt-oss-20b'],groq:['openai/gpt-oss-20b','openai/gpt-oss-120b','qwen/qwen3.8-27b'],openrouter:['openrouter/free'],clod:['clod/gemma-4-31b-it','clod/qwen3p5-9b','clod/trinity-mini'],axforge:['qwen3.8-27b']}
 const speed=new Map()
 async function generate(req,env,uid,b,fail){
- const {lang,text,providers}=b||{},db=env.DB
- if(!Object.hasOwn(languages,lang)||typeof text!=='string'||text.trim().length<15||text.length>2200||!Array.isArray(providers)||providers.length>Object.keys(hosts).length||!providers.every(p=>typeof p==='string'&&Object.hasOwn(hosts,p)))fail(400)
- const allowed=enabled(env).filter(p=>providers.includes(p))
- if(!allowed.length)fail(503)
+ const {lang,text,providers,cloud}=b||{},db=env.DB
+ if(!Object.hasOwn(languages,lang)||typeof text!=='string'||text.trim().length<15||text.length>2200)fail(400)
+ const automatic=cloud===true&&providers===undefined
+ if(!automatic&&(!Array.isArray(providers)||providers.length>Object.keys(hosts).length||!providers.every(p=>typeof p==='string'&&Object.hasOwn(hosts,p))))fail(400)
+ const allowed=enabled(env).filter(p=>automatic||providers.includes(p))
+ if(!allowed.length)fail(automatic?424:503)
  const owner=crypto.randomUUID(),userLock='lock:'+uid,started=Date.now()
  if(!await reserve(db,[lease(userLock),bucket('user:'+uid,40),bucket('rpm:'+uid,8,minute)],owner))fail(429)
  try{
@@ -88,12 +90,17 @@ async function generate(req,env,uid,b,fail){
   const rank={cloudflare:1,groq:2,zai:lang==='zh-Hans'?0:3,requesty:3,naga:4,clod:4,modelscope:5,axforge:6,pollinations:4,openrouter:5}
   const score=p=>rank[p]+(speed.get(p)||0)/5000
   let attempted=false,invalid=false,limited=false
-  for(const p of allowed.sort((a,b)=>score(a)-score(b))){
+  const ranked=allowed.sort((a,b)=>score(a)-score(b))
+  for(const [index,p] of ranked.entries()){
+   const providersLeft=ranked.length-index
+   const budget=38000-(Date.now()-started)
+   if(budget<1500||req.signal.aborted)break
+   const deadline=Date.now()+Math.min(budget,Math.max(7000,Math.floor(budget/providersLeft)))
    const models=p==='modelscope'?scopeModels(env):fixed[p]?.slice()||await catalog(p).catch(()=>[])
    if(p==='groq'&&!['en','es'].includes(lang))models.sort((a,b)=>Number(b.startsWith('qwen'))-Number(a.startsWith('qwen')))
    for(const model of models){
-    const t=Date.now(),remaining=38000-(t-started)
-    if(req.signal.aborted||remaining<1500)fail(503)
+    const t=Date.now(),remaining=deadline-t
+    if(req.signal.aborted||remaining<1500)break
     const lock='busy:'+p,group=p+':'+model
     const [daily,rpm,td]=limits[p]
     const rows=[lease(lock),bucket('pause:'+p,0,minute,0),bucket('calls:'+p,daily),bucket('minute:'+p,rpm,minute),bucket('tokens:'+p,td,day,tokens)]
