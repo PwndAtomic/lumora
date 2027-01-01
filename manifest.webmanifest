@@ -1,1 +1,23 @@
-{"name":"Lumora Flashcards","short_name":"Lumora","description":"Modern flashcard study app with spaced repetition","start_url":"./","scope":"./","display":"standalone","background_color":"#0c0d14","theme_color":"#6c5ce7","icons":[{"src":"favicon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
+{
+  "name": "Lumora – Flashcards",
+  "short_name": "Lumora",
+  "description": "Create, import and share flashcard sets, study with multiple modes and sync your progress.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f7fb",
+  "theme_color": "#6c5ce7",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "id": "./",
+  "categories": [
+    "education",
+    "productivity"
+  ]
+}

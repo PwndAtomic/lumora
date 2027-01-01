@@ -10,7 +10,7 @@ permissions:
 
 concurrency:
   group: cloudflare-pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -23,39 +23,28 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: lumora-wrangler-4.177.0-${{ runner.os }}
       - name: Verify the existing Pages project and provision the D1 database
         id: provision
         run: python3 cloudflare/provision.py
       - name: Apply the private database schema
-        run: npx --yes wrangler@4 d1 execute DB --remote --file=cloudflare/schema.sql --config wrangler.jsonc
-      - name: Collect Lumora site files
-        env:
-          SITE_URL: ${{ steps.provision.outputs.url }}
-        run: |
-          mkdir -p dist
-          cp index.html *.js *.css *.json *.svg *.webmanifest _headers dist/
-          cp cloudflare/_routes.json dist/_routes.json
-          python3 - <<'PY'
-          import json, os, pathlib
-          url=os.environ["SITE_URL"]
-          pathlib.Path("dist/auth-config.js").write_text("window.LUMORA_AUTH = " + json.dumps({"url":url}) + ";\n")
-          p=pathlib.Path("dist/index.html")
-          html=p.read_text()
-          if 'rel="canonical"' not in html and "rel='canonical'" not in html:
-              html=html.replace('</head>', '<link rel="canonical" href="'+url+'/"></head>')
-          p.write_text(html)
-          PY
+        run: npx --yes wrangler@4.177.0 d1 execute DB --remote --file=cloudflare/schema.sql --config wrangler.jsonc
+      - name: Build only the required Lumora assets
+        run: python3 cloudflare/build.py
       - name: Publish Lumora to the existing Pages project
         env:
           PROJECT: ${{ steps.provision.outputs.project }}
           BRANCH: ${{ steps.provision.outputs.branch }}
-        run: npx --yes wrangler@4 pages deploy dist --project-name="$PROJECT" --branch="$BRANCH" --commit-dirty=true
+        run: npx --yes wrangler@4.177.0 pages deploy dist --project-name="$PROJECT" --branch="$BRANCH" --commit-dirty=true
       - name: Verify the published D1 binding
         env:
           SITE_URL: ${{ steps.provision.outputs.url }}
         run: |
           for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
-            if curl -fsS --max-time 10 "$SITE_URL/api/health?build=$GITHUB_SHA&attempt=$attempt" > /tmp/lumora-health.json && python3 -c 'import json; d=json.load(open("/tmp/lumora-health.json")); assert d.get("ok") and d.get("service")=="lumora-d1" and d.get("revision")==2 and d.get("authCrypto") is True'; then
+            if curl -fsS --max-time 10 "$SITE_URL/api/health?build=$GITHUB_SHA&attempt=$attempt" > /tmp/lumora-health.json && python3 -c 'import json; d=json.load(open("/tmp/lumora-health.json")); assert d.get("ok") and d.get("service")=="lumora-d1" and d.get("revision")==3 and d.get("authCrypto") is True and d.get("authHmac") is True'; then
               echo "Lumora and its D1 database are online at $SITE_URL" >> "$GITHUB_STEP_SUMMARY"
               exit 0
             fi

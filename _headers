@@ -2,16 +2,29 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
-  Cache-Control: public, max-age=3600, must-revalidate
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://uselumora.pages.dev https://cloudflareinsights.com; frame-src https://pwndatomic.github.io; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Cache-Control: public, max-age=300, must-revalidate
 
-/sw.js
+/
+  ! Cache-Control
   Cache-Control: no-cache
 
-/*.svg
-  Cache-Control: public, max-age=86400
+/index.html
+  ! Cache-Control
+  Cache-Control: no-cache
 
-/anatomy-decks.json
-  Cache-Control: public, max-age=3600, must-revalidate
+/sw.js
+  ! Cache-Control
+  Cache-Control: no-cache
+
+/auth-config.js
+  ! Cache-Control
+  Cache-Control: no-cache
+
+/shell-manifest.json
+  ! Cache-Control
+  Cache-Control: no-cache
 
 /api/*
+  ! Cache-Control
   Cache-Control: no-store
