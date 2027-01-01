@@ -96,3 +96,17 @@ html.lumora-quiz-active body>header{display:none!important}
 @media(pointer:coarse){.lq-tool-toggle,.lq-tools .btn{min-height:44px;min-width:44px}.lq-key-hint{display:none}}
 @media(max-width:600px){.lq-tools{left:6px;bottom:6px;max-width:calc(100% - 85px);padding:4px;gap:3px}.lq-tool-toggle{right:6px;bottom:6px;padding:5px;font-size:11px;min-height:44px}.lq-control-row{gap:3px}.lq-control-row small{display:none}.lq-tools .btn{min-width:36px;padding:4px}.lq-tools .btn[data-frame]{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.lq-tools{transition:none}}
+
+/* Touch devices use drag/pinch directly on the model. Keep the essential actions
+   in a compact, non-overlapping toolbar rather than showing desktop arrow pads. */
+.lq-tools:focus-within{opacity:1;transform:none;pointer-events:auto}
+@media (pointer:coarse), (max-width:760px){
+ .lq-model{display:flex;flex-direction:column}
+ .lq-viewport{flex:1 1 0;height:auto;min-height:0}
+ .lq-tool-toggle{display:none!important}
+ .lq-tools,.lq-tools.is-visible{position:static;inset:auto;display:flex;justify-content:center;align-items:center;flex:0 0 auto;max-width:none;width:100%;padding:4px 6px;gap:4px;border:0;border-top:1px solid var(--line);border-radius:0;background:var(--surface);box-shadow:none;opacity:1;transform:none;pointer-events:auto;overflow:visible}
+ .lq-control-row{justify-content:center;flex-wrap:wrap;gap:5px;width:100%}
+ .lq-control-row:has([data-nav^="pan-"]),.lq-control-row:has([data-nav^="orbit-"]),.lq-key-hint{display:none!important}
+ .lq-tools .btn,.lq-tools .btn[data-xray],.lq-tools .btn[data-frame]{min-width:44px;min-height:44px;padding:7px 10px;font-size:12px}
+ .lq-tools .btn[data-nav]{font-size:18px}
+}
