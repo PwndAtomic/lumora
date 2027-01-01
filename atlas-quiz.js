@@ -58,8 +58,8 @@
    const accountButton=content.querySelector('[data-quiz-account]');if(accountButton)accountButton.onclick=()=>window.LumoraAccount?.open();
    const guestButton=content.querySelector('[data-quiz-guest]');if(guestButton)guestButton.onclick=()=>{guestNoticeDismissed=true;showSetup();actions.querySelector('[data-start]')?.focus()};
    const resume=actions.querySelector('[data-resume]');if(resume)resume.onclick=()=>{send('resume');loading('Even laden…')};
-   actions.querySelector('[data-start]').onclick=()=>{
-    if(active&&!confirm('Huidige quiz vervangen?'))return;
+   actions.querySelector('[data-start]').onclick=async e=>{
+    const trigger=e.currentTarget;if(active&&!await window.LumoraConfirm.confirm('Huidige quiz vervangen?',{title:'Nieuwe quiz starten',accept:'Vervangen',cancel:'Annuleren'}))return;if(dead||!trigger.isConnected)return;
     const selected=mode==='attributes'&&layers.some(l=>l.id==='muscles')?['muscles']:layer==='all'?layers.map(l=>l.id):[layer];
     const types={type:mode==='type'||mode==='mixed',click:mode==='click'||mode==='mixed',attributes:mode==='attributes'};
     send('start',{settings:{...settings,layers:selected,region,count,difficulty,lang:language,types,timed:false}});loading('Quiz voorbereiden…')

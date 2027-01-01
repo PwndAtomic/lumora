@@ -43,7 +43,7 @@
     for(const f of r.folders||[]){
      const row=el('div','folder-share-actions'),a=el('a','btn',f.title);a.href=base+f.id;a.target='_blank';a.rel='noopener';const copy=btn('Copy link'),revoke=btn('Revoke');
      copy.onclick=async()=>{try{await navigator.clipboard.writeText(base+f.id);toast('Link copied')}catch{showLink(base+f.id,result)}};
-     revoke.onclick=async()=>{if(!confirm('Revoke this link? Copies already imported by others remain.'))return;revoke.disabled=true;try{await cloud.folderRevoke(id,f.id);await manageLinks();toast('Link revoked')}catch(e){status.textContent=e.message;revoke.disabled=false}};
+     revoke.onclick=async()=>{if(!await window.LumoraConfirm.confirm('Revoke this link? Copies already imported by others remain.',{title:'Revoke share link',accept:'Revoke',danger:true}))return;if(!d.open||!revoke.isConnected)return;revoke.disabled=true;try{await cloud.folderRevoke(id,f.id);await manageLinks();toast('Link revoked')}catch(e){status.textContent=e.message;revoke.disabled=false}};
      row.append(a,copy,revoke);manage.append(row)
     }
    }catch(e){manage.textContent=e.message||'Existing links unavailable'}

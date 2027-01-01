@@ -31,7 +31,7 @@
    if(prepared){
     out.disabled=true;
     const complete=await sync?.flush();
-    if(complete!==true&&last?.pending&&!confirm('Some changes have not reached the cloud. They are saved on this device. Sign out anyway?')){out.disabled=false;return}
+    if(complete!==true&&last?.pending&&!await window.LumoraConfirm.confirm('Some changes have not reached the cloud. They are saved on this device. Sign out anyway?',{title:'Sign out',accept:'Sign out'})){out.disabled=false;return}
     sync?.stop();await cloud.signOut()
    }
    localStorage.removeItem(SK);if(configured&&key==='guest')sessionStorage.setItem(CHOICE,'1');location.reload()

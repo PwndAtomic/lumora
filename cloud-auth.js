@@ -180,8 +180,8 @@
   let imported=Array.isArray(m.imported)?m.imported.slice(-12):[];
   if(validState(migration)&&(migration.sets.length||Object.keys(migration.days).length||migration.atlasQuiz?.sessions?.length||migration.atlasQuiz?.active||Object.keys(migration.atlasQuiz?.srs||{}).length||Object.keys(migration.anatomyRuns||{}).length)){
    const fingerprint=hex(await crypto.subtle.digest('SHA-256',enc.encode(JSON.stringify(migration))));
-   if(!imported.includes(fingerprint)&&confirm('Import the sets and study progress saved on this browser into this cloud account? Only continue if the local data is yours. Existing cloud sets and progress are kept.')){
-    if(state){await baseline(id+':migration',{local:state,guest:migration,at:Date.now()});state=mergeMigration(state,migration)}
+   if(!imported.includes(fingerprint)&&await window.LumoraConfirm.confirm('Import the sets and study progress saved on this browser into this cloud account? Only continue if the local data is yours. Existing cloud sets and progress are kept.',{title:'Import local study progress',accept:'Import',cancel:'Not now'})){
+    assertAccount();if(state){await baseline(id+':migration',{local:state,guest:migration,at:Date.now()});state=mergeMigration(state,migration)}
     else state=migration;
     imported=[...imported,fingerprint].slice(-12);dirty=true;merged=true
    }
