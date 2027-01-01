@@ -17,3 +17,35 @@
 .sky{height:clamp(220px,54dvh,420px);border-radius:var(--r)}
 .rock{line-height:1.2;overflow-wrap:anywhere;width:23%;min-width:0;padding:14px 6px}
 @media(max-width:760px){#rows .row{grid-template-columns:minmax(0,1fr) auto auto;padding:10px;gap:8px}#rows .row textarea{grid-column:1/-1}#rows .row .n{display:block;padding:0;text-align:left;grid-column:1;grid-row:1}#rows .row textarea{min-height:56px}#rows .row .btn{grid-row:1}.q .cimg{max-height:160px}.rock{font-size:clamp(.65rem,2.5vw,.9rem)}}
+
+/* Longer editing and importing sessions should feel like a single workspace. */
+#app .editor-panel{padding:clamp(14px,3vw,24px);gap:14px}
+#app .editor-panel>.back{margin:0;justify-self:start}
+#app .editor-panel>h1{font-size:clamp(1.7rem,3.8vw,2.4rem)}
+#app .editor-panel .import-field{font-size:.875rem;gap:7px}
+#app .editor-panel .input.big{margin:0;font-size:1.04rem}
+#app .editor-panel .editor-actions{padding:10px 0;border-block:1px solid var(--line);background:var(--surface);gap:8px;align-items:stretch}
+#app .editor-panel .editor-actions .btn{min-height:46px}
+#app .editor-panel .editor-status{padding:8px 11px;background:var(--surface-soft);border-radius:8px;border:1px solid var(--line);margin:0}
+#app .editor-panel .editor-status.error{background:color-mix(in srgb,var(--bad) 7%,var(--surface));border-color:color-mix(in srgb,var(--bad) 40%,var(--line))}
+#app .editor-panel #rows{margin:0;gap:9px}
+#app .editor-panel #rows .row{background:var(--surface-soft);align-items:start;border-radius:12px}
+#app .editor-panel #rows .row .n{display:grid;place-items:center;min-height:30px;padding:0;border-radius:8px;background:var(--hover-fill);font-weight:650;font-size:.78rem;color:var(--brand);margin-top:7px}
+#app .editor-panel #rows .row textarea{background:var(--surface);line-height:1.5;padding:11px 12px}
+#app .editor-panel #rows .row .imgbtn,#app .editor-panel #rows .row .x{border:1px solid var(--line);background-color:var(--surface);color:var(--muted)}
+#app .editor-panel #rows .row .x:hover{color:var(--bad);border-color:var(--bad);background:color-mix(in srgb,var(--bad) 6%,var(--surface))}
+#app .editor-panel .editor-pagination{border-top:1px solid var(--line);padding-top:10px}
+.fchips{align-items:center}
+.fchip{max-width:100%;overflow-wrap:anywhere;line-height:1.2}
+.fchip.on{color:var(--brand);border-color:var(--brand);background:var(--hover-fill);font-weight:700}
+#app .import-panel .import-dropzone,.import-dialog .import-panel .import-dropzone{background:var(--surface-soft);border-color:color-mix(in srgb,var(--brand) 35%,var(--line))}
+#app .import-panel .import-dropzone.import-drop-active,.import-dialog .import-panel .import-dropzone.import-drop-active{background:var(--hover-fill);border-color:var(--brand)}
+#app .import-panel .import-dropzone .btn,.import-dialog .import-panel .import-dropzone .btn{min-width:min(100%,180px)}
+#app .import-panel .import-source,.import-dialog .import-panel .import-source{gap:14px}
+#app .import-panel .import-row textarea,.import-dialog .import-panel .import-row textarea{line-height:1.45}
+#app .import-panel .import-row:focus-within,.import-dialog .import-panel .import-row:focus-within{border-color:var(--focus)}
+#app .import-panel .import-preview-top,.import-dialog .import-panel .import-preview-top{padding-bottom:10px;border-bottom:1px solid var(--line)}
+#app .import-panel .import-actions,.import-dialog .import-panel .import-actions{padding-top:10px;border-top:1px solid var(--line)}
+@media(min-width:761px){#app .editor-panel .editor-actions{position:sticky;top:0;z-index:4}}
+@media(max-width:760px){#app .editor-panel #rows .row .n{margin:5px 0;justify-self:start;min-width:30px}#app .editor-panel #rows .row textarea{font-size:16px;min-height:64px}#app .editor-panel .editor-actions .btn.primary{flex-basis:100%}#app .editor-panel .editor-actions .btn:not(.primary){flex:1 1 120px}#app .editor-panel .editor-pagination .btn{min-width:74px;padding:10px 8px}}
+@media(max-width:600px){#app .editor-panel{padding:12px;gap:12px}#app .editor-panel .import-field .input{font-size:16px}#app .import-panel .import-heading>div,.import-dialog .import-panel .import-heading>div{min-width:0;flex-basis:100%}#app .import-panel .import-actions .primary,.import-dialog .import-panel .import-actions .primary{flex-basis:100%}#app .import-panel .import-field .input,.import-dialog .import-panel .import-field .input{font-size:16px}}

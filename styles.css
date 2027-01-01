@@ -55,3 +55,44 @@ dialog{max-height:calc(100dvh - 32px);overflow:auto;border-radius:20px;box-shado
 dialog::backdrop{background:#0b0d17a6}
 @media(max-width:600px){header{padding:8px 12px;min-height:56px;gap:5px}main{padding:6px 12px max(24px,env(safe-area-inset-bottom))}.logo{gap:7px;font-size:1.05rem}.logo img{width:30px;height:30px}.btn{padding:10px 12px}.top{margin-bottom:5px}.q{margin-top:16px}.input.big{font-size:16px}.match{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Everyday navigation: stable controls, visible keyboard focus and clear feedback. */
+:root{--surface-soft:#f9f9ff;--hover-fill:#f0effb;--active-fill:#e9e6ff;--soft-shadow:0 2px 6px rgba(32,34,52,.055)}
+[data-theme=dark]{--surface-soft:#1d2230;--hover-fill:#24283a;--active-fill:#2d3050;--soft-shadow:0 2px 6px #0002}
+body>header{gap:10px;padding-block:12px;min-height:64px}
+body>header .logo{flex:none}
+body>header #th{flex:0 0 44px;width:44px;min-width:44px;height:44px;padding:0;border-color:var(--line);background:var(--surface);font-size:1.15rem;line-height:1}
+body>header #th:hover,body>header #th:focus-visible{border-color:var(--brand);background:var(--hover-fill)}
+body>header .chip{flex:1;justify-content:flex-end;margin-right:0}
+body>header .lumora-account-link{min-width:0}
+body>header .lumora-account-link b{max-width:18ch;overflow:hidden;text-overflow:ellipsis}
+.btn,.mini{touch-action:manipulation}
+.btn,.mini,.fchip,.opt,.rad,.tile{user-select:none;-webkit-tap-highlight-color:transparent}
+.btn:not(.primary):not(:disabled):active,.mini:not(:disabled):active,.opt:not(:disabled):active{opacity:1;background:var(--active-fill);border-color:var(--brand)}
+button:disabled,.btn[aria-disabled=true]{cursor:not-allowed}
+a:where(:not(.btn,.setcard,.mode,.logo,.back)){text-underline-offset:.18em}
+.back{display:inline-flex;align-items:center;min-height:44px;margin:0 0 10px;padding:6px 0;font-weight:650}
+.back:hover{color:var(--brand)}
+:where(input,textarea,select):focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+label:focus-within{outline:none}
+label:has(input[type=checkbox]:focus-visible,input[type=radio]:focus-visible){outline:2px solid var(--focus);outline-offset:3px;border-radius:8px}
+input[type=checkbox],input[type=radio]{accent-color:var(--brand);width:16px;height:16px;flex-shrink:0}
+.sw{align-items:center;min-height:44px}
+.prog{height:8px;border:1px solid var(--line);background:var(--surface-soft)}
+.prog i{border-radius:8px}
+.setcard,.mode,.opt,.tile,.rad,.btn{outline-offset:3px}
+.q h2,.q .badmsg,.test .tq{white-space:pre-wrap;overflow-wrap:anywhere}
+.q .opts{margin-top:0;gap:8px}
+.opt{align-items:flex-start;line-height:1.45}
+.opt kbd{flex-shrink:0;align-self:center;min-width:26px;text-align:center;border-radius:6px}
+.opt.correct,.opt.bad{opacity:1}
+.opt.dim{opacity:.68}
+.rad{min-height:44px;align-items:flex-start}
+.rad input{margin-top:.25em}
+.done{max-width:620px;margin-inline:auto;padding:clamp(28px,6vh,60px) 20px}
+.done .trophy{display:grid;place-items:center;width:88px;height:88px;margin:0 auto 18px;font-size:2.8rem;border-radius:24px;background:var(--hover-fill);border:1px solid var(--line)}
+.done p{margin:8px 0 20px}
+.done .acts{margin-bottom:0}
+@media(hover:none){.btn:not(.primary):not(.ghost):hover,.mini:hover,.mode:hover,.setcard:hover,.opt:hover,.tile:hover{background-color:var(--surface);border-color:var(--line)}.opt.correct:hover{background-color:color-mix(in srgb,var(--ok) 12%,var(--surface));border-color:var(--ok)}.opt.bad:hover{background-color:color-mix(in srgb,var(--bad) 10%,var(--surface));border-color:var(--bad)}.tile.sel:hover{background-color:var(--hover-fill);border-color:var(--brand)}}
+@media(max-width:600px){body>header{min-height:56px;padding-block:6px;gap:5px}body>header #th{border-color:transparent;background:transparent}body>header .chip{margin-left:auto}body>header .logo{gap:6px}body>header .lumora-account-link{max-width:120px}body>header .lumora-account-link b{display:none}.opt{padding:14px;gap:10px}.q .opts{gap:7px}.sw{font-size:.9rem}}
+@media(max-width:350px){body>header .logo{font-size:.95rem}body>header .logo img{width:26px;height:26px}body>header{padding-inline:8px;gap:2px}}
