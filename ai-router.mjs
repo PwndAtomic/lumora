@@ -4,12 +4,25 @@ const hosts={
  groq:'https://api.groq.com/openai/v1/chat/completions',
  pollinations:'https://gen.pollinations.ai/v1/chat/completions',
  zai:'https://api.z.ai/api/paas/v4/chat/completions',
- openrouter:'https://openrouter.ai/api/v1/chat/completions'
+ openrouter:'https://openrouter.ai/api/v1/chat/completions',
+ requesty:'https://router.requesty.ai/v1/chat/completions',
+ naga:'https://api.naga.ac/v1/chat/completions',
+ clod:'https://api.clod.io/v1/chat/completions',
+ modelscope:'https://api-inference.modelscope.ai/v1/chat/completions',
+ axforge:'https://api.axforge.ai/v1/chat/completions'
 }
 const key=(env,p)=>env[p.toUpperCase()+'_AI_KEY']
+// These are direct model IDs, never routing policies, aliases or custom URLs.
+const scopeModels=env=>[...new Set(String(env.MODELSCOPE_FREE_MODELS||'').split(',').map(x=>x.trim()).filter(x=>/^[\w.-]+\/[\w.-]+$/.test(x)))].slice(0,10)
+const limits={
+ cloudflare:[120,8,2000000],groq:[95,8,190000],zai:[300,8,2000000],
+ pollinations:[60,8,2000000],openrouter:[48,8,2000000],
+ requesty:[190,15,2000000],naga:[95,8,1000000],
+ clod:[48,5,190000],modelscope:[1800,8,5000000],axforge:[100,5,90000]
+}
 function enabled(env){
  const allowed=(env.AI_FREE_ONLY||'').split(',').map(p=>p.trim())
- return Object.keys(hosts).filter(p=>allowed.includes(p)&&key(env,p)&&(p!=='cloudflare'||/^[a-f0-9]{32}$/.test(env.AI_ACCOUNT_ID)))
+ return Object.keys(hosts).filter(p=>allowed.includes(p)&&key(env,p)&&(p!=='cloudflare'||/^[a-f0-9]{32}$/.test(env.AI_ACCOUNT_ID))&&(p!=='modelscope'||scopeModels(env).length))
 }
 // All buckets must fit before a single SQLite statement can increment any.
 // An expired lease can be reclaimed even after an isolate stops unexpectedly.
@@ -30,6 +43,22 @@ async function pause(db,k,until){
 const cache=new Map()
 async function catalog(p){
  if(cache.get(p)?.expires>Date.now())return cache.get(p).models
+ if(p==='requesty'||p==='naga'){
+  const requesty=p==='requesty'
+  const r=await fetch(requesty?'https://router.requesty.ai/v1/models':'https://api.naga.ac/v1/models',{
+   redirect:'error',signal:AbortSignal.timeout(3500),
+   ...(!requesty&&{headers:{'x-naga-supported-endpoint':'chat.completions'}})
+  })
+  if(!r.ok)return []
+  const {data}=await r.json()
+  if(!Array.isArray(data))return []
+  const preferred=['google/gemma-4-31b-it','nvidia/nemotron-3.5-lightning-30b-a3b','nvidia/nemotron-3-ultra-550b-a55b','nvidia/nemotron-3-nano-omni-30b-a3b-reasoning']
+  const models=requesty?preferred.filter(id=>data.some(m=>m.id===id&&m.input_price===0&&m.output_price===0)):
+   data.filter(m=>typeof m.id==='string'&&/^[\w.-]+\/[\w.-]+:free$/.test(m.id)&&m.status!=='out_of_stock')
+    .map(m=>m.id).sort((a,b)=>Number(/qwen|gemma|gpt-oss|glm/i.test(b))-Number(/qwen|gemma|gpt-oss|glm/i.test(a))).slice(0,3)
+  cache.set(p,{models,expires:Date.now()+60000})
+  return models
+ }
  const zai=p==='zai'
  const r=await fetch(zai?'https://docs.z.ai/guides/overview/pricing.md':'https://gen.pollinations.ai/text/models',{signal:AbortSignal.timeout(3500)})
  if(!r.ok)return []
@@ -44,11 +73,11 @@ async function catalog(p){
  cache.set(p,{models,expires:Date.now()+300000})
  return models
 }
-const fixed={cloudflare:['@cf/openai/gpt-oss-20b'],groq:['openai/gpt-oss-20b','openai/gpt-oss-120b','qwen/qwen3.8-27b'],openrouter:['openrouter/free']}
+const fixed={cloudflare:['@cf/openai/gpt-oss-20b'],groq:['openai/gpt-oss-20b','openai/gpt-oss-120b','qwen/qwen3.8-27b'],openrouter:['openrouter/free'],clod:['clod/gemma-4-31b-it','clod/qwen3p5-9b','clod/trinity-mini'],axforge:['qwen3.8-27b']}
 const speed=new Map()
 async function generate(req,env,uid,b,fail){
  const {lang,text,providers}=b||{},db=env.DB
- if(!Object.hasOwn(languages,lang)||typeof text!=='string'||text.trim().length<15||text.length>2200||!Array.isArray(providers)||providers.length>5)fail(400)
+ if(!Object.hasOwn(languages,lang)||typeof text!=='string'||text.trim().length<15||text.length>2200||!Array.isArray(providers)||providers.length>Object.keys(hosts).length||!providers.every(p=>typeof p==='string'&&Object.hasOwn(hosts,p)))fail(400)
  const allowed=enabled(env).filter(p=>providers.includes(p))
  if(!allowed.length)fail(503)
  const owner=crypto.randomUUID(),userLock='lock:'+uid,started=Date.now()
@@ -56,17 +85,22 @@ async function generate(req,env,uid,b,fail){
  try{
   if(Math.random()<.05)await db.prepare('DELETE FROM ai_meter WHERE k IN (SELECT k FROM ai_meter WHERE expires<=? LIMIT 300)').bind(started).run()
   const msg=prompt(text,lang),tokens=new TextEncoder().encode(msg).length+1900
-  const rank={cloudflare:1,groq:2,zai:lang==='zh-Hans'?0:3,pollinations:4,openrouter:5}
+  const rank={cloudflare:1,groq:2,zai:lang==='zh-Hans'?0:3,requesty:3,naga:4,clod:4,modelscope:5,axforge:6,pollinations:4,openrouter:5}
   const score=p=>rank[p]+(speed.get(p)||0)/5000
   let attempted=false,invalid=false,limited=false
   for(const p of allowed.sort((a,b)=>score(a)-score(b))){
-   const models=fixed[p]?.slice()||await catalog(p).catch(()=>[])
+   const models=p==='modelscope'?scopeModels(env):fixed[p]?.slice()||await catalog(p).catch(()=>[])
    if(p==='groq'&&!['en','es'].includes(lang))models.sort((a,b)=>Number(b.startsWith('qwen'))-Number(a.startsWith('qwen')))
    for(const model of models){
     const t=Date.now(),remaining=38000-(t-started)
     if(req.signal.aborted||remaining<1500)fail(503)
     const lock='busy:'+p,group=p+':'+model
-    const rows=[lease(lock),bucket('pause:'+p,0,minute,0),bucket('calls:'+p,({groq:95,cloudflare:120,zai:300,pollinations:60,openrouter:48})[p]),bucket('minute:'+p,8,minute),bucket('tokens:'+p,p==='groq'?190000:2000000,day,tokens)]
+    const [daily,rpm,td]=limits[p]
+    const rows=[lease(lock),bucket('pause:'+p,0,minute,0),bucket('calls:'+p,daily),bucket('minute:'+p,rpm,minute),bucket('tokens:'+p,td,day,tokens)]
+    // ModelScope's advertised 200/model is an upper bound; actual quota may be lower.
+    if(p==='modelscope')rows.push(bucket('calls:'+group,180))
+    // CLōD bills oversized calls: never exceed the free request envelope.
+    if(p==='clod'&&tokens-1900>8000)continue
     if(p==='groq')rows.push(bucket('calls:'+group,95),bucket('minute:'+group,7500,minute,tokens),bucket('tokens:'+group,190000,day,tokens))
     if(p==='cloudflare')rows.push(bucket('neurons',9000,day,Math.ceil(tokens*.019+1600*.028)))
     if(!await reserve(db,rows,owner))continue
@@ -85,6 +119,7 @@ async function generate(req,env,uid,b,fail){
       const r=await fetch(url,{method:'POST',redirect:'error',headers:{Authorization:'Bearer '+key(env,p),'Content-Type':'application/json'},body:JSON.stringify(body),signal:ctl.signal})
       const head=r.headers
       if(r.status===429)limited=true
+      if([401,402,403].includes(r.status))await pause(db,'pause:'+p,Date.now()+minute)
       if(r.status===429||head.get('x-ratelimit-remaining-requests')==='0'||Number(head.get('x-ratelimit-remaining-tokens')??99999)<tokens){
        const wait=head.get('x-ratelimit-remaining-requests')==='0'?day:Math.min(day,Math.max(minute,(Number(head.get('retry-after'))||60)*1000))
        await pause(db,'pause:'+p,Date.now()+wait)
