@@ -1,0 +1,48 @@
+name: Deploy to Cloudflare Pages
+
+# Optional second home for Lumora next to GitHub Pages. It does nothing until the repository secrets
+# CLOUDFLARE_API_TOKEN (template "Edit Cloudflare Workers" plus permission Cloudflare Pages: Edit) and CLOUDFLARE_ACCOUNT_ID exist.
+# Lumora is a plain static site (no build step). GitHub Pages keeps working as before.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      PROJECT: lumora-flash
+    steps:
+      - name: Check the Cloudflare secrets
+        id: cf
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "Cloudflare secrets are not set: skipping the deploy."
+          fi
+      - uses: actions/checkout@v4
+        if: steps.cf.outputs.ready == 'true'
+      - name: Collect the site files
+        if: steps.cf.outputs.ready == 'true'
+        run: |
+          mkdir -p dist
+          cp -r index.html *.js *.css *.json *.svg *.webmanifest _headers dist/
+      - name: Create the Pages project if it does not exist yet
+        if: steps.cf.outputs.ready == 'true'
+        run: npx --yes wrangler@3 pages project create "$PROJECT" --production-branch=main || echo "Project exists already."
+      - name: Deploy
+        if: steps.cf.outputs.ready == 'true'
+        run: npx --yes wrangler@3 pages deploy dist --project-name="$PROJECT" --branch=main
