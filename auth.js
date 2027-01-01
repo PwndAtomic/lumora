@@ -40,7 +40,8 @@
   if(prepared){chip.append(status);sync=cloud.startSync(prepared,s=>{last=s;status.textContent=s.text;status.title=s.conflict?'Click to reload and merge device changes':'Click to sync now';status.dataset.pending=String(s.pending)});status.onclick=()=>last?.conflict?location.reload():sync.flush()}
   else if(configured&&key!=='guest'){const btn=document.createElement('button');btn.className='btn ghost';btn.textContent='Online account';btn.onclick=chooseCloud;chip.append(btn)}
   chip.append(out);$('header').insertBefore(chip,$('#th'));
-  const sc=document.createElement('script');sc.src='app.js?v=20270101j';document.body.append(sc)
+  window.LumoraAccount={isGuest:key==='guest',open(){if(key==='guest')out.click()}};
+  const sc=document.createElement('script');sc.src='app.js?v=20270101k';document.body.append(sc)
  }
  function panel(content){
   const before=$('.auth');if(before)before.remove();

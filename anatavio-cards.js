@@ -13,6 +13,11 @@ function cardMeta(a){
  if(!structureId||!modelSet)return null;
  return {structureId,modelSet,kind:a.kind==='fact'?'fact':'identify',...(textId(a.landmarkId)?{landmarkId:a.landmarkId}:{}),...(textId(a.region)?{region:a.region}:{})};
 }
+const CHAPTER_NAMES={'3':'Arm en hand · botten','4':'Arm en schouder · spieren','5':'Zenuwstelsel','6':'Lichaamswand','7':'Arm · plexus en zenuwen','8':'Been en voet · botten','9':'Been · spieren','10':'Been · plexus en zenuwen','11':'Hersenschedel','12':'Aangezichtsschedel','13':'Hoofd en hals','14':'Herhalingsronde'};
+function normalizeHC(value){const m=String(value??'').trim().match(/^(?:HC\s*)?(\d{1,2})$/i);return m&&+m[1]>0?String(+m[1]):null}
+function chapters(c){const values=[c?.hc,...(Array.isArray(c?.chapters)?c.chapters.slice(0,100):[])];return [...new Set(values.map(normalizeHC).filter(Boolean))].sort((a,b)=>+a-+b)}
+function chapterMeta(c){const list=chapters(c),hc=normalizeHC(c?.hc)||list[0];return list.length?{hc,chapters:list}:{}}
+function chapterLabel(id){return CHAPTER_NAMES[id]||'Hoofdstuk '+id}
 function setMeta(a){const id=sourceId(a?.sourceId),m=model(a?.modelSet);return a?.source==='anatavio'&&id&&m?{source:'anatavio',sourceId:id,modelSet:m}:null;}
 function viewerURL(a){const u=new URL(ATLAS);u.searchParams.set('fc-view','card');u.searchParams.set('v',VERSION);u.searchParams.set('model-set',a.modelSet);u.searchParams.set('structure',a.structureId);if(a.landmarkId)u.searchParams.set('landmark',a.landmarkId);u.searchParams.set('theme',document.documentElement.dataset.theme==='dark'?'dark':'light');return u.href}
 function fullURL(a){const u=new URL(ATLAS);for(const [k,v] of Object.entries({structure:a.structureId,landmark:a.landmarkId,study:'1',detail:'1',xray:'1','model-set':a.modelSet}))if(v)u.searchParams.set(k,v);return u.href}
@@ -44,7 +49,7 @@ function validateDeck(raw){
  const cards=raw.cards.map(c=>{
   if(!c||typeof c.t!=='string'||!c.t.trim()||c.t.length>10000||typeof c.d!=='string'||!c.d.trim()||c.d.length>30000)throw Error('Invalid card in Anatavio set.');
   const a=cardMeta(c.atlas);if(a&&a.modelSet!==meta.modelSet)throw Error('This set mixes unsupported model types.');
-  return {t:c.t,d:c.d,...(a?{atlas:a}:{})};
+  return {t:c.t,d:c.d,...chapterMeta(c),...(a?{atlas:a}:{})};
  });
  return {title:raw.title.trim(),desc:typeof raw.desc==='string'?raw.desc.slice(0,5000):'',atlasSource:meta,cards};
 }
@@ -60,17 +65,31 @@ async function importDeck(hash,db,save,go,toast,host){
    const id='atlas-'+await stableId(meta.sourceId+'|'+meta.modelSet);
    if(location.hash!==hash)return;
    const same=db.sets.find(s=>s.id===id||s.atlasSource?.sourceId===meta.sourceId&&s.atlasSource?.modelSet===meta.modelSet);
-   const atlasByPair=new Map(data.cards.map(c=>[pair(c),c.atlas]));
-   if(same){const cards=same.cards.map(c=>!c.atlas&&atlasByPair.get(pair(c))?{...c,atlas:atlasByPair.get(pair(c))}:c);if(cards.some((c,i)=>c!==same.cards[i])){const before=same.cards;same.cards=cards;if(!save()){same.cards=before;throw Error('Could not update the Anatavio references.');}}toast('Anatavio set is already in your library');go('set/'+same.id);return}
+   const occurrences=new Map();const prepared=await Promise.all(data.cards.map(async c=>{const key=identity(c),n=occurrences.get(key)||0;occurrences.set(key,n+1);return {...c,id:'atlas-'+await stableId(id+'|'+key+'|'+n)}}));
+   if(location.hash!==hash)return;
+   const byId=new Map(prepared.map(c=>[c.id,c])), byPair=new Map();
+   for(const c of prepared){const key=pair(c),list=byPair.get(key)||[];list.push(c);byPair.set(key,list)}
+   // The stable card ID resolves duplicate pairs from different structures. A
+   // plain-text legacy pair is upgraded only when the matching metadata agree.
+   function upgrade(c){
+     const named=byId.get(c.id),list=byPair.get(pair(c))||[];
+     const exact=named&&pair(named)===pair(c)?named:null;
+     const compatible=list.filter(x=>!c.atlas||!x.atlas||JSON.stringify(c.atlas)===JSON.stringify(x.atlas));
+     const candidates=exact?[exact]:compatible;if(!candidates.length)return c;
+     const current=chapters(c),all=[...new Set([...current,...candidates.flatMap(chapters)])].sort((a,b)=>+a-+b);
+     const ref=candidates[0].atlas,atlas=(!c.atlas&&ref&&candidates.every(x=>JSON.stringify(x.atlas)===JSON.stringify(ref)))?ref:null;
+     if(!atlas&&JSON.stringify(current)===JSON.stringify(all))return c;
+     return {...c,...(atlas?{atlas}:{}),...(all.length?{hc:normalizeHC(c.hc)||all[0],chapters:all}:{})};
+   }
+   if(same){const cards=same.cards.map(upgrade);if(cards.some((c,i)=>c!==same.cards[i])){const before=same.cards;same.cards=cards;if(!save()){same.cards=before;throw Error('Could not update the Anatavio references.');}toast('Anatavio chapters and 3D references updated')}else toast('Anatavio set is already in your library');go('set/'+same.id);return}
    // Upgrade only a clear match of an older, text-only Anatavio export. Retain all
    // locally edited text, IDs, favorites, review history, images and set runs.
-   const legacy=db.sets.find(s=>!s.atlasSource&&s.title===data.title&&typeof s.desc==='string'&&(/pwndatomic\.github\.io\/anatavio\/|#\/anatomy/.test(s.desc))&&s.cards.some(c=>atlasByPair.has(pair(c))));
+   const legacy=db.sets.find(s=>!s.atlasSource&&s.title===data.title&&typeof s.desc==='string'&&(/pwndatomic\.github\.io\/anatavio\/|#\/anatomy/.test(s.desc))&&s.cards.some(c=>byPair.has(pair(c))));
    let set;
    if(legacy){
-     const lookup=new Map(data.cards.map(c=>[pair(c),c.atlas]));set={...legacy,atlasSource:meta,cards:legacy.cards.map(c=>lookup.get(pair(c))&&!c.atlas?{...c,atlas:lookup.get(pair(c))}:c)};
+     set={...legacy,atlasSource:meta,cards:legacy.cards.map(upgrade)};
    }else{
-     const occurrences=new Map();const cards=await Promise.all(data.cards.map(async c=>{const key=identity(c),n=occurrences.get(key)||0;occurrences.set(key,n+1);return {...c,id:'atlas-'+await stableId(id+'|'+key+'|'+n)}}));
-     set={...data,id,cards,folder:'Anatavio'};
+     set={...data,id,cards:prepared,folder:'Anatavio'};
    }
    if(location.hash!==hash)return;
    const before=db.sets;db.sets=legacy?before.map(s=>s===legacy?set:s):[set,...before];if(!save()){db.sets=before;throw Error('Could not save your set. Free some storage or export a backup before trying again.');}
@@ -116,5 +135,5 @@ function onFlip(c,swap,flipped){
  cd.setAttribute('aria-label',flipped?'Show question':'Reveal answer');const link=document.querySelector('.atlas-card-open');if(link)link.hidden=!flipped;
 }
 function unmount(){importCancel();destroy()}
-window.LumoraAnatavio={cardMeta,setMeta,frontText,cardHTML,onFlip,start,conceal,unmount,importDeck,fullURL};
+window.LumoraAnatavio={cardMeta,setMeta,chapterMeta,chapters,normalizeHC,chapterLabel,frontText,cardHTML,onFlip,start,conceal,unmount,importDeck,fullURL};
 })();
