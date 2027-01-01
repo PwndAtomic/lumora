@@ -110,3 +110,8 @@ html.lumora-quiz-active body>header{display:none!important}
  .lq-tools .btn,.lq-tools .btn[data-xray],.lq-tools .btn[data-frame]{min-width:44px;min-height:44px;padding:7px 10px;font-size:12px}
  .lq-tools .btn[data-nav]{font-size:18px}
 }
+
+.lq-wait{align-content:center;justify-items:center;gap:12px}
+.lq-wait .btn{min-height:44px}
+.lq-content .lq-error[role=status]{padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin-top:8px}
+.lq-answer-form button:disabled,.lq-options button:disabled:not(.lq-right){cursor:default}

@@ -14,7 +14,7 @@ function cardMeta(a){
  return {structureId,modelSet,kind:a.kind==='fact'?'fact':'identify',...(textId(a.landmarkId)?{landmarkId:a.landmarkId}:{}),...(textId(a.region)?{region:a.region}:{})};
 }
 const CHAPTER_NAMES={'3':'Arm en hand · botten','4':'Arm en schouder · spieren','5':'Zenuwstelsel','6':'Lichaamswand','7':'Arm · plexus en zenuwen','8':'Been en voet · botten','9':'Been · spieren','10':'Been · plexus en zenuwen','11':'Hersenschedel','12':'Aangezichtsschedel','13':'Hoofd en hals','14':'Herhalingsronde'};
-function normalizeHC(value){const m=String(value??'').trim().match(/^(?:HC\s*)?(\d{1,2})$/i);return m&&+m[1]>0?String(+m[1]):null}
+function normalizeHC(value){if(typeof value!=='string'&&typeof value!=='number')return null;const m=String(value).trim().match(/^(?:HC\s*)?(\d{1,2})$/i);return m&&+m[1]>0?String(+m[1]):null}
 function chapters(c){const values=[c?.hc,...(Array.isArray(c?.chapters)?c.chapters.slice(0,100):[])];return [...new Set(values.map(normalizeHC).filter(Boolean))].sort((a,b)=>+a-+b)}
 function studyMeta(c){return {...(c?.studyLevel==='easy'||c?.studyLevel==='hard'?{studyLevel:c.studyLevel}:{}),...(c?.studyKind==='identify'||c?.studyKind==='fact'?{studyKind:c.studyKind}:{})}}
 function chapterMeta(c){const list=chapters(c),hc=normalizeHC(c?.hc)||list[0];return list.length?{hc,chapters:list}:{}}
@@ -86,8 +86,9 @@ function fetchDeck(hash,cancelOnRoute=true){return new Promise((resolve,reject)=
 function validateDeck(raw){
  const meta=setMeta(raw);
  if(raw?.version!==1||!meta||typeof raw.title!=='string'||!raw.title.trim()||raw.title.length>500||!Array.isArray(raw.cards)||!raw.cards.length||raw.cards.length>10000)throw Error('Invalid Anatavio set.');
- const cards=raw.cards.map(c=>{
+ let totalText=0;const cards=raw.cards.map(c=>{
   if(!c||typeof c.t!=='string'||!c.t.trim()||c.t.length>10000||typeof c.d!=='string'||!c.d.trim()||c.d.length>30000)throw Error('Invalid card in Anatavio set.');
+  totalText+=c.t.length+c.d.length;if(totalText>5*1024*1024)throw Error('This set is too large to store in one browser library. Choose a smaller region in Anatavio.');
   const a=cardMeta(c.atlas);if(a&&a.modelSet!==meta.modelSet)throw Error('This set mixes unsupported model types.');
   return {t:c.t,d:c.d,...chapterMeta(c),...studyMeta(c),...(/:course:/.test(meta.sourceId)?{studyKind:c.studyKind==='fact'?'fact':'identify'}:{}),...(a?{atlas:a}:{})};
  });
@@ -152,12 +153,12 @@ function refreshCourse(s,db,save,done,force=false){
  })();
  return true;
 }
+async function readTransfer(hash){const raw=hash.startsWith('#/atlas-import?')?await fetchDeck(hash):await decode(hash.slice('#/atlas-import/'.length));return validateDeck(raw)}
 async function importDeck(hash,db,save,go,toast,host){
  host.className='simple-home';host.innerHTML='<section class="empty-sets" aria-busy="true"><h2>Importing from Anatavio</h2><p class="muted" role="status">Preparing your flashcards. The 3D models stay in Anatavio.</p><a class="btn" href="#/">Cancel</a></section>';
  try{
-   const raw=hash.startsWith('#/atlas-import?')?await fetchDeck(hash):await decode(hash.slice('#/atlas-import/'.length));
-   if(location.hash!==hash)return;
-   const data=validateDeck(raw),meta=data.atlasSource;
+   const data=await readTransfer(hash);if(location.hash!==hash)return;
+   const meta=data.atlasSource;
    const p=await preparedDeck(data),id=p.id;
    if(location.hash!==hash)return;
    const same=db.sets.find(s=>s.id===id||s.atlasSource?.sourceId===meta.sourceId&&s.atlasSource?.modelSet===meta.modelSet||
@@ -179,22 +180,26 @@ const frontText=(c,swap)=>c.atlas?.kind==='identify'&&!swap?'Name the highlighte
 function cardHTML(c,swap){const a=cardMeta(c.atlas);if(!a)return '';
  const identify=a.kind==='identify';return '<div class="atlas-card-layout"><div class="atlas-model-slot"><div class="atlas-model-placeholder" role="status">Loading 3D atlas…</div></div><div class="atlas-card-copy" aria-live="polite"><button type="button" class="atlas-card-flip" id="cd" aria-pressed="false" aria-label="Reveal answer"><span class="atlas-card-front">'+esc(frontText(c,swap))+'</span><span class="atlas-card-back" hidden>'+esc(identify?c.t:swap?c.t:c.d)+(identify?'<small>'+esc(c.d)+'</small>':'')+'</span></button><a class="atlas-card-open btn" href="'+esc(fullURL(a))+'" target="_blank" rel="noopener" hidden>Open in Anatavio ↗</a></div></div>';
 }
-let host=null,frame=null,slot=null,active=null,modelSet='',ready=false,request='',seq=0,timer=0,observer=null;
+let host=null,frame=null,slot=null,active=null,modelSet='',ready=false,request='',seq=0,timer=0,observer=null,measureFrame=0;
+const postCard=(type,payload={})=>frame?.contentWindow?.postMessage({channel:'lumora-card-v1',type,...payload},ORIGIN);
+const cardVisibility=()=>postCard('visibility',{visible:!!(slot?.isConnected&&!document.hidden)});
+const cardTheme=()=>postCard('theme',{theme:document.documentElement.dataset.theme==='dark'?'dark':'light'});
 const measure=()=>{if(!host||!slot?.isConnected){if(host)host.hidden=true;return}const r=slot.getBoundingClientRect();host.hidden=!(r.width>0&&r.height>0);Object.assign(host.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});};
-function conceal(){observer?.disconnect();slot=null;measure();active=null;clearTimeout(timer);}
-function destroy(){conceal();host?.remove();host=frame=null;modelSet='';ready=false;request='';}
+const scheduleMeasure=()=>{if(measureFrame)return;measureFrame=requestAnimationFrame(()=>{measureFrame=0;measure()})};
+function conceal(){observer?.disconnect();slot=null;measure();active=null;clearTimeout(timer);cardVisibility();}
+function destroy(){conceal();if(measureFrame){cancelAnimationFrame(measureFrame);measureFrame=0}host?.remove();host=frame=null;modelSet='';ready=false;request='';}
 function status(s){if(!host||!active||!slot?.isConnected)return;const msg=host.querySelector('.atlas-card-status'),p=msg.querySelector('p');msg.hidden=s==='ready';frame.hidden=s==='text'||s==='error';p.textContent=s==='loading'?'Loading 3D anatomy…':s==='text'?'No interactive model is available for this card. Use the definition as a clue.':'Could not load the 3D atlas. You can continue with the text.';
  host.querySelector('.atlas-card-retry').hidden=s!=='error';
  host.querySelector('.atlas-card-clue').textContent=(s==='text'||s==='error')?(active.atlas?.kind==='identify'?active.d:''):'';if(s==='ready'||s==='text'||s==='error')clearTimeout(timer);
 }
 function awaitModel(){clearTimeout(timer);timer=setTimeout(()=>status('error'),35000)}
-function transmit(){if(!frame||!active||!ready)return;const a=cardMeta(active.atlas);if(!a)return;request=String(++seq);status('loading');awaitModel();frame.contentWindow?.postMessage({channel:'lumora-card-v1',type:'show',structureId:a.structureId,landmarkId:a.landmarkId,request},ORIGIN)}
+function transmit(){if(!frame||!active||!ready)return;const a=cardMeta(active.atlas);if(!a)return;request=String(++seq);status('loading');awaitModel();postCard('show',{structureId:a.structureId,landmarkId:a.landmarkId,request})}
 window.addEventListener('message',e=>{
  if(e.origin!==ORIGIN||e.source!==frame?.contentWindow||e.data?.channel!=='anatavio-card-v1'||e.data.type!=='status')return;
  const m=e.data,s=m.status;if(!['loading','ready','text'].includes(s))return;
  if(m.request&&m.request!=='initial'){if(m.request!==request)return;status(s);return}
  if(request)return;
- if(s==='ready'||s==='text'){ready=true;if(active&&active!==frame._initialCard){transmit();return;}}
+ if(s==='ready'||s==='text'){ready=true;cardVisibility();cardTheme();if(active&&active!==frame._initialCard){transmit();return;}}
  status(s);
 });
 function start(c,newSlot){
@@ -204,10 +209,10 @@ function start(c,newSlot){
    frame=document.createElement('iframe');frame.title='Anatavio 3D model';frame.allow='fullscreen';frame.referrerPolicy='strict-origin-when-cross-origin';frame._initialCard=c;
    const panel=document.createElement('div');panel.className='atlas-card-status';panel.setAttribute('role','status');const p=document.createElement('p'),clue=document.createElement('small');clue.className='atlas-card-clue';const retry=document.createElement('button');retry.type='button';retry.className='btn atlas-card-retry';retry.textContent='Retry 3D';retry.hidden=true;retry.onclick=()=>{if(active&&slot){const c=active,n=slot;destroy();start(c,n)}};panel.append(p,clue,retry);host.append(frame,panel);document.body.append(host);ready=false;request='';modelSet=a.modelSet;status('loading');awaitModel();frame.src=viewerURL(a);
  }else if(ready){transmit()}else{status('loading');awaitModel()}
- measure();if(window.ResizeObserver){observer=new ResizeObserver(measure);observer.observe(slot)}
+ measure();scheduleMeasure();cardVisibility();cardTheme();if(window.ResizeObserver){observer=new ResizeObserver(scheduleMeasure);observer.observe(slot)}
 }
-window.addEventListener('resize',measure,{passive:true});window.addEventListener('scroll',measure,{passive:true,capture:true});
-const visualSize=()=>{if(window.visualViewport)document.documentElement.style.setProperty('--course-viewport-height',window.visualViewport.height+'px');measure()};
+window.addEventListener('resize',scheduleMeasure,{passive:true});window.addEventListener('scroll',scheduleMeasure,{passive:true,capture:true});document.addEventListener('visibilitychange',cardVisibility);new MutationObserver(cardTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const visualSize=()=>{if(window.visualViewport)document.documentElement.style.setProperty('--course-viewport-height',window.visualViewport.height+'px');scheduleMeasure()};
 window.visualViewport?.addEventListener('resize',visualSize,{passive:true});visualSize();
 function onFlip(c,swap,flipped){
  const cd=document.getElementById('cd');if(!cd?.classList.contains('atlas-card-flip'))return;
@@ -215,5 +220,5 @@ function onFlip(c,swap,flipped){
  cd.setAttribute('aria-label',flipped?'Show question':'Reveal answer');const link=document.querySelector('.atlas-card-open');if(link)link.hidden=!flipped;
 }
 function unmount(){importCancel();destroy()}
-window.LumoraAnatavio={cardMeta,setMeta,courseSource,hydrateCourse,refreshCourse,courseRefreshState,studyMeta,chapterMeta,chapters,normalizeHC,chapterLabel,frontText,cardHTML,onFlip,start,conceal,unmount,importDeck,fullURL};
+window.LumoraAnatavio={cardMeta,setMeta,courseSource,hydrateCourse,refreshCourse,courseRefreshState,readTransfer,studyMeta,chapterMeta,chapters,normalizeHC,chapterLabel,frontText,cardHTML,onFlip,start,conceal,unmount,importDeck,fullURL};
 })();

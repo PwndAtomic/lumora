@@ -1,7 +1,7 @@
 /* Lumora import preview: no account data is modified until the user confirms. */
 (()=>{
  'use strict';
- const MAX_BYTES=5*1024*1024,MAX_CARDS=10000,MAX_SETS=1000,PAGE=40;
+ const MAX_BYTES=5*1024*1024,MAX_JSON_BYTES=12*1024*1024,MAX_CARDS=10000,MAX_SETS=1000,PAGE=40;
  const delimiters={auto:null,tab:'\t',comma:',',semicolon:';',pipe:'|'};
  const termHeaders=new Set(['term','word','front','question','prompt','vraag','woord','begrip','begrippen','flashcard','voorzijde','recto','mot','latin','latijn']);
  const defHeaders=new Set(['definition','meaning','back','answer','description','definitie','betekenis','antwoord','achterzijde','verso','traduction','translation','uitleg']);
@@ -21,12 +21,12 @@
  function stem(filename){return String(filename||'Imported set').replace(/\.[^.]+$/,'').trim()||'Imported set'}
  // RFC-style delimited records: quoted multiline fields, escaped double quotes,
  // CRLF, and sensible whitespace handling outside quote boundaries.
- function parseDelimited(raw,separator){
+ function parseDelimited(raw,separator,limit=MAX_CARDS+2,truncate=false){
   const records=[];let cells=[],field='',quoted=false,afterQuote=false,problem='',line=1,start=1;
   const pushField=()=>{cells.push(field);field='';afterQuote=false};
-  const pushRecord=()=>{pushField();if(cells.some(x=>x.trim())||problem)records.push({cells,line:start,problem});cells=[];problem='';start=line+1;};
+  const pushRecord=()=>{pushField();if(cells.some(x=>x.trim())||problem){records.push({cells,line:start,problem});if(records.length>limit&&!truncate)throw Error('This file has too many rows. Split it into smaller sets.')}cells=[];problem='';start=line+1;};
   for(let i=0;i<raw.length;i++){
-   const ch=raw[i];
+   if(truncate&&records.length>=limit)break;const ch=raw[i];
    if(quoted){
     if(ch==='"'){if(raw[i+1]==='"'){field+='"';i++;}else{quoted=false;afterQuote=true;}}
     else{field+=ch;if(ch==='\n')line++;else if(ch==='\r'&&raw[i+1]!=='\n')line++;}
@@ -39,7 +39,7 @@
    field+=ch;
   }
   if(quoted)problem=problem||'Unclosed quoted field';
-  if(field||cells.length||problem)pushRecord();
+  if((!truncate||records.length<limit)&&(field||cells.length||problem))pushRecord();
   return records;
  }
  function headerMap(cells){const normalized=cells.map(norm);const t=normalized.findIndex(n=>termHeaders.has(n)),d=normalized.findIndex(n=>defHeaders.has(n));return t>=0&&d>=0&&t!==d?{t,d}:null}
@@ -48,7 +48,7 @@
   const sample=raw.slice(0,150000);
   let choice='\t',best=-Infinity;
   for(const sep of ['\t',';',',','|']){
-   const rec=parseDelimited(sample,sep).slice(0,40);
+   const rec=parseDelimited(sample,sep,40,true);
    const plausible=rec.filter(r=>r.cells.length===2&&!r.problem&&r.cells.every(c=>c.trim())).length;
    const bad=rec.filter(r=>r.problem||r.cells.length!==2).length;
    const header=rec[0]&&headerMap(rec[0].cells);
@@ -100,7 +100,7 @@
     const img=c?.image??c?.img??s.imgs?.[c?.id]??backup?.data?.imgs?.[c?.id];
     const atlas=window.LumoraAnatavio?.cardMeta(c?.atlas);return row(typeof t==='string'?t:'',typeof d==='string'?d:'',k+1,issue,{...schedule(c),...(window.LumoraAnatavio?.chapterMeta(c)||{}),...(window.LumoraAnatavio?.studyMeta(c)||{}),...(atlas?{atlas}:{})},img);
    });
-   const meta={};const atlasSource=window.LumoraAnatavio?.setMeta(s.atlasSource);if(atlasSource)meta.atlasSource=atlasSource;if(s.courseLevel==='all'||s.courseLevel==='easy')meta.courseLevel=s.courseLevel;if(Array.isArray(s.chapterSelection))meta.chapterSelection=s.chapterSelection.map(v=>window.LumoraAnatavio?.normalizeHC(v)).filter(Boolean);
+   const meta={};const atlasSource=window.LumoraAnatavio?.setMeta(s.atlasSource||s);if(atlasSource)meta.atlasSource=atlasSource;if(typeof s.courseMetaVersion==='string'&&/^hc-membership-[a-zA-Z0-9._-]{1,60}$/.test(s.courseMetaVersion))meta.courseMetaVersion=s.courseMetaVersion;if(s.courseLevel==='all'||s.courseLevel==='easy')meta.courseLevel=s.courseLevel;if(Array.isArray(s.chapterSelection))meta.chapterSelection=s.chapterSelection.map(v=>window.LumoraAnatavio?.normalizeHC(v)).filter(Boolean);
    if(typeof s.folder==='string')meta.folder=s.folder.slice(0,80);
    if(typeof s.lang==='string'&&/^[a-zA-Z0-9-]{0,40}$/.test(s.lang))meta.lang=s.lang;
    if(finite(s.best,0,10000000))meta.best=s.best;
@@ -119,8 +119,10 @@
   return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
  }
  function tokenFrom(raw){const value=raw.trim();const match=value.match(/^(?:https?:\/\/[^\s#]+)?#\/import\/([A-Za-z0-9_-]+)$/);return match?.[1]||null;}
+ function anatavioLinkFrom(raw){if(typeof raw!=='string'||raw.length>500000||!/^\s*(?:https:\/\/|#\/atlas-import)/.test(raw))return null;try{const u=new URL(raw.trim(),location.origin);if(![location.origin,'https://uselumora.pages.dev','https://lumora.pages.dev','https://pwndatomic.github.io'].includes(u.origin))return null;if(!/^#\/atlas-import(?:\?|\/)/.test(u.hash))return null;return u.hash}catch{return null}}
  function readFile(file){
-  if(file.size>MAX_BYTES)throw Error('File is larger than 5 MB. Split it into smaller files.');
+  const max=/\.json$/i.test(file.name)?MAX_JSON_BYTES:MAX_BYTES;
+  if(file.size>max)throw Error('File is too large (maximum '+Math.round(max/1024/1024)+' MB). Split it into smaller files.');
   return file.arrayBuffer().then(buffer=>{
    const bytes=new Uint8Array(buffer);
    const encoding=bytes[0]===0xff&&bytes[1]===0xfe?'utf-16le':bytes[0]===0xfe&&bytes[1]===0xff?'utf-16be':'utf-8';
@@ -142,7 +144,7 @@
   const h=el('div');h.append(el('h1','',append?'Add cards in bulk':'Import flashcards'),el('p','muted',append?'Preview and edit cards before adding them to your draft.':'Bring a set in from a file, spreadsheet, or shared link. Nothing is saved until you confirm.'));
   const back=btn(append?'Close':'Back to sets','btn ghost');back.onclick=()=>opts.onCancel?.();heading.append(h,back);panel.append(heading);
   const drop=el('div','import-dropzone');const label=el('label','btn primary','Choose file');const file=el('input');file.type='file';file.accept='.csv,.tsv,.txt,.json,text/csv,text/tab-separated-values,text/plain,application/json';file.className='import-file-input';label.append(file);
-  drop.append(el('strong','','Drop CSV, TSV, TXT or JSON here'),el('span','muted','Up to 5 MB · one file at a time'),label);panel.append(drop);
+  drop.append(el('strong','','Drop CSV, TSV, TXT or JSON here'),el('span','muted','Text up to 5 MB · JSON up to 12 MB · one file at a time'),label);panel.append(drop);
   const source=el('div','import-source'),paste=el('textarea','input');paste.rows=5;paste.placeholder='Term,Definition\nFemur,Thigh bone\n\nOr paste a Lumora share link…';
   source.append(field('Paste cards or share link',paste));
   const settings=el('div','import-options'),delimiter=el('select','input'),headers=el('select','input');
@@ -170,8 +172,7 @@
    }
    return out;
   }
-  function selected(){
-   const a=analyses();
+  function selected(a=analyses()){
    return decks.map((s,i)=>({
     title:s.title.trim(),desc:s.desc.trim(),...s.meta,cards:s.cards.flatMap((c,j)=>a[i][j].include?[{t:c.t.trim(),d:c.d.trim(),...c.meta,...(c.image?{image:c.image}:{})}]:[]),allowEmpty:s.allowEmpty&&s.cards.length===0
    })).filter(s=>s.cards.length||(!append&&s.allowEmpty));
@@ -217,7 +218,7 @@
     catch(e){if(!closed)showError(e)}finally{if(!closed){setBusy(false);showPreview()}}
    };
    function refresh(){
-    const a=analyses(),rows=a.flat(),chosen=selected(),count=chosen.reduce((n,s)=>n+s.cards.length,0);
+    const a=analyses(),rows=a.flat(),chosen=selected(a),count=chosen.reduce((n,s)=>n+s.cards.length,0);
     const invalid=rows.filter(r=>r.issue).length,duplicates=rows.filter(r=>r.duplicate).length;
     summary.textContent=count+' selected · '+invalid+' invalid · '+duplicates+' duplicate'+(duplicates===1?'':'s')+(skipDup?' (skipped)':'');
     for(const {index,r,pick,issue} of displayed){const x=a[setIndex][index];pick.checked=x.include;pick.disabled=busy||!!x.issue||(skipDup&&x.duplicate);r.classList.toggle('import-invalid',!!x.issue);r.classList.toggle('import-duplicate',x.duplicate);issue.textContent='Row '+current.cards[index].line+' · '+(x.issue|| (x.duplicate?'Duplicate pair':x.include?'Ready':'Excluded'));}
@@ -229,10 +230,12 @@
   async function parseSource(raw,name,token=''){
    const ticket=++version;setBusy(true,'Reading and validating cards…');showStatus('Reading and validating cards…');
    try{
-    if(!token&&raw.length>MAX_BYTES)throw Error('Text is too large. Split it into smaller imports.');
+    const max=/\.json$/i.test(name)||/^[\s\ufeff]*[\[{]/.test(raw)?MAX_JSON_BYTES:MAX_BYTES;
+    if(!token&&(raw.length>max||new TextEncoder().encode(raw).length>max))throw Error('Text is too large. Split it into smaller imports.');
     let parsed;
-    const shareToken=token||tokenFrom(raw);
-    if(shareToken)parsed=fromJson(await decodeToken(shareToken),'Shared set');
+    const shareToken=token||tokenFrom(raw),atlasLink=!token&&anatavioLinkFrom(raw);
+    if(atlasLink){const tool=window.LumoraAnatavio;if(!tool?.readTransfer)throw Error('The Anatavio import tool is unavailable.');parsed=fromJson(await tool.readTransfer(atlasLink),'Anatavio set')}
+    else if(shareToken)parsed=fromJson(await decodeToken(shareToken),'Shared set');
     else if(/\.json$/i.test(name)||/^[\s\ufeff]*[\[{]/.test(raw)){
      let json,valid=false;try{json=JSON.parse(raw.replace(/^\ufeff/,''));valid=true}catch(e){if(/\.json$/i.test(name))throw Error('Invalid JSON: '+e.message)}
      parsed=valid?fromJson(json,name):{decks:parseText(raw,name,delimiter.value,headers.value),backup:null};
