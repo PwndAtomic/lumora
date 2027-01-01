@@ -24,3 +24,20 @@ main.lumora-landing{max-width:1180px;width:100%;margin-inline:auto;padding:20px 
 
 /* A calligraphic headline accent without a remote font download. */
 .lumora-landing .ll-script{display:inline-block;font-family:"Palatino Linotype","Book Antiqua","Baskerville",Georgia,serif;font-style:italic;font-weight:500;letter-spacing:-.052em;color:var(--ll-accent);line-height:1.04}
+
+/* Real 3D preview, using the original Anatavio model engine. */
+.ll-atlas-live{min-height:320px;position:relative;background:var(--ll-tint);isolation:isolate;overflow:hidden}
+.ll-atlas-frame{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;opacity:0;transition:opacity .45s ease;background:transparent;z-index:0}
+.ll-atlas-frame.ll-atlas-frame-ready{opacity:1}
+.ll-atlas-preview-status,.ll-atlas-preview-fallback{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;padding:24px;text-align:center;color:var(--ll-muted);font-weight:600;z-index:1}
+.ll-atlas-preview-status[hidden],.ll-atlas-preview-fallback[hidden],.ll-atlas-preview-controls[hidden],.ll-atlas-preview-controls button[hidden]{display:none}
+.ll-atlas-spinner{display:block;width:26px;height:26px;border:2px solid color-mix(in srgb,var(--ll-accent) 20%,transparent);border-top-color:var(--ll-accent);border-radius:100%;animation:ll-atlas-spin 1s linear infinite}
+@keyframes ll-atlas-spin{to{transform:rotate(360deg)}}
+.ll-atlas-preview-bar{position:absolute;inset-inline:11px;bottom:11px;z-index:2;display:flex;align-items:flex-end;justify-content:space-between;gap:8px;pointer-events:none}
+.ll-atlas-preview-bar .ll-art-label{position:static;display:flex;align-items:center; flex-wrap:wrap;gap:6px;max-width:100%;box-shadow:0 2px 6px #0001;backdrop-filter:blur(8px);background:color-mix(in srgb,var(--ll-panel) 92%,transparent);pointer-events:none}
+.ll-atlas-preview-bar .ll-art-label strong{font-size:.77rem;font-weight:650;unicode-bidi:plaintext}
+.ll-atlas-preview-controls{display:flex;gap:5px;flex-shrink:0;pointer-events:auto}
+.ll-atlas-preview-controls button{width:38px;height:38px;border:1px solid var(--ll-border);background:var(--ll-panel);color:var(--ink);border-radius:10px;font:inherit;font-weight:700;cursor:pointer}
+.ll-atlas-preview-controls button:focus-visible{outline:2px solid var(--ll-accent);outline-offset:3px}
+@media(max-width:620px){.ll-atlas-live{min-height:270px;aspect-ratio:4/3}.ll-atlas-preview-controls button{width:44px;height:44px}}
+@media(prefers-reduced-motion:reduce){.ll-atlas-frame{transition:none}.ll-atlas-spinner{animation:none}}

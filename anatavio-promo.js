@@ -2,8 +2,8 @@
    Only the library route can show it. No user-data collection or third-party assets. */
 (() => {
   'use strict';
-  const KEY = 'lumora.anatavioPromo.dismissed.v1';
-  const FIRST = 18000, INTERVAL = 240000, DURATION = 14000, IDLE = 2500;
+  const KEY = 'lumora.anatavioPromo.dismissed.v2';
+  const FIRST = 7000, INTERVAL = 120000, DURATION = 14000, IDLE = 900;
   let dismissed = false, mounted = null, priorFocus = null, timer = 0, lastAction = Date.now(), nextAt = Date.now() + FIRST, shownAt = 0, cursor = 0;
   try { dismissed = sessionStorage.getItem(KEY) === '1'; } catch {}
   if (dismissed) return;
@@ -26,8 +26,8 @@
     try { return typeof window.LumoraI18n?.t === 'function' ? window.LumoraI18n.t(str) || str : str; } catch { return str; }
   };
   const eligible = () => {
-    if (dismissed || document.hidden || !['', '#', '#/', '#/sets'].includes(location.hash)) return false;
-    if (!document.querySelector('#app.simple-home .simple-sets')) return false;
+    if (dismissed || document.hidden || !['', '#', '#/', '#/sets', '#/home'].includes(location.hash)) return false;
+    if (!document.querySelector('#app.simple-home .simple-sets, #app.lumora-landing')) return false;
     if (document.querySelector('dialog[open], [aria-modal="true"], .course-chapter-dialog, .auth:not(.out), .auth-overlay, .modal-backdrop, .modal-overlay, .folder-share-dialog')) return false;
     const active = document.activeElement;
     if (active && !mounted?.contains(active) && active.matches('input,textarea,select,[contenteditable=true]')) return false;
@@ -87,12 +87,12 @@
   const onActivity = e => {
     if (mounted?.contains(e.target) || (e.type === 'keydown' && e.key === 'Tab')) return;
     lastAction = Date.now();
-    // Never compete with a real user action on the underlying app.
-    if (mounted) hide();
+    // Scrolling and ordinary clicks should not make a promo vanish before it can be seen.
+    // Route changes, modal dialogs, and text-entry focus still hide it.
   };
   const onFocus = () => { if (mounted && !eligible()) hide(); };
   const schedule = (ms = 1000) => {
-    clearTimeout(timer); if (!dismissed && !document.hidden && ['', '#', '#/', '#/sets'].includes(location.hash)) timer = setTimeout(tick, ms);
+    clearTimeout(timer); if (!dismissed && !document.hidden && ['', '#', '#/', '#/sets', '#/home'].includes(location.hash)) timer = setTimeout(tick, ms);
   };
   const tick = () => {
     if (dismissed || document.hidden) { hide(); return; }
@@ -109,7 +109,7 @@
     hide();
     clearTimeout(timer);
     lastAction = Date.now();
-    if (!dismissed && !document.hidden && ['', '#', '#/', '#/sets'].includes(location.hash)) {
+    if (!dismissed && !document.hidden && ['', '#', '#/', '#/sets', '#/home'].includes(location.hash)) {
       nextAt = Math.max(nextAt, lastAction + FIRST);
       schedule(Math.max(1000, Math.min(15000, nextAt - Date.now())));
     }
