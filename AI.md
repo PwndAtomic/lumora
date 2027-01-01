@@ -1,6 +1,6 @@
 # Lumora study generator
 
-Open [Import → AI flashcards](https://uselumora.pages.dev/#/import/ai). Choose a file or paste text, check the extracted text, select chapters, output language and methods, then generate. Edit the question, four options, correct option and feedback before saving. Save creates a normal set with sections, Practice quiz and Mock exam. It never replaces existing sets.
+Open [New set → AI flashcards](https://uselumora.pages.dev/#/edit/new/ai), or click AI flashcards inside any existing set editor. Choose a file or paste text, check the extracted text, choose the output language, select which external providers may receive the text and generate. The original /#/import/ai link opens the same new-set editor. Uploads and OCR are still local. Review the compact question/answer cards, expand quiz options and feedback if needed, then select Add to set. Generated cards are appended to the ordinary editor without replacing manual/imported cards or study progress. Duplicates are skipped. Edit or remove any cards, add more manually, and use the main Create/Save set button. The cloud AI draft is only cleared after the set is successfully saved, if the generated draft has not changed since adding it. If you leave without saving, the transferred editor changes are unsaved but the AI draft stays in your account. Guests can use available local AI or explicitly choose fill-in questions; guest generated drafts remain in memory until leaving the editor. Mixed sets include their manual cards in practice quizzes and mock exams.
 
 ## Default operation
 
