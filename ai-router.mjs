@@ -98,7 +98,7 @@ async function generate(req,env,uid,b,fail){
     const [daily,rpm,td]=limits[p]
     const rows=[lease(lock),bucket('pause:'+p,0,minute,0),bucket('calls:'+p,daily),bucket('minute:'+p,rpm,minute),bucket('tokens:'+p,td,day,tokens)]
     // ModelScope's advertised 200/model is an upper bound; actual quota may be lower.
-    if(p==='modelscope')rows.push(bucket('calls:'+group,180))
+    if(p==='modelscope')rows.push(bucket('calls:'+group,180),bucket('pause:'+group,0,minute,0))
     // CLōD bills oversized calls: never exceed the free request envelope.
     if(p==='clod'&&tokens-1900>8000)continue
     if(p==='groq')rows.push(bucket('calls:'+group,95),bucket('minute:'+group,7500,minute,tokens),bucket('tokens:'+group,190000,day,tokens))
@@ -122,9 +122,9 @@ async function generate(req,env,uid,b,fail){
       if([401,402,403].includes(r.status))await pause(db,'pause:'+p,Date.now()+minute)
       if(r.status===429||head.get('x-ratelimit-remaining-requests')==='0'||Number(head.get('x-ratelimit-remaining-tokens')??99999)<tokens){
        const wait=head.get('x-ratelimit-remaining-requests')==='0'?day:Math.min(day,Math.max(minute,(Number(head.get('retry-after'))||60)*1000))
-       await pause(db,'pause:'+p,Date.now()+wait)
+       await pause(db,'pause:'+(p==='modelscope'?group:p),Date.now()+wait)
       }
-      if(!r.ok){await r.body?.cancel();if([401,402,403,429].includes(r.status))break;continue}
+      if(!r.ok){await r.body?.cancel();if([401,402,403].includes(r.status)||(r.status===429&&p!=='modelscope'))break;continue}
       const data=await r.json(),out=data.result??data
       const cards=checked(out.response??out.choices?.[0]?.message?.content??out.output_text??out.output?.find(o=>o.type==='message')?.content?.[0]?.text,text)
       speed.set(p,Date.now()-t)
