@@ -8,7 +8,7 @@ const enc=new TextEncoder();
 const now=()=>Math.floor(Date.now()/1000);
 const hex=bytes=>Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
 const random=n=>hex(crypto.getRandomValues(new Uint8Array(n)));
-async function digest(s){return hex(await crypto.subtle.digest('SHA-256',enc(s)))}
+async function digest(s){return hex(await crypto.subtle.digest('SHA-256',enc.encode(s)))}
 function same(a,b){
  if(typeof a!=='string'||typeof b!=='string'||a.length!==b.length)return false;
  let diff=0;for(let i=0;i<a.length;i++)diff|=a.charCodeAt(i)^b.charCodeAt(i);return diff===0
@@ -58,14 +58,27 @@ export async function onRequest({request:req,env}){
  const db=env.DB;
  if(!db)return response(req,{error:'Server database is not connected'},503);
  const path=new URL(req.url).pathname.replace(/\/$/,'');
+ let stage='ROUTE';
  try{
   if(path==='/api/health'&&req.method==='GET'){
-   await db.prepare('SELECT 1 FROM accounts LIMIT 1').first();
-   return response(req,{ok:true,service:'lumora-d1',revision:1})
+   stage='HEALTH_CRYPTO';
+   // Exercise the same crypto primitive as login/registration, without creating an account.
+   const hash=await digest('abc');
+   if(hash!=='ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'||!validHex(random(32),64))throw new Error('Authentication crypto unavailable');
+   stage='HEALTH_SCHEMA';
+   // Validate every required table/column against the live binding; never read account data.
+   await db.batch([
+    db.prepare('SELECT id,username,salt,verifier_hash,created_at FROM accounts WHERE 0'),
+    db.prepare('SELECT token_hash,user_id,expires_at FROM sessions WHERE 0'),
+    db.prepare('SELECT key,bucket,count FROM auth_limits WHERE 0'),
+    db.prepare('SELECT user_id,state,revision,updated_at FROM progress WHERE 0')
+   ]);
+   return response(req,{ok:true,service:'lumora-d1',revision:2,authCrypto:true})
   }
   if(path==='/api/auth/challenge'&&req.method==='POST'){
    const body=await json(req),username=normalize(body?.username);
    if(!allowedName(username))throw new ApiError(400,'Choose a valid username (3–32 letters or numbers)');
+   stage='AUTH_CHALLENGE';
    const row=await db.prepare('SELECT salt FROM accounts WHERE username=?').bind(username).first();
    // Nonexistent users have a deterministic dummy salt, so this endpoint does not confirm registration.
    const salt=row?.salt||(await digest('lumora-dummy-salt:'+username)).slice(0,32);
@@ -74,31 +87,40 @@ export async function onRequest({request:req,env}){
   if(path==='/api/auth/register'&&req.method==='POST'){
    const body=await json(req),username=normalize(body?.username),salt=body?.salt,verifier=body?.verifier;
    if(!allowedName(username)||!validHex(salt,32)||!validHex(verifier,64))throw new ApiError(400,'Invalid account details');
+   stage='AUTH_RATE';
    await authLimit(db,req,username,true);
+   stage='AUTH_REGISTER';
    const id=crypto.randomUUID(),hash=await digest('lumora-v1:'+salt+':'+verifier);
    const result=await db.prepare('INSERT OR IGNORE INTO accounts(id,username,salt,verifier_hash,created_at) VALUES(?,?,?,?,?)').bind(id,username,salt,hash,now()).run();
    if(!result.meta?.changes)throw new ApiError(409,'This username is already taken');
+   stage='AUTH_SESSION';
    return response(req,await sessionFor(db,{id,username}),201)
   }
   if(path==='/api/auth/login'&&req.method==='POST'){
    const body=await json(req),username=normalize(body?.username),verifier=body?.verifier;
    if(!allowedName(username)||!validHex(verifier,64))throw new ApiError(401,'Wrong username or password');
+   stage='AUTH_RATE';
    await authLimit(db,req,username);
+   stage='AUTH_LOGIN';
    const row=await db.prepare('SELECT id,username,salt,verifier_hash FROM accounts WHERE username=?').bind(username).first();
    const salt=row?.salt||(await digest('lumora-dummy-salt:'+username)).slice(0,32);
    const hash=await digest('lumora-v1:'+salt+':'+verifier);
    const ok=same(hash,row?.verifier_hash||'0'.repeat(64));
    if(!row||!ok)throw new ApiError(401,'Wrong username or password');
+   stage='AUTH_SESSION';
    return response(req,await sessionFor(db,row))
   }
   if(path==='/api/auth/logout'&&req.method==='POST'){
+   stage='AUTH_LOGOUT';
    const a=await user(req,db);await db.prepare('DELETE FROM sessions WHERE token_hash=?').bind(a.tokenHash).run();return response(req,{ok:true})
   }
   if(path==='/api/state'&&req.method==='GET'){
+   stage='STATE_READ';
    const a=await user(req,db),row=await db.prepare('SELECT state,revision FROM progress WHERE user_id=?').bind(a.id).first();
    return response(req,row?{state:JSON.parse(row.state),revision:row.revision}:null)
   }
   if(path==='/api/state'&&req.method==='PUT'){
+   stage='STATE_WRITE';
    const a=await user(req,db),body=await json(req,MAX_STATE+10000);
    const revision=body?.expectedRevision,state=body?.state;
    if(!Number.isSafeInteger(revision)||revision<0||!validState(state))throw new ApiError(400,'Invalid progress data');
@@ -111,5 +133,13 @@ export async function onRequest({request:req,env}){
    return response(req,{revision:revision+1})
   }
   return response(req,{error:'Not found'},404)
- }catch(e){if(e instanceof ApiError)return response(req,{error:e.message},e.status);return response(req,{error:'Server temporarily unavailable'},503)}
+ }catch(e){
+  if(e instanceof ApiError)return response(req,{error:e.message},e.status);
+  // Log only a fixed operation code and coarse error category. Never log the body,
+  // username, password proof, session token, bound SQL values or raw exceptions.
+  const kind=e instanceof TypeError?'TYPE':/D1_ERROR|SQLITE/i.test(String(e?.message||''))?'D1':'OTHER';
+  const code='LUMORA_'+stage+'_'+kind;
+  console.error(code);
+  return response(req,{error:'Server temporarily unavailable ('+code+')',code},503)
+ }
 }
