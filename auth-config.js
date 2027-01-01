@@ -1,3 +1,3 @@
-// The Cloudflare deploy writes its verified same-origin API URL into this file.
-// GitHub Pages retains local accounts until the D1 deployment is verified.
-window.LUMORA_AUTH = { url: '' };
+// Both the legacy GitHub Pages site and the Cloudflare site use the same verified D1 API.
+// No private key or Cloudflare token is served to the browser.
+window.LUMORA_AUTH = { url: 'https://uselumora.pages.dev' };

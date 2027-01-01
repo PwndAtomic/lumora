@@ -70,6 +70,7 @@
   if(remote===undefined)return local;
   if(path[0]==='days'&&path.length===2&&Number.isFinite(local)&&Number.isFinite(remote))return Number.isFinite(base)?Math.max(0,local+remote-base):Math.max(local,remote);
   // A run is indivisible: combining indexes with a different shuffled order would corrupt it.
+  if(path.length===2&&path[0]==='setRuns'&&isObject(local)&&isObject(remote))return Number(local.updatedAt||0)>=Number(remote.updatedAt||0)?local:remote;
   if(path.length===2&&path[0]==='anatomyRuns'&&isObject(local)&&isObject(remote)){
    if(eq(local.order,remote.order))return Number(local.index)>=Number(remote.index)?local:remote;
    return local

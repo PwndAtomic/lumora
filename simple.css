@@ -1,0 +1,37 @@
+/* Lumora is a focused set library, with flashcards as its primary action. */
+.simple-home,.simple-deck{max-width:1000px;padding-top:12px}
+.simple-hero{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:6px 0 22px}
+.simple-hero h1{font-size:clamp(28px,5vw,44px);margin-bottom:5px}
+.simple-hero .btn{flex:none}
+.simple-bar{display:flex;align-items:center;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.simple-bar .input{flex:1;min-width:120px}
+.simple-bar .btn{min-height:44px}
+.simple-sets{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.simple-sets .setcard{padding:18px;border-radius:14px;min-height:106px;justify-content:space-between}
+.simple-sets .setcard h3{margin-bottom:8px}
+.empty-sets{grid-column:1/-1;display:grid;place-items:center;gap:12px;text-align:center;padding:clamp(22px,6vw,48px);border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.empty-sets h2{font-size:clamp(20px,3vw,28px)}
+.simple-atlas-link{text-align:center;margin:24px 0;font-size:13px}
+.simple-atlas-link a,.atlas-source{color:var(--brand);text-decoration:none;font-weight:650}
+.simple-deck-head{gap:15px;align-items:flex-start;margin:8px 0 16px}
+.simple-deck-head h1{font-size:clamp(26px,4vw,40px);overflow-wrap:anywhere}
+.simple-deck-head p{margin:8px 0}
+.simple-study-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0;max-width:620px}
+.simple-study-actions .btn{min-height:52px;border-radius:12px}
+.set-more{position:relative}
+.set-more summary{list-style:none;cursor:pointer}
+.set-more summary::-webkit-details-marker{display:none}
+.set-more>div{position:absolute;z-index:10;right:0;top:calc(100% + 6px);display:grid;min-width:160px;padding:7px;gap:5px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh)}
+.set-more>div .btn{justify-content:flex-start;min-height:42px}
+.simple-deck .list .item{border-radius:10px}
+.simple-deck .list .item>div{overflow-wrap:anywhere}
+.simple-deck .sw{margin:12px 0 18px}
+.simple-nav{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.simple-nav .btn{min-height:48px;min-width:0!important;white-space:normal;border-radius:12px;font-size:14px}
+.study .grades{display:grid;grid-template-columns:1fr 1fr}
+.study .grades .btn{min-height:50px}
+.study .scene{height:clamp(245px,54dvh,600px);min-height:0}
+.study .face{overflow:auto;overflow-wrap:anywhere}
+#app:has(.study){padding-top:2px;padding-bottom:18px}
+@media(max-width:600px){.simple-home,.simple-deck{padding:4px 14px 35px}.simple-hero{margin:6px 0 16px}.simple-hero .btn{padding:10px 12px;font-size:13px}.simple-hero p{font-size:12px}.simple-bar .input{flex:1 0 100%}.simple-bar .btn{flex:1}.simple-sets{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.simple-sets .setcard{padding:12px;min-height:105px}.simple-sets .setcard h3{font-size:16px}.simple-sets .meta{flex-wrap:wrap;gap:4px;font-size:11px}.simple-deck-head{flex-wrap:wrap}.simple-study-actions{gap:7px}.simple-study-actions .btn{font-size:14px;padding:8px}.study .scene{height:clamp(210px,47dvh,450px)}.simple-nav .btn{font-size:12px;padding:6px}}
+@media(max-width:360px){.simple-sets{grid-template-columns:1fr}.simple-study-actions{grid-template-columns:1fr}}
