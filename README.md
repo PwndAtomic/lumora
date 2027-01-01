@@ -27,3 +27,6 @@ Create a Supabase project and enable email magic links. In `auth-config.js`, pro
 
 ## Data
 Sets and history are held in browser localStorage. Browsers can clear local storage, so keep backups. Import validates JSON before changing the collection and preserves scheduling fields on set import.
+
+## Anatomy integration
+Open `#/anatomy` for the integrated anatomy course: chapter decks, easy/hard study modes, flashcards and multiple-choice quizzes. Lumora saves the session and study statistics locally. Anatavio hosts only the interactive full-detail 3D viewport in an iframe; a card's answer can open the corresponding model directly in the atlas. The bundled public course data allows text practice when the atlas is unavailable, and the live atlas supplies updated model mappings and course cards.

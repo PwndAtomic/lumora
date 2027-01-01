@@ -1,0 +1,28 @@
+.lumora-anatomy{max-width:1320px;padding:0 12px 30px}
+.lumora-anatomy .anatomy-header{max-width:none;display:flex;justify-content:space-between;align-items:center;padding:8px 0 12px;gap:8px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.anatomy-header strong{font-size:clamp(13px,2vw,18px);text-align:center}
+.anatomy-header .btn{font-size:12px;padding:8px}
+.anatomy-home{display:flex;flex-wrap:wrap;gap:15px;align-items:center;justify-content:space-between;padding:18px;margin-block:12px 20px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface);box-shadow:var(--sh)}
+.anatomy-home h2{font-size:clamp(20px,3vw,28px)}.anatomy-home p{font-size:14px;color:var(--muted);max-width:620px;margin-top:5px}
+.anatomy-menu{display:grid;place-items:center;min-height:min(65dvh,620px)}
+.anatomy-menu[hidden]{display:none}
+.anatomy-setup{display:grid;width:min(100%,620px);gap:14px;padding:clamp(18px,4vw,36px);background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);text-align:center}
+.anatomy-setup h1{font-size:clamp(27px,4vw,44px)}.anatomy-setup label{display:grid;gap:5px;text-align:left;font-weight:600}.anatomy-setup select{width:100%;font-size:16px}
+.anatomy-eyebrow{font-size:12px;font-weight:700;letter-spacing:.07em;color:var(--muted);text-transform:uppercase}
+.anatomy-segments{display:grid;grid-template-columns:1fr 1fr;gap:8px}.anatomy-segments .btn{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:48px;white-space:normal;gap:4px}.anatomy-segments .btn[aria-pressed=true]{background:var(--brand);color:white;border-color:var(--brand)}.anatomy-segments small{font-size:11px;font-weight:500;line-height:1.15}
+.anatomy-stage:not(.active){position:absolute;inset:auto;width:1px;height:1px;visibility:hidden;overflow:hidden;pointer-events:none}
+.anatomy-stage.active{display:flex;flex-direction:column;gap:10px;min-height:70dvh}
+.anatomy-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:clamp(10px,2vw,20px);display:flex;flex-direction:column;gap:9px;min-width:0}
+.anatomy-question{text-align:center}.anatomy-question h2{font-size:clamp(20px,2.4vw,34px);line-height:1.2;padding:6px;overflow-wrap:anywhere}
+.anatomy-progress{display:flex;align-items:center;justify-content:space-between;gap:5px;font-weight:650;font-size:13px}.anatomy-progress .btn{padding:7px;min-height:40px;font-size:13px}
+.anatomy-question progress{height:5px;width:100%;accent-color:var(--brand);margin:7px 0}
+.anatomy-media{position:relative;width:100%;height:clamp(245px,50dvh,660px);background:#e8eaed;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.anatomy-viewer{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.anatomy-media[data-state=text] .anatomy-viewer,.anatomy-media[data-state=loading] .anatomy-viewer{visibility:hidden;pointer-events:none}
+.anatomy-text{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;overflow:auto;text-align:center;padding:clamp(16px,4vw,48px);background:var(--surface)}
+.anatomy-media[data-state=ready] .anatomy-text{display:none}
+.anatomy-text-content{display:grid;gap:16px;place-items:center;max-width:48rem;margin:auto;touch-action:pan-y}.anatomy-text-content small{letter-spacing:.075em;font-weight:700;color:var(--muted);font-size:12px}.anatomy-text-content h2{font-size:clamp(25px,4vw,48px);font-weight:650;line-height:1.2;text-wrap:balance;overflow-wrap:anywhere}.anatomy-text-content p{font-size:clamp(17px,2vw,24px);color:var(--muted)}
+.anatomy-answer{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;text-align:center;font-size:clamp(15px,1.8vw,20px)}.anatomy-answer:empty{display:none}.anatomy-answer p{max-width:85ch}.anatomy-answer .btn{min-height:44px}
+.anatomy-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.anatomy-actions .btn{min-height:50px;justify-content:center;white-space:normal;overflow-wrap:anywhere;font-size:clamp(14px,1.65vw,20px)}.anatomy-actions .btn:only-child{grid-column:1/-1}
+@media(max-width:600px){.lumora-anatomy{padding:0 9px 18px}.anatomy-header strong{font-size:12px}.anatomy-card{padding:8px;border-radius:16px}.anatomy-media{height:clamp(200px,43dvh,440px);border-radius:12px}.anatomy-text-content h2{font-size:clamp(21px,5.7vw,34px)}.anatomy-actions .btn{min-height:46px}.anatomy-progress .btn{font-size:12px}.anatomy-setup{gap:10px;padding:16px}}
+@media(orientation:landscape) and (max-height:600px){.anatomy-card{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr}.anatomy-media{grid-row:1/3;min-height:190px;height:52dvh}.anatomy-question,.anatomy-answer{grid-column:2}.anatomy-text-content h2{font-size:20px}}
