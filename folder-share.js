@@ -85,5 +85,45 @@
    host.append(description,list,add,status);update();
   }catch(e){if(location.hash==='#/folder/'+shareId)box.replaceChildren(el('h1','','Folder unavailable'),el('p','muted',e.message||'Could not load folder.'))}
  }
- window.LumoraFolderShare={open,mount};
+
+ function merge(db,save,refresh,toast){
+  if(db.sets.length<2){toast('Add at least two sets first.');return}
+  const d=el('dialog','folder-share-dialog'),body=el('div','folder-share-body'),top=el('div','folder-share-head'),close=btn('Close');
+  top.append(el('h2','','Merge sets'),close);close.onclick=()=>d.close();
+  body.append(top,el('p','muted','Choose two or more sets to combine. Cards, quiz questions, images and review progress stay with their existing IDs.'));
+  const label=el('label','folder-share-name','Merged set name'),name=el('input','input');name.placeholder='Merged study set';name.maxLength=500;label.append(name);body.append(label);
+  const flabel=el('label','folder-share-name','Folder'),folder=el('input','input');folder.placeholder='Optional folder';folder.maxLength=80;folder.value=window._folder||'';flabel.append(folder);body.append(flabel);
+  const list=el('div','folder-share-list'),checks=[];
+  db.sets.forEach(s=>{const row=el('label','folder-share-row'),check=el('input');check.type='checkbox';const detail=el('span');detail.append(el('strong','',s.title),el('small','muted',s.cards.length+' cards'));row.append(check,detail);list.append(row);checks.push({s,check})});
+  const go=btn('Merge selected sets',true),status=el('p','folder-share-status');status.setAttribute('role','status');body.append(list,go,status);
+  const selected=()=>checks.filter(x=>x.check.checked).map(x=>x.s);
+  const update=()=>{const sets=selected();go.disabled=sets.length<2||!name.value.trim();status.textContent=sets.length+' sets · '+sets.reduce((n,s)=>n+s.cards.length,0)+' cards'};
+  name.oninput=update;checks.forEach(x=>x.check.onchange=update);
+  go.onclick=()=>{
+   const sets=selected(),title=name.value.trim();if(sets.length<2||!title)return;
+   const sources=sets.filter(s=>window.LumoraAnatavio?.setMeta(s.atlasSource));
+   if(sources.length>1){status.textContent='Merge only one Anatavio source at a time.';return}
+   const target=sources[0]||sets[0],course=!!window.LumoraAnatavio?.courseSource(target),ids=new Set(sets.map(s=>s.id));
+   const cards=sets.slice().sort((a,b)=>a===target?-1:b===target?1:0).flatMap(s=>s.cards.map(c=>{
+    if(!course||s===target)return c;
+    const match=/^HC\s*(\d{1,2})\b/i.exec(c.section||'');
+    const chap=window.LumoraAnatavio?.chapters(c)||[];
+    if(match&&!chap.includes(String(Number(match[1]))))chap.push(String(Number(match[1])));
+    const copy={...c,studyKind:'fact',studyLevel:'hard',...(chap.length?{hc:chap[0],chapters:chap}:{})};
+    if(match)delete copy.section;
+    return copy;
+   }));
+   if(cards.length>10000){status.textContent='Merged set is too large.';return}
+   const merged={...target,title,folder:folder.value.trim(),cards,mergedFrom:[...new Set(sets.flatMap(s=>[s.id,...(Array.isArray(s.mergedFrom)?s.mergedFrom:[])]))].filter(id=>id!==target.id),...(course?{courseLevel:'all',chapterSelection:[],sectionSelection:[]}:{}),desc:course?'Anatomie: theorie, interactieve 3D-structuren en examenvragen.':target.desc||''};
+   const before=db.sets,oldRuns=db.setRuns;
+   db.sets=before.map(s=>s.id===target.id?merged:s).filter(s=>!ids.has(s.id)||s.id===target.id);
+   // Stable card IDs retain individual grades and images. Keep the primary run;
+   // old run keys from absorbed sets are removed rather than applying to wrong scope.
+   if(oldRuns){db.setRuns=Object.fromEntries(Object.entries(oldRuns).filter(([k])=>!sets.some(s=>s.id!==target.id&&(k===s.id||k.startsWith(s.id+'|scope:')))))}
+   if(!save()){db.sets=before;db.setRuns=oldRuns;status.textContent='Could not save your merged set.';return}
+   window._folder=folder.value.trim();window._q='';d.close();refresh();toast('Merged '+sets.length+' sets · '+cards.length+' cards');
+  };
+  d.append(body);document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();update();
+ }
+ window.LumoraFolderShare={open,mount,merge};
 })();

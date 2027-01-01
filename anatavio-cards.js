@@ -13,7 +13,7 @@ function cardMeta(a){
  if(!structureId||!modelSet)return null;
  return {structureId,modelSet,kind:a.kind==='fact'?'fact':'identify',...(textId(a.landmarkId)?{landmarkId:a.landmarkId}:{}),...(textId(a.region)?{region:a.region}:{})};
 }
-const CHAPTER_NAMES={'3':'Arm en hand · botten','4':'Arm en schouder · spieren','5':'Zenuwstelsel','6':'Lichaamswand','7':'Arm · plexus en zenuwen','8':'Been en voet · botten','9':'Been · spieren','10':'Been · plexus en zenuwen','11':'Hersenschedel','12':'Aangezichtsschedel','13':'Hoofd en hals','14':'Herhalingsronde'};
+const CHAPTER_NAMES={'1':'Algemene anatomie','2':'Asskelet','3':'Arm en hand · botten','4':'Arm en schouder · spieren','5':'Zenuwstelsel','6':'Lichaamswand','7':'Arm · plexus en zenuwen','8':'Been en voet · botten','9':'Been · spieren','10':'Been · plexus en zenuwen','11':'Hersenschedel','12':'Aangezichtsschedel','13':'Hoofd en hals','14':'Herhalingsronde'};
 function normalizeHC(value){if(typeof value!=='string'&&typeof value!=='number')return null;const m=String(value).trim().match(/^(?:HC\s*)?(\d{1,2})$/i);return m&&+m[1]>0?String(+m[1]):null}
 function chapters(c){const values=[c?.hc,...(Array.isArray(c?.chapters)?c.chapters.slice(0,100):[])];return [...new Set(values.map(normalizeHC).filter(Boolean))].sort((a,b)=>+a-+b)}
 function studyMeta(c){return {...(c?.studyLevel==='easy'||c?.studyLevel==='hard'?{studyLevel:c.studyLevel}:{}),...(c?.studyKind==='identify'||c?.studyKind==='fact'?{studyKind:c.studyKind}:{})}}
@@ -43,7 +43,7 @@ function courseSource(s){
  return {hc,meta:{source:'anatavio',sourceId:'anatavio:'+modelSet+':course:'+hc,modelSet}};
 }
 function localMembership(c){return Object.hasOwn(LEGACY_COURSE_TERMS,normalizedTerm(c.t))?LEGACY_COURSE_TERMS[normalizedTerm(c.t)]:[]}
-function localCoursePatch(s,c,source=courseSource(s)){if(!source)return null;
+function localCoursePatch(s,c,source=courseSource(s)){if(!source||c.studyKind==='fact'&&c.quiz)return null;
  const current=chapters(c),known=localMembership(c);
  // An individual imported chapter is already a source-grounded assignment.
  const all=[...new Set([...current,...known,...(source.hc!=='all'?[source.hc]:[])])].sort((a,b)=>+a-+b);
