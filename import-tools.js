@@ -146,7 +146,7 @@
   const back=btn(append?'Close':'Back to sets','btn ghost');back.onclick=()=>opts.onCancel?.();heading.append(h,back);panel.append(heading);
   if(!append&&!opts.token){
    const generator=el('a','btn',window.aiLabels()[0]);
-   generator.href='#/import/ai';generator.dataset.aiLink='';panel.append(generator)
+   generator.href='#/edit/new/ai';generator.dataset.aiLink='';panel.append(generator)
   }
   const drop=el('div','import-dropzone');const label=el('label','btn primary','Choose file');const file=el('input');file.type='file';file.accept='.csv,.tsv,.txt,.json,text/csv,text/tab-separated-values,text/plain,application/json';file.className='import-file-input';label.append(file);
   drop.append(el('strong','','Drop CSV, TSV, TXT or JSON here'),el('span','muted','Text up to 5 MB · JSON up to 12 MB · one file at a time'),label);panel.append(drop);
