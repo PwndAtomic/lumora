@@ -15,7 +15,7 @@
   const custom=structure&&term?{id:'atlas:'+structure,hc:'atlas',term,clue:clue&&clue!==term?clue:'Benoem het anatomische onderdeel.'}:null;
   if(custom)hc='atlas';
   app.className='lumora-anatomy';
-  app.innerHTML='<header class="anatomy-header"><a class="back" href="#/">← Lumora</a><strong>Anatomie in 3D</strong><a class="btn ghost" href="'+ATLAS+'" target="_blank" rel="noopener">Anatavio ↗</a></header><section class="anatomy-menu" aria-label="Anatomie oefenen">Decks laden…</section><section class="anatomy-stage" aria-label="Flashcard"><div class="anatomy-card"><div class="anatomy-question"></div><div class="anatomy-media"><iframe class="anatomy-viewer" title="Interactief 3D-model van Anatavio" allow="fullscreen" src="'+ATLAS+'?fc-view=lumora"></iframe><div class="anatomy-text"></div></div><div class="anatomy-answer"></div></div><div class="anatomy-actions"></div></section>';
+  app.innerHTML='<header class="anatomy-header"><a class="back" href="#/">← Lumora</a><strong>Anatomie in 3D</strong><a class="btn ghost" href="'+ATLAS+'" target="_blank" rel="noopener">Anatavio ↗</a></header><section class="anatomy-menu" aria-label="Anatomie oefenen">Decks laden…</section><section class="anatomy-stage" aria-label="Flashcard"><div class="anatomy-card"><div class="anatomy-question"></div><div class="anatomy-media"><iframe class="anatomy-viewer" title="Interactief 3D-model van Anatavio" allow="fullscreen" src="'+ATLAS+'?fc-view=lumora&study-build=20270101c"></iframe><div class="anatomy-text"></div></div><div class="anatomy-answer"></div></div><div class="anatomy-actions"></div></section>';
   const root=app.querySelector('.anatomy-menu'),stage=app.querySelector('.anatomy-stage'),frame=app.querySelector('.anatomy-viewer'),media=app.querySelector('.anatomy-media'),text=app.querySelector('.anatomy-text'),question=app.querySelector('.anatomy-question'),answer=app.querySelector('.anatomy-answer'),actions=app.querySelector('.anatomy-actions');
   const post=data=>frame.contentWindow?.postMessage({channel:CHANNEL,...data},ORIGIN);
   const title=()=>hc==='all'?'Alle hoofdstukken':hc==='atlas'?(custom?.term||'Geselecteerde structuur'):'HC'+hc+' · '+(catalog?.chapters.find(c=>c.id===hc)?.title||'Anatomie');
@@ -47,10 +47,10 @@
   };
   const shareUrl=()=>location.origin+location.pathname+'#/anatomy?'+new URLSearchParams({...Object.fromEntries(params), 'fc-hc':hc,'fc-level':hard?'hard':'easy','fc-mode':quiz?'quiz':'flip'}).toString();
   function updateUrl(){history.replaceState(null,'',shareUrl())}
-  const link=(id,c)=>{const p=new URLSearchParams({structure:id,q:c.term,study:'1',detail:'1',xray:'1'});const marker=models.get(c.id)?.marker;if(marker)p.set('landmark',marker);if(modelSet)p.set('model-set',modelSet);return ATLAS+'?'+p.toString()};
+  const link=(id,c)=>{const p=new URLSearchParams({structure:id,q:c.term,study:'1',detail:'1',xray:'1','study-build':'20270101c'});const marker=models.get(c.id)?.marker;if(marker){p.set('landmark',marker);p.set('structure',id);}if(modelSet)p.set('model-set',modelSet);return ATLAS+'?'+p.toString()};
   const askShare=async()=>{let url=shareUrl();try{if(navigator.share)await navigator.share({title:title(),url});else{await navigator.clipboard.writeText(url);const b=app.querySelector('[data-share]');if(b)b.textContent='Link gekopieerd';}}catch(e){if(e.name!=='AbortError')window.prompt('Kopieer de link',url)}};
   function showMenu(){
-   if(dead)return;active=false;stage.classList.remove('active');root.hidden=false;post({type:'clear'});session=restore();
+   if(dead)return;active=false;app.classList.remove('is-studying');document.documentElement.classList.remove('lumora-study-active');stage.classList.remove('active');root.hidden=false;post({type:'clear'});session=restore();
    if(!catalog){root.innerHTML='<p role="status">Anatomiekaarten laden…</p>';return;}
    if(hc!=='all'&&hc!=='atlas'&&!catalog.chapters.some(c=>c.id===hc))hc='all';
    const list=cards(),m=list.filter(mapped).length,finished=session&&session.index===session.order.length;
@@ -77,7 +77,7 @@
   function showCard(newCard=false){
    if(dead||!active||!session)return;
    const c=lookup(session.order[session.index]);if(!c){showMenu();return;}
-   root.hidden=true;stage.classList.add('active');
+   root.hidden=true;app.classList.add('is-studying');document.documentElement.classList.add('lumora-study-active');stage.classList.add('active');window.scrollTo(0,0);
    if(newCard){
     request=String(++token);revealed=!!session.picked;
     const peers=cards().filter(p=>p.term!==c.term),same=peers.filter(p=>p.hc===c.hc);
@@ -129,7 +129,7 @@
   const poll=setInterval(()=>{if(!dead&&!ready)post({type:'hello'})},750);
   const timeout=setTimeout(()=>{if(!ready){timedOut=true;if(!active)showMenu();}},18000);
   fetch('anatomy-decks.json').then(r=>{if(!r.ok)throw Error();return r.json()}).then(data=>{if(!dead){catalog=liveCards?{...data,cards:liveCards}:data;showMenu()}}).catch(()=>{if(!dead)root.innerHTML='<p>Kaarten konden niet geladen worden. <a href="#/">Terug naar Lumora</a></p>'});
-  cleanup=()=>{dead=true;clearInterval(poll);clearTimeout(timeout);window.removeEventListener('message',receive);document.removeEventListener('keydown',keyboard);post({type:'clear'});};
+  cleanup=()=>{dead=true;app.classList.remove('is-studying');document.documentElement.classList.remove('lumora-study-active');clearInterval(poll);clearTimeout(timeout);window.removeEventListener('message',receive);document.removeEventListener('keydown',keyboard);post({type:'clear'});};
  }
  window.LumoraAnatomy={mount,unmount:()=>{cleanup();cleanup=()=>{}}};
 })();
