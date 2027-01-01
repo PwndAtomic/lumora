@@ -10,7 +10,13 @@ export function good(c){
  return c&&valid(c.question,450)&&valid(c.explanation,650)&&Number.isInteger(c.correct)&&c.correct>=0&&c.correct<4&&Array.isArray(c.options)&&c.options.length===4&&c.options.every(s=>valid(s,250))&&new Set(c.options.map(norm)).size===4
 }
 export function checked(raw,text){
- const data=typeof raw==='string'?JSON.parse(raw):raw
+ let data=raw
+ if(typeof raw==='string'){
+  // Providers sometimes wrap an otherwise valid JSON object in a Markdown fence.
+  const input=raw.trim().replace(/^<think>[\s\S]*?<\/think>\s*/i,'').trim()
+  const fenced=input.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i)
+  try{data=JSON.parse(fenced?fenced[1]:input)}catch{return []}
+ }
  if(!data||Object.keys(data).length!==1||!Array.isArray(data.cards)||data.cards.length>3)return []
  const source=norm(text)
  return data.cards.filter(c=>good(c)&&Object.keys(c).length===5&&valid(c.quote,700)&&source.includes(norm(c.quote))&&norm(c.quote).includes(norm(c.options[c.correct])))
