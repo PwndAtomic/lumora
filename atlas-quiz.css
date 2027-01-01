@@ -1,0 +1,59 @@
+/* This is the native Lumora quiz workspace. The iframe has only the Atlas canvas. */
+html.lumora-quiz-active,html.lumora-quiz-active body{height:100%;overflow:hidden;overscroll-behavior:none}
+html.lumora-quiz-active body>header{display:none!important}
+#app.lumora-native-quiz{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr);height:100dvh;width:100%;max-width:none;padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));margin:0;gap:8px;overflow:hidden;background:var(--bg);color:var(--ink)}
+.lq-nav{display:flex;align-items:center;justify-content:space-between;max-width:none;width:100%;padding:0 3px 4px;margin:0;gap:6px;border-bottom:1px solid var(--line);min-height:44px}
+.lq-nav strong{font-size:clamp(15px,2vw,20px);font-weight:700}
+.lq-nav .btn{min-height:40px;padding:6px 10px;font-size:13px;border-radius:10px;white-space:nowrap}
+.lq-layout{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(320px,1fr);gap:10px;min-height:0;overflow:hidden;width:100%;max-width:1800px;margin:0 auto}
+.lq-model,.lq-question{background:var(--surface);border:1px solid var(--line);border-radius:16px;min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.lq-viewport{position:relative;flex:1;min-height:0;background:#e9ecf3;overflow:hidden}
+[data-theme=dark] .lq-viewport{background:#242633}
+.lq-viewport iframe{position:absolute;inset:0;border:0;width:100%;height:100%;display:block}
+.lq-wait{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;background:var(--surface);color:var(--muted);z-index:2}
+.lq-wait[hidden]{display:none}
+.lq-tools{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;padding:5px;border-top:1px solid var(--line);flex:none}
+.lq-tools .btn{border-radius:10px;min-height:42px;padding:6px 10px;font-size:13px}
+.lq-tools .btn[aria-pressed=true],.lq-mode[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+.lq-tools small{color:var(--muted);font-size:11px}
+.lq-question{padding:clamp(10px,1.5vw,20px);gap:10px}
+.lq-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:5px;flex:none}
+.lq-head small,.lq-eyebrow{font-size:11px;letter-spacing:.075em;color:var(--muted);font-weight:700}
+.lq-counter{font-size:12px;font-weight:650;color:var(--muted)}
+.lq-timer{color:var(--brand)}
+.lq-head progress{width:100%;height:5px;accent-color:var(--brand)}
+.lq-content{flex:1 1 0;min-height:0;overflow:auto;overscroll-behavior:contain}
+.lq-content h1{font-size:clamp(25px,3vw,34px);line-height:1.12}
+.lq-content h2{font-size:clamp(22px,2.7vw,34px);line-height:1.2;overflow-wrap:anywhere}
+.lq-setup{display:grid;gap:11px}
+.lq-mode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.lq-mode-grid .lq-mode{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:60px;padding:10px;gap:4px;text-align:left;border-radius:12px;white-space:normal;font-size:14px}
+.lq-mode-grid .lq-mode small{font-size:11px;line-height:1.25;color:inherit;font-weight:500;opacity:.8}
+.lq-setup label{display:grid;gap:4px;font-size:13px;font-weight:650;min-width:0}
+.lq-setup .input{width:100%;font-size:14px;min-height:44px;border-radius:10px;min-width:0}
+.lq-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.lq-error{color:var(--bad);font-size:14px}
+.lq-question-body{display:flex;flex-direction:column;gap:14px;min-height:100%;justify-content:center}
+.lq-term{font-size:clamp(25px,3vw,38px);font-weight:700;line-height:1.18;color:var(--ink);overflow-wrap:anywhere}
+.lq-answer-form{display:grid;gap:8px}
+.lq-answer-form .input{min-height:52px;font:inherit;width:100%}
+.lq-options{display:grid;gap:7px}
+.lq-options .btn{min-height:48px;display:flex;justify-content:flex-start;text-align:left;overflow-wrap:anywhere;white-space:normal;padding:11px;border-radius:10px}
+.lq-options .lq-right{color:var(--ok);border-color:var(--ok);background:color-mix(in srgb,var(--ok) 13%,var(--surface))}
+.lq-feedback{display:grid;gap:5px;padding:10px;border:1px solid var(--line);border-radius:12px;font-size:14px}
+.lq-feedback.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--surface))}
+.lq-feedback.good strong{color:var(--ok)}
+.lq-feedback.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--surface))}
+.lq-feedback.bad strong{color:var(--bad)}
+.lq-feedback .btn{justify-self:start;min-height:40px;padding:6px 9px;font-size:12px}
+.lq-hint{padding:8px;background:var(--bg);border-radius:9px}
+.lq-actions{flex:0 0 auto;display:flex;gap:7px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:8px}
+.lq-actions .btn{min-height:46px;flex:1;border-radius:10px;font-size:14px;padding:8px}
+.lq-actions .btn.primary{flex:2;background:var(--brand);color:white;box-shadow:none}
+.lq-result,.lq-placeholder{height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:12px}
+.lq-result-grid{display:flex;gap:9px}
+.lq-result-grid>div{display:grid;gap:4px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:14px;min-width:100px}
+.lq-result-grid b{font-size:22px}
+.lq-result-grid span{font-size:12px;color:var(--muted)}
+@media(max-width:760px){#app.lumora-native-quiz{padding:max(4px,env(safe-area-inset-top)) 5px max(5px,env(safe-area-inset-bottom));gap:5px}.lq-layout{grid-template-columns:1fr;grid-template-rows:minmax(0,1.15fr) minmax(0,1fr);gap:5px}.lq-question{padding:9px;gap:6px;border-radius:12px}.lq-model{border-radius:12px}.lq-tools{padding:3px;gap:4px}.lq-tools .btn{min-height:44px;font-size:12px}.lq-tools small{display:none}.lq-nav .btn{font-size:12px;min-height:44px}.lq-question-body{gap:7px;justify-content:flex-start}.lq-content h2{font-size:20px}.lq-term{font-size:25px}.lq-mode-grid .lq-mode{min-height:52px;padding:7px}.lq-actions .btn{min-height:44px;font-size:13px}.lq-fields{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(orientation:landscape) and (max-height:600px){.lq-layout{grid-template-columns:minmax(0,1.25fr) minmax(250px,1fr);grid-template-rows:1fr}.lq-question{padding:8px}.lq-question-body{justify-content:flex-start}.lq-tools .btn{min-height:40px}.lq-tools small{display:none}}

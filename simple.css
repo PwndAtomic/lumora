@@ -35,3 +35,26 @@
 #app:has(.study){padding-top:2px;padding-bottom:18px}
 @media(max-width:600px){.simple-home,.simple-deck{padding:4px 14px 35px}.simple-hero{margin:6px 0 16px}.simple-hero .btn{padding:10px 12px;font-size:13px}.simple-hero p{font-size:12px}.simple-bar .input{flex:1 0 100%}.simple-bar .btn{flex:1}.simple-sets{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.simple-sets .setcard{padding:12px;min-height:105px}.simple-sets .setcard h3{font-size:16px}.simple-sets .meta{flex-wrap:wrap;gap:4px;font-size:11px}.simple-deck-head{flex-wrap:wrap}.simple-study-actions{gap:7px}.simple-study-actions .btn{font-size:14px;padding:8px}.study .scene{height:clamp(210px,47dvh,450px)}.simple-nav .btn{font-size:12px;padding:6px}}
 @media(max-width:360px){.simple-sets{grid-template-columns:1fr}.simple-study-actions{grid-template-columns:1fr}}
+
+/* Favorites use explicit theme colors rather than the browser's black button glyph. */
+.lumora-star,button.mini[data-st],button#st{color:var(--muted)!important;background:transparent;border:1px solid transparent;font-size:22px;line-height:1;min-width:40px;min-height:40px;display:inline-grid;place-items:center}
+.lumora-star[aria-pressed=true],button.mini[data-st][aria-pressed=true],button#st[aria-pressed=true]{color:#e2a41d!important;background:color-mix(in srgb,#e2a41d 13%,transparent);border-color:color-mix(in srgb,#e2a41d 35%,transparent)}
+[data-theme=dark] .lumora-star[aria-pressed=true],[data-theme=dark] button#st[aria-pressed=true]{color:#ffcb54!important}
+.lumora-star:focus-visible,button#st:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.simple-stats{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:0 0 14px}
+.simple-stats b{color:var(--ink)}.simple-stats details{margin-left:auto}
+.simple-stats summary{cursor:pointer;color:var(--brand);font-weight:600}
+.simple-week{display:flex;gap:8px;flex-wrap:wrap;padding-top:8px}.simple-week>div{display:grid;place-items:center;gap:2px;min-width:28px}
+.more-mode-title{font-size:15px;margin-top:18px;margin-bottom:8px;color:var(--muted)}
+.simple-more-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0 0 18px}
+.simple-more-modes .mode{padding:10px;border-radius:12px;min-width:0;gap:5px}
+.simple-more-modes .mode span{font-size:12px}
+.set-more>div{min-width:230px;max-width:90vw}
+.set-preferences{display:grid;gap:7px;padding:4px}
+.set-preferences label{display:grid;gap:3px;color:var(--muted);font-size:12px}
+.set-preferences .input{width:100%;font-size:13px;padding:8px}
+.simple-secondary{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:6px}
+.simple-secondary .btn{min-height:38px;min-width:0;padding:5px 12px;font-size:13px}
+.study .grades{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.study .grades .btn{min-width:0!important;padding:9px 5px}
+@media(max-width:600px){.simple-more-modes{grid-template-columns:repeat(2,minmax(0,1fr))}.simple-more-modes .mode{padding:8px}.simple-stats{gap:7px;font-size:12px}.simple-stats details{margin-left:0}.study .grades{grid-template-columns:repeat(2,minmax(0,1fr))}.lumora-star,button.mini[data-st],button#st{min-width:44px;min-height:44px}}

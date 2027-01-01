@@ -1,0 +1,97 @@
+/* Lumora renders study questions; Anatavio supplies the actual 3D engine and native QuizSession. */
+(()=>{
+ const ORIGIN='https://pwndatomic.github.io',ATLAS=ORIGIN+'/anatavio/app/';
+ const CHANNEL='lumora-atlas-v1',REPLY='anatavio-atlas-v1';
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ let dispose=()=>{},current='';
+ function unmount(){dispose();dispose=()=>{};current='';document.documentElement.classList.remove('lumora-quiz-active')}
+ function mount(app,db,save,bump){
+  unmount();current=location.hash;const params=new URLSearchParams(current.split('?')[1]||'');
+  const url=new URL(ATLAS);url.searchParams.set('fc-view','atlas-quiz');url.searchParams.set('v','20270101h');url.searchParams.set('theme',document.documentElement.dataset.theme==='dark'?'dark':'light');
+  if(['bodyparts3d','z-anatomy'].includes(params.get('model-set')))url.searchParams.set('model-set',params.get('model-set'));
+  document.documentElement.classList.add('lumora-quiz-active');app.className='lumora-native-quiz';
+  app.innerHTML='<header class="lq-nav"><a class="btn ghost" href="#/">‹ Lumora</a><strong>3D-atlasquiz</strong><a class="btn ghost" href="'+ATLAS+'" target="_blank" rel="noopener">Anatavio ↗</a></header><div class="lq-layout"><section class="lq-model" aria-label="Interactief anatomisch model"><div class="lq-viewport"><iframe title="Interactief 3D-model van Anatavio" allow="fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="lq-wait" role="status">3D-model laden…</div></div><div class="lq-tools"><button class="btn" data-xray aria-pressed="false">X-ray</button><button class="btn" data-frame>Centreer</button><small>Sleep · zoom · klik op een structuur</small></div></section><section class="lq-question"><div class="lq-head"><small>ANATOMIE · 3D</small><span class="lq-counter"></span><progress max="1" value="0"></progress></div><div class="lq-content" aria-live="polite"><h2>Quiz voorbereiden…</h2></div><div class="lq-actions"></div></section></div>';
+  const frame=app.querySelector('iframe'),wait=app.querySelector('.lq-wait'),content=app.querySelector('.lq-content'),actions=app.querySelector('.lq-actions'),counter=app.querySelector('.lq-counter'),progress=app.querySelector('progress'),xray=app.querySelector('[data-xray]');
+  let ready=false,config=null,settings=null,active=null,state=null,dead=false,mode='mixed',layer='skeleton',region='all',count=10,difficulty='expert',language='latin',isXray=false;
+  const send=(type,more={})=>frame.contentWindow?.postMessage({channel:CHANNEL,type,...more},ORIGIN);
+  const init=()=>send('init',{progress:db.atlasQuiz??null});
+  const label=l=>l.dutch||l.english||l.latin||l.id;
+  const available=()=>config?.layers?.filter(l=>l.available!==false&&l.count!==0)||[];
+  function loadSettings(s){
+   if(!s)return;settings=s;mode=s.types?.attributes&&!s.types?.type&&!s.types?.click?'attributes':s.types?.click&&!s.types?.type?'click':s.types?.type&&!s.types?.click?'type':'mixed';
+   layer=s.layers?.length===1?s.layers[0]:'all';region=s.region||'all';count=s.count||10;difficulty=s.difficulty||'expert';language=s.lang||'latin';
+  }
+  function showSetup(message=''){
+   if(!ready||!settings){content.innerHTML='<h2>Quiz voorbereiden…</h2><p class="muted">De atlas en beschikbare structuren worden geladen.</p>';actions.innerHTML='';return}
+   counter.textContent='';progress.max=1;progress.value=0;
+   const layers=available(),ids=new Set(layers.map(l=>l.id));if(layer!=='all'&&!ids.has(layer))layer=layers[0]?.id||'skeleton';
+   const regions=(config.regions||[]).filter(r=>layer==='all'||!Array.isArray(r.layerIds)||r.layerIds.includes(layer));
+   if(region!=='all'&&!regions.some(r=>r.id===region))region='all';
+   const modes=[['click','Aanwijzen','Klik de juiste structuur aan'],['type','Benoemen','Typ de anatomische naam'],['mixed','Gemengd','Aanwijzen en benoemen'],...(config.hasMuscleData?[['attributes','Spierfuncties','Meerkeuzevragen']]:[])];
+   content.innerHTML='<div class="lq-setup"><h1>Test je anatomie</h1><p class="muted">Oefen op het echte Atlas-model.</p><div class="lq-mode-grid" role="group" aria-label="Vraagtype">'+modes.map(([id,n,d])=>'<button class="btn lq-mode" data-mode="'+id+'" aria-pressed="'+(mode===id)+'"><b>'+n+'</b><small>'+d+'</small></button>').join('')+'</div><label>Laag<select class="input" id="lq-layer"><option value="all">Alle lagen</option>'+layers.map(l=>'<option value="'+esc(l.id)+'">'+esc(label(l))+'</option>').join('')+'</select></label><label>Regio<select class="input" id="lq-region"><option value="all">Alle regio’s</option>'+regions.map(r=>'<option value="'+esc(r.id)+'">'+esc(label(r))+'</option>').join('')+'</select></label><div class="lq-fields"><label>Aantal<select class="input" id="lq-count"><option value="10">10</option><option value="20">20</option><option value="50">50</option><option value="all">Alles</option></select></label><label>Niveau<select class="input" id="lq-diff"><option value="beginner">Basis</option><option value="intermediate">Gemiddeld</option><option value="expert">Alle structuren</option></select></label><label>Naam<select class="input" id="lq-lang"><option value="latin">Latijn</option><option value="dutch">Nederlands</option><option value="both">Beide</option></select></label></div>'+(message?'<p class="lq-error" role="alert">'+esc(message)+'</p>':'')+'</div>';
+   const sel=(id,val,change)=>{const e=content.querySelector(id);if(e){e.value=String(val);e.onchange=()=>change(e.value)}};
+   sel('#lq-layer',layer,v=>{layer=v;region='all';showSetup()});sel('#lq-region',region,v=>{region=v});sel('#lq-count',count,v=>{count=v==='all'?'all':Number(v)});sel('#lq-diff',difficulty,v=>{difficulty=v});sel('#lq-lang',language,v=>{language=v});
+   content.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;showSetup()});
+   actions.innerHTML=(active?'<button class="btn" data-resume>Hervat '+(active.index+1)+' / '+active.total+'</button>':'')+'<button class="btn primary" data-start '+(!layers.length?'disabled':'')+'>Start quiz</button>';
+   const resume=actions.querySelector('[data-resume]');if(resume)resume.onclick=()=>{send('resume');loading('Even laden…')};
+   actions.querySelector('[data-start]').onclick=()=>{
+    if(active&&!confirm('Huidige quiz vervangen?'))return;
+    const selected=mode==='attributes'&&layers.some(l=>l.id==='muscles')?['muscles']:layer==='all'?layers.map(l=>l.id):[layer];
+    const types={type:mode==='type'||mode==='mixed',click:mode==='click'||mode==='mixed',attributes:mode==='attributes'};
+    send('start',{settings:{...settings,layers:selected,region:mode==='attributes'?'all':region,count,difficulty,lang:language,types,timed:false}});loading('Quiz voorbereiden…')
+   };
+  }
+  function loading(message){content.innerHTML='<div class="lq-placeholder"><h2>'+esc(message)+'</h2><p class="muted">Het model wordt voorbereid.</p></div>';actions.innerHTML='';}
+  function showRun(st){
+   const q=st.question;if(!q)return;
+   counter.textContent=(Number(st.index)+1)+' / '+st.total+(st.points?' · '+st.points+' punten':'');if(st.timed){const timer=document.createElement('span');timer.className='lq-timer';timer.textContent=' · '+Math.ceil(st.seconds||0)+' s';counter.append(timer)}
+   progress.max=Math.max(1,st.total||1);progress.value=Math.min(st.total||1,st.index||0);
+   let body='<p class="lq-eyebrow">'+(q.kind==='click'?'AANWIJZEN':q.kind==='type'?'BENOEMEN':'MEERKEUZE')+'</p><h2>'+esc(q.prompt|| (q.kind==='click'?'Duid de structuur aan':'Benoem de structuur'))+'</h2>';
+   if(q.name)body+='<div class="lq-term">'+esc(q.name)+'</div>';
+   if(q.kind==='click'&&!st.resolved)body+='<p class="muted">Klik of tik op het juiste onderdeel in het model.</p>';
+   if(q.kind==='type'&&!st.resolved)body+='<form class="lq-answer-form"><input class="input" id="lq-answer" aria-label="Jouw antwoord" placeholder="Typ de naam…" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn primary" type="submit">Controleer</button></form>';
+   if(q.kind==='choice'&&Array.isArray(q.options))body+='<div class="lq-options">'+q.options.map((o,i)=>'<button class="btn'+(st.resolved&&st.feedback?.correctAnswer===o?' lq-right':'')+'" data-choice="'+i+'" '+(st.resolved?'disabled':'')+'>'+esc(o)+'</button>').join('')+'</div>';
+   if(st.hint&&!st.resolved)body+='<p class="lq-hint">Hint: '+esc(st.hint)+'</p>';
+   if(st.feedback){const f=st.feedback,ok=f.status==='correct',retry=f.status==='retry';body+='<div class="lq-feedback '+(ok?'good':retry?'retry':'bad')+'" role="status"><strong>'+(ok?'✓ Juist'+(f.points?' · +'+f.points+' punten':''):retry?'Probeer opnieuw':'✕ Onjuist')+'</strong>'+(retry?'<p>'+esc(f.attemptsLeft)+' pogingen over</p>':'')+(st.resolved&&f.correctAnswer?'<p>Antwoord: <b>'+esc(f.correctAnswer)+'</b></p>':'')+(st.resolved&&f.preferredDutch&&f.preferredDutch!==f.correctAnswer?'<p>'+esc(f.preferredDutch)+'</p>':'')+(st.resolved&&typeof f.atlasUrl==='string'&&f.atlasUrl.startsWith(ATLAS)?'<a class="btn ghost" href="'+esc(f.atlasUrl)+'" target="_blank" rel="noopener">Bekijk in Anatavio ↗</a>':'')+'</div>'}
+   content.innerHTML='<div class="lq-question-body">'+body+'</div>';
+   if(q.kind==='type'&&!st.resolved){const f=content.querySelector('form');f.onsubmit=e=>{e.preventDefault();const text=f.querySelector('input').value.trim();if(text)send('type',{text})};if(matchMedia('(pointer:fine)').matches)setTimeout(()=>f.querySelector('input')?.focus(),50)}
+   content.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>send('choice',{index:Number(b.dataset.choice)}));
+   actions.innerHTML=st.resolved?'<button class="btn primary" data-next>Volgende →</button><button class="btn ghost" data-quit>Stop</button>':'<button class="btn" data-skip>Weet ik niet</button>'+(q.kind==='type'&&st.hints<st.maxHints?'<button class="btn ghost" data-hint>Hint</button>':'')+'<button class="btn ghost" data-quit>Stop</button>';
+   actions.querySelector('[data-next]')?.addEventListener('click',()=>send('next'));actions.querySelector('[data-skip]')?.addEventListener('click',()=>send('skip'));actions.querySelector('[data-hint]')?.addEventListener('click',()=>send('hint'));actions.querySelector('[data-quit]')?.addEventListener('click',()=>send('quit'));
+  }
+  function showReview(result){
+   counter.textContent='Klaar';progress.max=1;progress.value=1;
+   const r=result||{},total=Number(r.asked)||0,correct=Number(r.correct)||0;
+   content.innerHTML='<div class="lq-result"><small>QUIZ AFGEROND</small><h1>'+correct+' / '+total+'</h1><p class="muted">Juist beantwoord</p><div class="lq-result-grid"><div><b>'+esc(r.points||0)+'</b><span>Punten</span></div><div><b>'+esc(r.bestStreak||0)+'</b><span>Beste reeks</span></div></div></div>';
+   actions.innerHTML='<button class="btn primary" data-new>Nieuwe quiz</button><a class="btn ghost" href="#/">Terug naar sets</a>';actions.querySelector('[data-new]').onclick=()=>send('restart');
+  }
+  function stateMessage(s){
+   state=s;if(typeof s.xray==='boolean'){isXray=s.xray;xray.setAttribute('aria-pressed',String(isXray));}if(s.phase==='run')showRun(s);
+   else if(s.phase==='review')showReview(s.result);
+   else if(s.phase==='loading')loading(s.message||'Even laden…');
+   else if(s.phase==='setup')showSetup(s.error||s.message||'');
+  }
+  const receive=e=>{
+   if(dead||e.origin!==ORIGIN||e.source!==frame.contentWindow||e.data?.channel!==REPLY)return;
+   const d=e.data;
+   if(d.type==='ready'){if(d.protocol!==2)return;ready=true;wait.hidden=true;config=d;if(!settings)loadSettings(d.defaultSettings);init();showSetup();return}
+   if(!ready)return;
+   if(d.type==='config'){loadSettings(d.settings||config.defaultSettings);active=d.active||null;if(!state||state.phase==='setup')showSetup();return}
+   if(d.type==='state'){stateMessage(d);return}
+   if(d.type==='tools'&&typeof d.xray==='boolean'){isXray=d.xray;xray.setAttribute('aria-pressed',String(isXray));return}
+   if(d.type==='timer'){const el=app.querySelector('.lq-timer');if(el)el.textContent=Math.ceil(d.remainingMs/1000)+' s';return}
+   if(d.type==='exit'){location.hash='#/';return}
+   if(d.type==='progress'&&d.progress?.version===1&&Array.isArray(d.progress.sessions)&&d.progress.srs&&typeof d.progress.srs==='object'){
+    const old=db.atlasQuiz,delta=Math.max(0,(d.progress.active?.records?.length||0)-(old?.active?.records?.length||0));db.atlasQuiz=d.progress;
+    if(delta&&typeof bump==='function')bump(delta);else save();
+   }
+  };
+  window.addEventListener('message',receive);frame.addEventListener('load',init);frame.src=url.href;
+  const poll=setInterval(()=>{if(!ready)send('get-state')},1000);
+  const timeout=setTimeout(()=>{if(!ready)wait.textContent='De atlas wordt nog geladen. Vernieuw de pagina als het model niet verschijnt.'},25000);
+  xray.onclick=()=>{isXray=!isXray;xray.setAttribute('aria-pressed',String(isXray));send('tool',{name:'xray',enabled:isXray})};
+  app.querySelector('[data-frame]').onclick=()=>send('tool',{name:'full-body'});
+  dispose=()=>{dead=true;clearInterval(poll);clearTimeout(timeout);window.removeEventListener('message',receive);frame.removeEventListener('load',init);frame.remove();};
+ }
+ window.LumoraNativeQuiz={mount,unmount,get current(){return current}};
+})();
