@@ -1,0 +1,180 @@
+/* Small, low-priority recommendation. Deliberately isolated from Lumora global styles. */
+.anatavio-promo {
+  position: fixed;
+  inset-inline-end: max(16px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  z-index: 31;
+  display: grid;
+  grid-template-columns: 76px minmax(0,1fr) 30px;
+  align-items: center;
+  gap: 12px;
+  width: min(365px, calc(100vw - 32px));
+  min-height: 126px;
+  padding: 10px 8px 10px 11px;
+  border: 1px solid #c9dedc;
+  border-radius: 14px;
+  color: #233642;
+  background: #f9fdfc;
+  box-shadow: 0 8px 26px #173a3020;
+  font: inherit;
+  box-sizing: border-box;
+  overflow: hidden;
+  isolation: isolate;
+  animation: ap-arrive 380ms cubic-bezier(.18,.75,.22,1) both;
+}
+.anatavio-promo::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -10% auto -10% -30%;
+  width: 66%;
+  background: linear-gradient(120deg, #ddf2eb00, #bce3d866, #ddf2eb00);
+  transform: skewX(-15deg);
+  pointer-events: none;
+  animation: ap-swoosh 900ms ease-out both;
+}
+[dir=rtl] .anatavio-promo::before { inset-inline-start: -30%; inset-inline-end: auto; }
+[data-theme=dark] .anatavio-promo {
+  background: #172a2c;
+  color: #f1f8f6;
+  border-color: #37605d;
+  box-shadow: 0 8px 25px #00000035;
+}
+.anatavio-promo .ap-art {
+  width: 76px;
+  height: 108px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: #d7ebe5;
+  overflow: hidden;
+}
+[data-theme=dark] .anatavio-promo .ap-art { background: #28443e; }
+.anatavio-promo .ap-art svg {
+  display:block;
+  width: 64px;
+  height: 92px;
+  overflow: visible;
+}
+.anatavio-promo .ap-piece {
+  fill: #f6f1df;
+  stroke: #426c69;
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: ap-breathe 5s ease-in-out infinite;
+}
+.anatavio-promo .ap-accent {
+  fill: none;
+  stroke: #dd6d57;
+  stroke-width: 3.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: .9;
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: ap-highlight 5s ease-in-out infinite;
+}
+.anatavio-promo .ap-content { min-width: 0; }
+.anatavio-promo .ap-brand {
+  font-size: 9px;
+  letter-spacing: .13em;
+  color: #3d7973;
+  font-weight: 750;
+  margin: 0 0 4px;
+  line-height: 1.15;
+}
+[data-theme=dark] .anatavio-promo .ap-brand { color: #9cdbcf; }
+.anatavio-promo .ap-title {
+  display: block;
+  line-height: 1.22;
+  font-size: 15px;
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+.anatavio-promo .ap-desc {
+  margin: 3px 0 7px;
+  font-size: 11px;
+  line-height: 1.3;
+  color: #52686b;
+}
+[data-theme=dark] .anatavio-promo .ap-desc { color: #b7cfca; }
+.anatavio-promo .ap-links { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 9px; }
+.anatavio-promo .ap-link {
+  display: inline-flex;
+  align-items: center;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-size: 11px;
+  font-weight: 650;
+  min-height: 28px;
+  white-space: normal;
+}
+.anatavio-promo .ap-primary { color: #105e58; font-weight: 800; }
+[data-theme=dark] .anatavio-promo .ap-primary { color: #a4e7d8; }
+.anatavio-promo .ap-close {
+  align-self: start;
+  display: grid;
+  place-items: center;
+  min-width: 30px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  border-radius: 8px;
+  cursor: pointer;
+  font: 22px/1 system-ui,sans-serif;
+}
+.anatavio-promo .ap-close:hover { background: #537c7222; }
+.anatavio-promo :is(a,button):focus-visible {
+  outline: 2px solid #448881;
+  outline-offset: 2px;
+}
+@keyframes ap-arrive {
+  0% { opacity:0; transform:translateY(14px) scale(.98); }
+  100% { opacity:1; transform:none; }
+}
+@keyframes ap-swoosh {
+  0% { transform:translateX(-20%) skewX(-15deg); opacity:0; }
+  35% { opacity:1; }
+  100% { transform:translateX(180%) skewX(-15deg); opacity:0; }
+}
+@keyframes ap-breathe {
+  0%,100% { transform:translateY(0) rotate(-1.6deg); }
+  50% { transform:translateY(-2px) rotate(1.6deg); }
+}
+@keyframes ap-highlight {
+  0%,100% { opacity:.9; }
+  50% { opacity:.55; }
+}
+@media (max-width: 560px) {
+  .anatavio-promo {
+    inset-inline: max(9px, env(safe-area-inset-left)) max(9px, env(safe-area-inset-right));
+    bottom: max(8px, calc(env(safe-area-inset-bottom) + 6px));
+    width: auto;
+    min-height: 84px;
+    grid-template-columns: 48px minmax(0,1fr) 44px;
+    gap: 8px;
+    padding: 7px 4px 7px 7px;
+    border-radius: 12px;
+  }
+  .anatavio-promo .ap-art { width:48px; height:66px; border-radius:7px; }
+  .anatavio-promo .ap-art svg { width:41px; height:58px; }
+  .anatavio-promo .ap-brand { font-size:8px; margin-bottom:2px; }
+  .anatavio-promo .ap-title { font-size:13px; }
+  .anatavio-promo .ap-desc { display:none; }
+  .anatavio-promo .ap-links { gap:0 12px; }
+  .anatavio-promo .ap-link { min-height: 28px; font-size:11px; }
+  .anatavio-promo .ap-close { width:44px; height:44px; min-width:44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .anatavio-promo,
+  .anatavio-promo::before,
+  .anatavio-promo .ap-piece,
+  .anatavio-promo .ap-accent { animation:none !important; }
+  .anatavio-promo::before { display:none; }
+}
