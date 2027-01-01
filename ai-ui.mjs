@@ -7,8 +7,7 @@ async function ready(lang){
  try{return await globalThis.LanguageModel?.availability(settings(lang))==='available'}catch{return false}
 }
 async function local(text,lang,signal){
- if(!await ready(lang))throw Error('local')
- const timeout=AbortSignal.any([signal,AbortSignal.timeout(45000)])
+ const timeout=AbortSignal.any([signal,AbortSignal.timeout(15000)])
  const session=await LanguageModel.create({...settings(lang),signal:timeout})
  try{
   return checked(await session.prompt(prompt(text,lang),{responseConstraint:schema,signal:timeout}),text)
@@ -21,7 +20,7 @@ export async function mount(host,commit,lifetime,options={}){
  const account=window.LumoraAccount,uid=account.cloudId
  const api=(path,opts)=>window.LumoraCloud.ai(uid,path,opts)
  const lang=window.LumoraI18n.language
- let availableProviders=[],draft={title:'',cards:[],done:[],lang},rev=0,groups=[],page=0,busy=false,job,delay,queue=Promise.resolve(),synced=!!uid,dirty=false,version=0
+ let draft={title:'',cards:[],done:[],lang},rev=0,groups=[],page=0,busy=false,job,delay,queue=Promise.resolve(),synced=!!uid,dirty=false,version=0
  const root=document.createElement('section')
  root.className='generator'+(embedded?' embedded-generator':'')
  root.dataset.noI18n=''
@@ -41,10 +40,7 @@ export async function mount(host,commit,lifetime,options={}){
  </div><p class="muted">${L[44]}</p></details>
  <details id="ai-parts" hidden><summary>${L[2]} <span id="ai-count"></span></summary><div id="ai-list"></div></details>
  <label>${L[3]}<select class="input" id="ai-lang">${window.LumoraI18n.supported.map(x=>`<option value="${x.code}">${x.label}</option>`).join('')}</select></label>
- <div class="ai-local"><strong>${L[4]}</strong><label class="ai-option"><input id="ai-local" type="checkbox" disabled> ${L[35]}</label><small id="ai-device"></small><label class="ai-option"><input id="ai-cloze" type="checkbox" ${uid?'':'checked'}><span data-editor-label="9">${E[9]}</span></label></div>
- <div class="ai-cloud" ${uid?'':'hidden'}><strong data-editor-label="2">${E[2]}</strong><p class="muted" data-editor-label="15">${E[15]}</p><label class="ai-option" id="ai-select-wrap" hidden><input type="checkbox" id="ai-select-all"><span data-editor-label="3">${E[3]}</span></label>
- <p class="muted" id="ai-services"></p><p class="muted" id="ai-provider-status" role="status">…</p><button class="btn ghost" id="ai-retry" type="button" data-editor-label="11" hidden>${E[11]}</button></div>
- <p class="muted">${uid?L[5]:L[24]}</p>
+ <p class="muted" data-editor-label="15" ${uid?'':'hidden'}>${E[15]}</p>
  </fieldset>
  <div class="ai-row">${btn('go',6,'primary')}${btn('stop',7)}<progress id="ai-progress" aria-label="${L[6]}"></progress><output id="ai-info"></output></div>
  <p role="status" id="ai-status"></p><p role="alert" id="ai-error"></p>
@@ -84,22 +80,6 @@ export async function mount(host,commit,lifetime,options={}){
   if(uid){el('status').textContent='';delay=setTimeout(()=>persist(),1600)}
  }
  lifetime.addEventListener('abort',()=>{job?.abort();persist()},{once:true})
- async function loadProviders(){
-  if(!uid)return
-  availableProviders=[]
-  el('retry').hidden=true;el('provider-status').textContent='…'
-  try{
-   const {providers}=await api('',{signal:lifetime})
-   if(lifetime.aborted)return
-   availableProviders=providers.filter(p=>Object.hasOwn(names,p))
-   el('services').textContent=availableProviders.map(p=>names[p]).join(' · ')
-   el('select-wrap').hidden=!availableProviders.length
-   el('provider-status').textContent=availableProviders.length?'':E[5]
-   if(!availableProviders.length)el('cloze').checked=true
-  }catch{if(lifetime.aborted)return;el('provider-status').textContent=L[17];el('select-wrap').hidden=true;el('services').textContent='';el('retry').hidden=false;el('cloze').checked=true}
- }
- el('retry').onclick=loadProviders
- void loadProviders()
  try{
   if(uid){
    const data=await api('/draft',{signal:lifetime})
@@ -111,14 +91,7 @@ export async function mount(host,commit,lifetime,options={}){
  el('title').value=draft.title
  el('lang').value=draft.lang
  el('ocr-lang').value=lang
- async function device(){
-  const target=draft.lang,ok=await ready(target)
-  if(target!==draft.lang||lifetime.aborted)return
-  el('local').disabled=!ok
-  el('local').checked=ok
-  el('device').textContent=ok?'':L[30]
- }
- el('lang').onchange=()=>{draft.lang=el('lang').value;changed();device()}
+ el('lang').onchange=()=>{draft.lang=el('lang').value;changed()}
  el('title').oninput=e=>{draft.title=e.target.value;changed()}
  el('stop').onclick=()=>job?.abort()
  function parse(){
@@ -230,16 +203,16 @@ export async function mount(host,commit,lifetime,options={}){
    const g=groups[Number(x.value)]
    return g.passages.filter(text=>text.length>=15).map(text=>({text,section:g.title.length<=65?g.title:L[2]+' '+(Number(x.value)+1)}))
   })
-  let useLocal=el('local').checked;const useCloze=el('cloze').checked
-  const providers=el('select-all').checked?[...availableProviders]:[]
   if(!groups.length)return error(15)
-  if(!work.length||!(useLocal||useCloze||providers.length))return error(27)
+  if(!work.length)return error(27)
   if(!valid())return error(21)
   if(!draft.title.trim())el('title').value=draft.title=(options.getTitle?.()||L[0]).slice(0,200)
   job=new AbortController();lock(true)
   const {signal}=job
-  let i=0,skipped=0,last='',failure=0
+  let i=0,skipped=0,last='',useCloud=Boolean(uid)
   try{
+   let useLocal=await ready(draft.lang)
+
    for(const {text,section} of work){
     signal.throwIfAborted()
     progress(i,work.length)
@@ -249,20 +222,19 @@ export async function mount(host,commit,lifetime,options={}){
     if(draft.cards.length>=600||draft.done.length>=3000){error(28);break}
     let cards=[]
     if(useLocal){
-     try{cards=await local(text,draft.lang,signal);if(cards.length)last=L[35]}catch{useLocal=false;failure=17}
+     try{cards=await local(text,draft.lang,signal);if(cards.length)last=L[35]}catch{useLocal=false}
     }
     signal.throwIfAborted()
-    if(!cards.length&&providers.length){
+    if(!cards.length&&useCloud){
      try{
-      const data=await api('',{method:'POST',body:{text,lang:draft.lang,providers},signal})
-      cards=checked({cards:data.cards},text);last=names[data.provider]
+      const data=await api('',{method:'POST',body:{text,lang:draft.lang,cloud:true},signal})
+      cards=checked({cards:data.cards},text);if(cards.length)last=names[data.provider]||E[2]
      }catch(e){
-      failure=e.status===429?16:e.status===422?18:17
-      if(e.status===429||e.status===401)providers.length=0
+      if(!e.status||[401,403,404,424,429,503].includes(e.status))useCloud=false
      }
     }
     signal.throwIfAborted()
-    if(!cards.length&&useCloze){cards=cloze(text,draft.lang);last=L[23]}
+    if(!cards.length){cards=cloze(text,draft.lang);if(cards.length)last=E[9]}
     if(cards.length){
      for(const c of cards)if(draft.cards.length<600&&unique(draft.cards,c))draft.cards.push({...c,section})
      draft.done.push(id);changed()
@@ -271,10 +243,9 @@ export async function mount(host,commit,lifetime,options={}){
     }else skipped++
     progress(++i,work.length)
     info(i+' / '+work.length+' · '+last+' · '+L[33]+' '+skipped)
-    if(!cards.length&&!providers.length&&!useCloze&&!useLocal)break
     await new Promise(resolve=>setTimeout(resolve,0))
    }
-   if(skipped)error(failure||18)
+   if(skipped===work.length)error(18)
    if(i===work.length&&!skipped)info(i+' / '+work.length+' · '+(last||L[37]))
   }catch{if(!signal.aborted)error(17)}
   finally{job=null;lock(false);render();await persist()}
@@ -298,5 +269,5 @@ export async function mount(host,commit,lifetime,options={}){
   el('progress').setAttribute('aria-label',L[6])
   render()
  },{signal:lifetime})
- lock(false);render();device()
+ lock(false);render()
 }
