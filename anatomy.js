@@ -14,8 +14,10 @@
   const structure=params.get('fc-structure'),term=params.get('fc-term'),clue=params.get('fc-clue');
   const custom=structure&&term?{id:'atlas:'+structure,hc:'atlas',term,clue:clue&&clue!==term?clue:'Benoem het anatomische onderdeel.'}:null;
   if(custom)hc='atlas';
+  const getTheme=()=>document.documentElement.dataset.theme==='dark'?'dark':'light';
+  let frameTheme=getTheme();const viewerUrl=()=>ATLAS+'?fc-view=lumora&study-build=20270101d&theme='+frameTheme;
   app.className='lumora-anatomy';
-  app.innerHTML='<header class="anatomy-header"><a class="back" href="#/">← Lumora</a><strong>Anatomie in 3D</strong><a class="btn ghost" href="'+ATLAS+'" target="_blank" rel="noopener">Anatavio ↗</a></header><section class="anatomy-menu" aria-label="Anatomie oefenen">Decks laden…</section><section class="anatomy-stage" aria-label="Flashcard"><div class="anatomy-card"><div class="anatomy-question"></div><div class="anatomy-media"><iframe class="anatomy-viewer" title="Interactief 3D-model van Anatavio" allow="fullscreen" src="'+ATLAS+'?fc-view=lumora&study-build=20270101c"></iframe><div class="anatomy-text"></div></div><div class="anatomy-answer"></div></div><div class="anatomy-actions"></div></section>';
+  app.innerHTML='<header class="anatomy-header lumora-study-nav"><a class="btn ghost" href="#/">‹ Lumora</a><strong>Cursus</strong><nav aria-label="Studievorm"><a class="btn ghost" aria-current="page" href="#/anatomy">Cursus</a><a class="btn ghost" href="#/atlas-flash">Atlas-kaarten</a><a class="btn ghost" href="#/atlas-quiz">3D-quiz</a></nav></header><section class="anatomy-menu" aria-label="Anatomie oefenen">Decks laden…</section><section class="anatomy-stage" aria-label="Flashcard"><div class="anatomy-card"><div class="anatomy-question"></div><div class="anatomy-media"><iframe class="anatomy-viewer" title="Interactief 3D-model van Anatavio" allow="fullscreen" src="'+viewerUrl()+'"></iframe><div class="anatomy-text"></div></div><div class="anatomy-answer"></div></div><div class="anatomy-actions"></div></section>';
   const root=app.querySelector('.anatomy-menu'),stage=app.querySelector('.anatomy-stage'),frame=app.querySelector('.anatomy-viewer'),media=app.querySelector('.anatomy-media'),text=app.querySelector('.anatomy-text'),question=app.querySelector('.anatomy-question'),answer=app.querySelector('.anatomy-answer'),actions=app.querySelector('.anatomy-actions');
   const post=data=>frame.contentWindow?.postMessage({channel:CHANNEL,...data},ORIGIN);
   const title=()=>hc==='all'?'Alle hoofdstukken':hc==='atlas'?(custom?.term||'Geselecteerde structuur'):'HC'+hc+' · '+(catalog?.chapters.find(c=>c.id===hc)?.title||'Anatomie');
@@ -47,7 +49,7 @@
   };
   const shareUrl=()=>location.origin+location.pathname+'#/anatomy?'+new URLSearchParams({...Object.fromEntries(params), 'fc-hc':hc,'fc-level':hard?'hard':'easy','fc-mode':quiz?'quiz':'flip'}).toString();
   function updateUrl(){history.replaceState(null,'',shareUrl())}
-  const link=(id,c)=>{const p=new URLSearchParams({structure:id,q:c.term,study:'1',detail:'1',xray:'1','study-build':'20270101c'});const marker=models.get(c.id)?.marker;if(marker){p.set('landmark',marker);p.set('structure',id);}if(modelSet)p.set('model-set',modelSet);return ATLAS+'?'+p.toString()};
+  const link=(id,c)=>{const p=new URLSearchParams({structure:id,q:c.term,study:'1',detail:'1',xray:'1','study-build':'20270101d'});const marker=models.get(c.id)?.marker;if(marker){p.set('landmark',marker);p.set('structure',id);}if(modelSet)p.set('model-set',modelSet);return ATLAS+'?'+p.toString()};
   const askShare=async()=>{let url=shareUrl();try{if(navigator.share)await navigator.share({title:title(),url});else{await navigator.clipboard.writeText(url);const b=app.querySelector('[data-share]');if(b)b.textContent='Link gekopieerd';}}catch(e){if(e.name!=='AbortError')window.prompt('Kopieer de link',url)}};
   function showMenu(){
    if(dead)return;active=false;app.classList.remove('is-studying');document.documentElement.classList.remove('lumora-study-active');stage.classList.remove('active');root.hidden=false;post({type:'clear'});session=restore();
@@ -80,8 +82,22 @@
    root.hidden=true;app.classList.add('is-studying');document.documentElement.classList.add('lumora-study-active');stage.classList.add('active');window.scrollTo(0,0);
    if(newCard){
     request=String(++token);revealed=!!session.picked;
-    const peers=cards().filter(p=>p.term!==c.term),same=peers.filter(p=>p.hc===c.hc);
-    options=mix([c,...mix([...new Map([...same,...peers].map(p=>[p.term,p])).values()]).slice(0,3)]);
+    const peers=cards().filter(p=>p.term!==c.term),targetModel=models.get(c.id);
+    const candidates=[...new Map(peers.map(p=>[p.term,p])).values()];
+    // Randomise equal-rank choices but keep the distractors in the same anatomical category.
+    const rank=p=>{
+     const m=models.get(p.id);
+     if(!targetModel)return p.hc===c.hc?2:0;
+     if(!m)return -10;
+     let score=2;
+     if(m.layer&&m.layer===targetModel.layer)score+=12;
+     if(m.bodyPart&&m.bodyPart===targetModel.bodyPart)score+=5;
+     if(m.region&&m.region===targetModel.region)score+=hard?8:4;
+     if(!!m.marker===!!targetModel.marker)score+=3;
+     if(p.hc===c.hc)score+=2;
+     return score;
+    };
+    options=mix([c,...mix(candidates).sort((a,b)=>rank(b)-rank(a)).slice(0,3)]);
     status=ready&&mapped(c)?'loading':'text';
     if(status==='loading')post({type:'card',key:c.id,request});else post({type:'clear'});
    }
@@ -126,10 +142,17 @@
   const touchend=e=>{if(!touch||quiz||status==='loading')return;const p=e.changedTouches[0],x=p.clientX-touch[0],y=p.clientY-touch[1];touch=null;if(Math.abs(x)>Math.max(55,Math.abs(y)*1.5)){if(revealed)grade(x>0);else{revealed=true;paint()}}};
   window.addEventListener('message',receive);document.addEventListener('keydown',keyboard);text.addEventListener('touchstart',touchstart,{passive:true});text.addEventListener('touchend',touchend);
   frame.addEventListener('load',()=>post({type:'hello'}));
+  let timeout;
+  const armTimeout=()=>{clearTimeout(timeout);timeout=setTimeout(()=>{if(!ready){timedOut=true;if(!active)showMenu();}},18000)};
+  const themeObserver=new MutationObserver(()=>{
+   const value=getTheme();if(value===frameTheme||active)return;
+   frameTheme=value;ready=false;timedOut=false;models.clear();frame.src=viewerUrl();armTimeout();showMenu();
+  });
+  themeObserver.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
   const poll=setInterval(()=>{if(!dead&&!ready)post({type:'hello'})},750);
-  const timeout=setTimeout(()=>{if(!ready){timedOut=true;if(!active)showMenu();}},18000);
+  armTimeout();
   fetch('anatomy-decks.json').then(r=>{if(!r.ok)throw Error();return r.json()}).then(data=>{if(!dead){catalog=liveCards?{...data,cards:liveCards}:data;showMenu()}}).catch(()=>{if(!dead)root.innerHTML='<p>Kaarten konden niet geladen worden. <a href="#/">Terug naar Lumora</a></p>'});
-  cleanup=()=>{dead=true;app.classList.remove('is-studying');document.documentElement.classList.remove('lumora-study-active');clearInterval(poll);clearTimeout(timeout);window.removeEventListener('message',receive);document.removeEventListener('keydown',keyboard);post({type:'clear'});};
+  cleanup=()=>{dead=true;themeObserver.disconnect();app.classList.remove('is-studying');document.documentElement.classList.remove('lumora-study-active');clearInterval(poll);clearTimeout(timeout);window.removeEventListener('message',receive);document.removeEventListener('keydown',keyboard);post({type:'clear'});};
  }
  window.LumoraAnatomy={mount,unmount:()=>{cleanup();cleanup=()=>{}}};
 })();
