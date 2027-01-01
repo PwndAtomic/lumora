@@ -51,3 +51,46 @@ assert.equal(saved.draft.cards[0].quote,undefined)
 assert.equal(saved.draft.text,undefined)
 assert.equal((await req(null,'/draft','other')).draft,null)
 console.log('AI quota, consent, fallback, validation, split and draft tests passed')
+
+// Additional providers are opt-in, never selected on behalf of the student.
+Object.assign(env,{AI_FREE_ONLY:'requesty,naga,clod,modelscope,axforge',REQUESTY_AI_KEY:'test',NAGA_AI_KEY:'test',CLOD_AI_KEY:'test',MODELSCOPE_AI_KEY:'test',AXFORGE_AI_KEY:'test'})
+assert.deepEqual((await req(null)).providers,['requesty','naga','clod','axforge'])
+env.MODELSCOPE_FREE_MODELS='Qwen/verified-free-model,policy:other,https://evil.test'
+assert.deepEqual((await req(null)).providers,['requesty','naga','clod','modelscope','axforge'])
+const seen=[]
+const goodReply=()=>Response.json({choices:[{message:{content:JSON.stringify({cards:[card]})}}]})
+globalThis.fetch=async(url,opts)=>{
+ if(url==='https://router.requesty.ai/v1/models'){
+  assert.equal(opts.body,undefined)
+  return Response.json({data:[{id:'google/gemma-4-31b-it',input_price:0,output_price:0.1},{id:'nvidia/nemotron-3.5-lightning-30b-a3b',input_price:0,output_price:0}]})
+ }
+ if(url==='https://api.naga.ac/v1/models'){
+  assert.equal(opts.headers['x-naga-supported-endpoint'],'chat.completions')
+  assert.equal(opts.body,undefined)
+  return Response.json({data:[{id:'qwen/paid'},{id:'qwen/test:free'},{id:'@preset/test:free'}]})
+ }
+ const model=JSON.parse(opts.body).model
+ seen.push([url,model])
+ assert.equal(opts.redirect,'error')
+ assert.equal(JSON.parse(opts.body).max_tokens,1600)
+ if(url.includes('requesty')){assert.equal(model,'nvidia/nemotron-3.5-lightning-30b-a3b');return new Response('',{status:402})}
+ if(url.includes('naga'))assert.equal(model,'qwen/test:free')
+ if(url.includes('modelscope'))assert.equal(model,'Qwen/verified-free-model')
+ if(url.includes('axforge'))assert.equal(model,'qwen3.8-27b')
+ if(url.includes('clod'))assert.equal(model,'clod/gemma-4-31b-it')
+ return goodReply()
+}
+await assert.rejects(req({...body,providers:['bogus']}),/400/)
+await assert.rejects(req({...body,providers:['groq']}),/503/)
+assert.equal(seen.length,0)
+assert.equal((await req({...body,providers:['requesty','naga']})).provider,'naga')
+assert.equal(seen.length,2)
+for(const name of ['clod','modelscope','axforge'])assert.equal((await req({...body,providers:[name]})).provider,name)
+assert.equal(sql.prepare("select used from ai_meter where k='calls:modelscope:Qwen/verified-free-model'").get().used,1)
+assert.ok(sql.prepare("select used from ai_meter where k='tokens:axforge'").get().used>1900)
+assert.ok(sql.prepare("select used from ai_meter where k='tokens:clod'").get().used>1900)
+sql.prepare("update ai_meter set used=95 where k='calls:naga'").run()
+const before=seen.length
+await assert.rejects(req({...body,providers:['naga']}),/429/)
+assert.equal(seen.length,before)
+console.log('Additional provider opt-in, free selection, fallback and atomic budgets passed')
