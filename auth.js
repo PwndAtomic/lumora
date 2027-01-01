@@ -7,7 +7,7 @@
  const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''),rnd=()=>hex(crypto.getRandomValues(new Uint8Array(16))),enc=s=>new TextEncoder().encode(s);
  async function hash(pw,salt){const key=await crypto.subtle.importKey('raw',enc(pw),'PBKDF2',false,['deriveBits']);return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc(salt),iterations:150000},key,256))}
  const firstDeviceAccount=localStorage.getItem(SK);
- const oldData=()=>{const name=firstDeviceAccount;const saved=name&&name!=='guest'&&!name.startsWith('cloud:')&&users()[name]?read(K+'.u.'+name):read(K);return saved};
+ const oldData=()=>{const name=firstDeviceAccount;if(name?.startsWith('cloud:'))return null;const saved=name&&name!=='guest'&&!name.startsWith('cloud:')&&users()[name]?read(K+'.u.'+name):read(K);return saved};
  const chooseCloud=()=>{sessionStorage.setItem(CHOICE,'1');location.reload()};
  let started=false;
  function boot(key,label,prepared=null){

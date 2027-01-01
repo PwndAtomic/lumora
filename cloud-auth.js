@@ -7,7 +7,9 @@
  const get=k=>rawGet.call(localStorage,k),set=(k,v)=>rawSet.call(localStorage,k,v),del=k=>rawRemove.call(localStorage,k);
  const parse=(raw,fallback=null)=>{try{return raw?JSON.parse(raw):fallback}catch{return fallback}};
  const AUTH='lumora.cloud.session.v2', META='lumora.cloud.meta.v1.', CACHE='lumora.v1.cloud.', LIMIT=1550000;
- const validState=v=>!!v&&typeof v==='object'&&!Array.isArray(v)&&Array.isArray(v.sets)&&v.days&&typeof v.days==='object'&&!Array.isArray(v.days);
+ const object=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+ const cardId=v=>typeof v==='string'&&v.length>0&&v.length<=500;
+ const validState=v=>object(v)&&Array.isArray(v.sets)&&v.sets.length<=1000&&object(v.days)&&Object.values(v.days).every(n=>Number.isSafeInteger(n)&&n>=0)&&v.sets.every(set=>object(set)&&cardId(set.id)&&typeof set.title==='string'&&Array.isArray(set.cards)&&set.cards.length<=10000&&set.cards.every(c=>object(c)&&cardId(c.id)&&typeof c.t==='string'&&typeof c.d==='string'));
  const uuid=v=>typeof v==='string'&&/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(v);
  const allowed=new Set(['https://uselumora.pages.dev']);
  let endpoint='';
@@ -23,7 +25,7 @@
  class ApiError extends Error{constructor(status,message){super(message);this.status=status}}
  async function request(path,{method='GET',body,token}={}){
   if(!enabled)throw Error('Cloud accounts are not connected');
-  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),method==='PUT'?60000:15000);
   try{
    const r=await fetch(endpoint+path,{method,signal:controller.signal,credentials:'omit',cache:'no-store',headers:{...(body===undefined?{}:{'Content-Type':'application/json'}),...(token?{Authorization:'Bearer '+token}:{})},...(body===undefined?{}:{body:JSON.stringify(body)})});
    const t=await r.text(),d=parse(t,t);
@@ -110,6 +112,29 @@
   }
   return local // concurrent changes to the identical field keep this device's value
  }
+ // Explicit device migration: preserve independent records, cloud edits on
+ // identical fields, and the strongest known scheduling progress.
+ function mergeMigration(cloud,guest){
+  const out=merge(undefined,cloud,guest);
+  const score=c=>Number(c?.reps||0)+Number(c?.lapses||0);
+  const cm=new Map(cloud.sets.map(s=>[s.id,s])),gm=new Map(guest.sets.map(s=>[s.id,s]));
+  out.sets=out.sets.map(set=>{
+   const a=cm.get(set.id),b=gm.get(set.id);if(!a||!b)return set;
+   const ac=new Map(a.cards.map(c=>[c.id,c])),bc=new Map(b.cards.map(c=>[c.id,c]));
+   return {...set,cards:set.cards.map(c=>{
+    const x=ac.get(c.id),y=bc.get(c.id);if(!x||!y)return c;
+    const result={...c};if(score(y)>score(x))for(const k of ['reps','ease','int','lapses','due'])if(y[k]!==undefined)result[k]=y[k];
+    if(x.star||y.star)result.star=true;return result
+   })}
+  });
+  const a=cloud.atlasQuiz,b=guest.atlasQuiz;
+  if(a&&b&&out.atlasQuiz){
+   const srs={...(out.atlasQuiz.srs||{})};for(const k of safeKeys(b.srs))if(score(b.srs[k])>score(a.srs?.[k]))srs[k]=b.srs[k];
+   out.atlasQuiz={...out.atlasQuiz,srs};
+   if(!a.active&&b.active&&!out.atlasQuiz.sessions?.some(s=>s.startedAt===b.active.startedAt))out.atlasQuiz.active=b.active
+  }
+  return out
+ }
  // Baselines live in IndexedDB to avoid duplicating large images in localStorage.
  function baseline(id,value){
   return new Promise(resolve=>{try{const req=indexedDB.open('lumora-cloud-sync-v1',1);req.onupgradeneeded=()=>req.result.createObjectStore('snapshots');req.onerror=()=>resolve(null);req.onblocked=()=>resolve(null);req.onsuccess=()=>{const db=req.result,tx=db.transaction('snapshots',value===undefined?'readonly':'readwrite'),os=tx.objectStore('snapshots');let answer=null;if(value===undefined){const q=os.get(id);q.onsuccess=()=>answer=q.result||null}else os.put(value,id);tx.oncomplete=()=>{db.close();resolve(answer)};tx.onerror=()=>{db.close();resolve(null)};tx.onabort=()=>{db.close();resolve(null)}}}catch{resolve(null)}})
@@ -129,11 +154,11 @@
  function meta(id){return parse(get(META+id),{})}
  function saveMeta(id,m){set(META+id,JSON.stringify(m))}
  async function prepare(s,migration){
-  const id=s.user.id,cache=CACHE+id;let local=parse(get(cache)),m=meta(id),row;
+  const id=s.user.id,cache=CACHE+id,raw=get(cache);let local=parse(raw),m=meta(id),row;
   const assertAccount=()=>{if(readSession()?.user.id!==id)throw new ApiError(401,'Account changed in another tab')};assertAccount();
-  const hadCache=validState(local);if(!hadCache)local=null;
+  const hadCache=validState(local);if(raw&&!hadCache)throw Error('Saved local study data could not be read. It has not been overwritten. Use a backup or sign in from another device.');if(!hadCache)local=null;
   try{row=await pull(id)}catch(e){
-   if(!hadCache||[401,403].includes(e.status))throw e;
+   if(!hadCache||[401,403].includes(e.status)||e.message?.startsWith('Invalid cloud'))throw e;
    return {session:s,cache,status:'Offline — changes kept here',pending:!!m.dirty}
   }
   let state=null,dirty=false,merged=false;
@@ -149,10 +174,19 @@
    }else state=preserveLocalImages(row.state,local,m.omitted);
    await baseline(id,{revision:row.revision,state:row.state})
   }else if(local){state=local;dirty=true}
-  else if(validState(migration)&&confirm('Import the flashcards and study progress from your existing on-device account into this new cloud account?')){state=migration;dirty=true}
+  else state=null;
+  let imported=Array.isArray(m.imported)?m.imported.slice(-12):[];
+  if(validState(migration)&&(migration.sets.length||Object.keys(migration.days).length||migration.atlasQuiz?.sessions?.length||migration.atlasQuiz?.active||Object.keys(migration.atlasQuiz?.srs||{}).length||Object.keys(migration.anatomyRuns||{}).length)){
+   const fingerprint=hex(await crypto.subtle.digest('SHA-256',enc.encode(JSON.stringify(migration))));
+   if(!imported.includes(fingerprint)&&confirm('Import the sets and study progress saved on this browser into this cloud account? Only continue if the local data is yours. Existing cloud sets and progress are kept.')){
+    if(state){await baseline(id+':migration',{local:state,guest:migration,at:Date.now()});state=mergeMigration(state,migration)}
+    else state=migration;
+    imported=[...imported,fingerprint].slice(-12);dirty=true;merged=true
+   }
+  }
   assertAccount();
   if(state)set(cache,JSON.stringify(state));
-  saveMeta(id,{revision:Number(row?.revision)||0,dirty,omitted:m.omitted||[]});
+  saveMeta(id,{...m,revision:Number(row?.revision)||0,dirty,omitted:m.omitted||[],imported});
   return {session:s,cache,status:merged?'Device changes merged':dirty?'Changes waiting to sync':'Cloud account ready',pending:dirty}
  }
  let sync=null;
@@ -169,7 +203,8 @@
   }
   async function upload(){
    const m=meta(id),raw=get(cache),state=parse(raw);
-   if(!m.dirty||!validState(state))return true;
+   if(!m.dirty)return true;
+   if(!validState(state)){status('Invalid local study data — local copy safe',true);return false}
    const current=readSession();if(!current||current.user.id!==id){status('Sign in to sync changes',true);return false}
    status('Syncing…',true);
    try{
@@ -178,16 +213,16 @@
     if(!result||!Number.isSafeInteger(result.revision)||result.revision!==rev+1)throw new ApiError(409,'Cloud state changed');
     attempt=0;
     await baseline(id,{revision:result.revision,state:out.data});
-    const again=get(cache)!==raw;saveMeta(id,{revision:Number(result.revision),dirty:again,omitted:out.omitted});
+    const again=get(cache)!==raw;saveMeta(id,{...meta(id),revision:Number(result.revision),dirty:again,omitted:out.omitted});
     status(again?'More changes waiting':out.omitted.length?'Synced · some large images stay local':'Cloud synced',again);
     if(again)schedule(150);
     return !again
    }catch(e){
     if(e.status===409){blocked=true;status('Cloud changed — reload to merge',true,true)}
     else {
-     const auth=e.status===401||e.status===403,limit=e.message?.includes('size limit')||e.status===413;
-     status(auth?'Sign in again to sync':limit?'Cloud storage limit — local copy safe':'Offline or server unavailable — local copy safe',true);
-     if(!auth&&!limit&&(e.status===undefined||e.status>=500||e.status===429)&&navigator.onLine!==false)schedule(Math.min(60000,2000*Math.pow(2,Math.min(++attempt,5))));
+     const auth=e.status===401||e.status===403,limit=e.message?.includes('size limit')||e.status===413,invalid=e.status===400||e.status===415;
+     status(auth?'Sign in again to sync':limit?'Cloud storage limit — local copy safe':invalid?'Invalid study data — local copy safe':'Offline or server unavailable — local copy safe',true);
+     if(!auth&&!limit&&!invalid&&(e.status===undefined||e.status>=500||e.status===429)&&navigator.onLine!==false)schedule(Math.min(60000,2000*Math.pow(2,Math.min(++attempt,5))));
     }
     return false
    }

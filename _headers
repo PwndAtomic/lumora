@@ -28,3 +28,15 @@
 /api/*
   ! Cache-Control
   Cache-Control: no-store
+
+/robots.txt
+  ! Cache-Control
+  Cache-Control: no-cache
+
+/sitemap.xml
+  ! Cache-Control
+  Cache-Control: no-cache
+
+/google1224cc0560562635.html
+  ! Cache-Control
+  Cache-Control: no-cache
