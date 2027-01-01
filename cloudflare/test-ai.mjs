@@ -23,6 +23,7 @@ const card={question:'What is the capital of Canada?',options:['Ottawa','Brussel
 assert.equal(checked({cards:[card]},text).length,1)
 for(const mod of [{correct:1},{quote:'invented'},{options:['x','X','y','z']},{extra:true},{correct:'0'}])assert.equal(checked({cards:[{...card,...mod}]},text).length,0)
 assert.ok(cloze(text,'en').length)
+assert.ok(cloze('Chloroplasts convert sunlight into chemical energy.','en').length)
 assert.equal(split('# One\n'+text+'\n# Two\n'+text).length,2)
 assert.ok(split(text.repeat(600)).every(g=>g.passages.every(p=>p.length<=2200)))
 class ApiError extends Error{constructor(status){super(String(status));this.status=status}}
@@ -115,3 +116,19 @@ scopeCalls.length=0
 assert.equal((await req({...body,providers:['modelscope']},'','scope-user')).provider,'modelscope')
 assert.deepEqual(scopeCalls,['Qwen/second-free'])
 console.log('JSON envelope handling and ModelScope model-specific fallback passed')
+
+// The browser can request generation without sending a provider or model name.
+env.AI_FREE_ONLY='groq,openrouter'
+const automaticCalls=[]
+globalThis.fetch=async (url,opts)=>{
+ automaticCalls.push(url)
+ if(url.includes('groq'))return new Response('',{status:503})
+ assert.equal(JSON.parse(opts.body).model,'openrouter/free')
+ return goodReply()
+}
+assert.equal((await req({lang:'en',text,cloud:true},'','auto-user')).provider,'openrouter')
+assert.ok(automaticCalls.at(-1).includes('openrouter'))
+env.AI_FREE_ONLY=''
+await assert.rejects(req({lang:'en',text,cloud:true},'','auto-user'),/424/)
+await assert.rejects(req({lang:'en',text},'','auto-user'),/400/)
+console.log('Automatic routing and unconfigured-provider handling passed')
