@@ -20,7 +20,7 @@ function response(req,value,status=200){
  const origin=req.headers.get('Origin');
  const headers={'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store, private','X-Content-Type-Options':'nosniff','Vary':'Origin'};
  if(status===429)headers['Retry-After']=String(Math.max(1,900-now()%900));
- if(origin&&ORIGINS.has(origin)){headers['Access-Control-Allow-Origin']=origin;headers['Access-Control-Allow-Methods']='GET, POST, PUT, OPTIONS';headers['Access-Control-Allow-Headers']='Authorization, Content-Type';headers['Access-Control-Max-Age']='600'}
+ if(origin&&ORIGINS.has(origin)){headers['Access-Control-Allow-Origin']=origin;headers['Access-Control-Allow-Methods']='GET, POST, PUT, DELETE, OPTIONS';headers['Access-Control-Allow-Headers']='Authorization, Content-Type';headers['Access-Control-Max-Age']='600'}
  return new Response(status===204?null:JSON.stringify(value),{status,headers})
 }
 class ApiError extends Error{constructor(status,message){super(message);this.status=status}}
@@ -92,6 +92,39 @@ const object=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const cardId=v=>typeof v==='string'&&v.length>0&&v.length<=500;
 // Validate the app's required shape, preserving optional metadata and older card fields.
 const validState=s=>object(s)&&Array.isArray(s.sets)&&s.sets.length<=1000&&object(s.days)&&Object.values(s.days).every(n=>Number.isSafeInteger(n)&&n>=0)&&s.sets.every(set=>object(set)&&cardId(set.id)&&typeof set.title==='string'&&Array.isArray(set.cards)&&set.cards.length<=10000&&set.cards.every(c=>object(c)&&cardId(c.id)&&typeof c.t==='string'&&typeof c.d==='string'));
+
+const shareString=(v,max)=>typeof v==='string'&&v.length<=max?v:null;
+function shareSnapshot(raw){
+ const title=shareString(raw?.title,80)?.trim(),sets=raw?.sets;
+ if(!title||!Array.isArray(sets)||!sets.length||sets.length>30)throw new ApiError(400,'Choose 1–30 sets and a folder name.');
+ let count=0;
+ const model=v=>['z-anatomy','bodyparts3d'].includes(v)?v:null;
+ const atlasId=v=>typeof v==='string'&&/^[A-Za-z0-9._@:-]{1,350}$/.test(v)?v:null;
+ const output=sets.map(s=>{
+  if(!object(s)||!shareString(s.title,500)?.trim()||!Array.isArray(s.cards)||!s.cards.length||s.cards.length>10000)throw new ApiError(400,'Invalid study set');
+  count+=s.cards.length;if(count>15000)throw new ApiError(400,'Too many flashcards in this folder');
+  const source=s.atlasSource;
+  const result={title:s.title,desc:shareString(s.desc,5000)||'',folder:title,cards:s.cards.map(c=>{
+   if(!object(c)||shareString(c.t,10000)===null||shareString(c.d,30000)===null)throw new ApiError(400,'Invalid flashcard');
+   const out={t:c.t,d:c.d},a=c.atlas,q=c.quiz;
+   if(shareString(c.section,160))out.section=c.section;
+   if(['easy','hard'].includes(c.studyLevel))out.studyLevel=c.studyLevel;
+   if(['identify','fact'].includes(c.studyKind))out.studyKind=c.studyKind;
+   if(typeof c.hc==='string'&&/^\d{1,2}$/.test(c.hc))out.hc=c.hc;
+   if(Array.isArray(c.chapters))out.chapters=c.chapters.filter(v=>typeof v==='string'&&/^\d{1,2}$/.test(v)).slice(0,100);
+   if(object(a)&&atlasId(a.structureId)&&model(a.modelSet))out.atlas={structureId:a.structureId,modelSet:a.modelSet,kind:a.kind==='fact'?'fact':'identify',...(atlasId(a.landmarkId)?{landmarkId:a.landmarkId}:{}),...(atlasId(a.region)?{region:a.region}:{})};
+   if(object(q)&&shareString(q.question,3000)?.trim()&&Array.isArray(q.options)&&q.options.length===4&&q.options.every(o=>shareString(o,1500)?.trim())&&Number.isInteger(q.correct)&&q.correct>=0&&q.correct<4)out.quiz={question:q.question,options:q.options,correct:q.correct,explanation:shareString(q.explanation,5000)||''};
+   if(typeof c.image==='string'&&c.image.length<500000&&/^data:image\/(?:jpeg|png|webp|gif);base64,[A-Za-z0-9+/=\r\n]+$/i.test(c.image))out.image=c.image;
+   return out;
+  })};
+  if(object(source)&&source.source==='anatavio'&&shareString(source.sourceId,350)?.trim()&&model(source.modelSet))result.atlasSource={source:'anatavio',sourceId:source.sourceId,modelSet:source.modelSet};
+  if(typeof s.courseMetaVersion==='string'&&/^hc-membership-[a-zA-Z0-9._-]{1,60}$/.test(s.courseMetaVersion))result.courseMetaVersion=s.courseMetaVersion;
+  if(['all','easy'].includes(s.courseLevel))result.courseLevel=s.courseLevel;
+  return result;
+ });
+ return {title,sets:output,count};
+}
+
 export async function onRequest({request:req,env}){
  const origin=req.headers.get('Origin');
  if(origin&&!ORIGINS.has(origin))return response(req,{error:'Origin not allowed'},403);
@@ -115,9 +148,39 @@ export async function onRequest({request:req,env}){
     db.prepare('SELECT token_hash,user_id,expires_at FROM sessions WHERE 0'),
     db.prepare('SELECT key,bucket,count FROM auth_limits WHERE 0'),
     db.prepare('SELECT user_id,state,revision,updated_at FROM progress WHERE 0'),
-    db.prepare('SELECT key,value FROM auth_settings WHERE 0')
+    db.prepare('SELECT key,value FROM auth_settings WHERE 0'),
+    db.prepare('SELECT id,user_id,title,snapshot,content_hash,created_at FROM shared_folders WHERE 0')
    ]);
-   return response(req,{ok:true,service:'lumora-d1',revision:5,authCrypto:true,authHmac:true,passwordChange:true,stateGuards:true})
+   return response(req,{ok:true,service:'lumora-d1',revision:5,authCrypto:true,authHmac:true,passwordChange:true,stateGuards:true,folderShares:true})
+  }
+
+  if(path==='/api/folders'&&req.method==='POST'){
+   stage='FOLDER_SHARE_CREATE';
+   const a=await user(req,db),payload=shareSnapshot(await json(req,1600000));
+   const snapshot=JSON.stringify(payload);if(enc.encode(snapshot).byteLength>1550000)throw new ApiError(413,'Folder too large. Share smaller folders.');
+   const contentHash=await digest(snapshot);
+   const id=random(24);
+   const created=await db.prepare("INSERT OR IGNORE INTO shared_folders(id,user_id,title,snapshot,content_hash,created_at) SELECT ?,?,?,?,?,? WHERE (SELECT COUNT(*) FROM shared_folders WHERE user_id=?)<8 AND EXISTS (SELECT 1 FROM sessions WHERE token_hash=? AND user_id=? AND expires_at>?)").bind(id,a.id,payload.title,snapshot,contentHash,now(),a.id,a.tokenHash,a.id,now()).run();
+   const row=await db.prepare('SELECT id FROM shared_folders WHERE user_id=? AND content_hash=?').bind(a.id,contentHash).first();
+   if(!row)throw new ApiError(409,'You can have 8 shared folders. Revoke an older link first.');
+   return response(req,{id:row.id,title:payload.title,sets:payload.sets.length,count:payload.count},created.meta?.changes===1?201:200)
+  }
+  if(path==='/api/folders'&&req.method==='GET'){
+   stage='FOLDER_SHARE_LIST';const a=await user(req,db);
+   const rows=await db.prepare('SELECT id,title,created_at FROM shared_folders WHERE user_id=? ORDER BY created_at DESC').bind(a.id).all();
+   return response(req,{folders:rows.results||[]});
+  }
+  const folderRoute=/^\/api\/folders\/([0-9a-f]{48})$/.exec(path);
+  if(folderRoute&&req.method==='GET'){
+   stage='FOLDER_SHARE_READ';
+   const row=await db.prepare('SELECT snapshot FROM shared_folders WHERE id=?').bind(folderRoute[1]).first();
+   if(!row)throw new ApiError(404,'This folder link is no longer available.');
+   return response(req,JSON.parse(row.snapshot))
+  }
+  if(folderRoute&&req.method==='DELETE'){
+   stage='FOLDER_SHARE_REVOKE';const a=await user(req,db);
+   await db.prepare('DELETE FROM shared_folders WHERE id=? AND user_id=? AND EXISTS (SELECT 1 FROM sessions WHERE token_hash=? AND user_id=? AND expires_at>?)').bind(folderRoute[1],a.id,a.tokenHash,a.id,now()).run();
+   return response(req,{ok:true})
   }
   if(path==='/api/auth/challenge'&&req.method==='POST'){
    const body=await json(req),username=normalize(body?.username);

@@ -33,3 +33,15 @@ CREATE TABLE IF NOT EXISTS auth_settings (
  key TEXT PRIMARY KEY,
  value TEXT NOT NULL CHECK(length(value)=64)
 );
+
+-- Unlisted, revocable content snapshots. No account data or review progress.
+CREATE TABLE IF NOT EXISTS shared_folders (
+ id TEXT PRIMARY KEY,
+ user_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+ title TEXT NOT NULL,
+ snapshot TEXT NOT NULL CHECK(length(CAST(snapshot AS BLOB)) <= 1550000),
+ content_hash TEXT NOT NULL,
+ created_at INTEGER NOT NULL,
+ UNIQUE(user_id,content_hash)
+);
+CREATE INDEX IF NOT EXISTS shared_folders_owner_idx ON shared_folders(user_id);

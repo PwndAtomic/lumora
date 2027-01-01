@@ -49,7 +49,7 @@ jobs:
           SITE_URL: ${{ steps.provision.outputs.url }}
         run: |
           for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
-            if curl -fsS --max-time 10 "$SITE_URL/api/health?build=$GITHUB_SHA&attempt=$attempt" > /tmp/lumora-health.json && python3 -c 'import json; d=json.load(open("/tmp/lumora-health.json")); assert d.get("ok") and d.get("service")=="lumora-d1" and d.get("revision")==5 and d.get("authCrypto") is True and d.get("authHmac") is True and d.get("passwordChange") is True and d.get("stateGuards") is True'; then
+            if curl -fsS --max-time 10 "$SITE_URL/api/health?build=$GITHUB_SHA&attempt=$attempt" > /tmp/lumora-health.json && python3 -c 'import json; d=json.load(open("/tmp/lumora-health.json")); assert d.get("ok") and d.get("service")=="lumora-d1" and d.get("revision")==5 and d.get("authCrypto") is True and d.get("authHmac") is True and d.get("passwordChange") is True and d.get("stateGuards") is True and d.get("folderShares") is True'; then
               echo "Lumora and its D1 database are online at $SITE_URL" >> "$GITHUB_STEP_SUMMARY"
               exit 0
             fi

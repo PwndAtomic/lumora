@@ -241,5 +241,5 @@
   if(prepared.pending)schedule(100);
   return sync
  }
- window.LumoraCloud={enabled,signIn,signUp,changePassword,restore,signOut,prepare,startSync};
+ window.LumoraCloud={enabled,signIn,signUp,changePassword,restore,signOut,prepare,startSync,folderCreate:(id,body)=>authed('/api/folders',{method:'POST',body,expectedUser:id}),folderList:id=>authed('/api/folders',{expectedUser:id}),folderRevoke:(id,shareId)=>authed('/api/folders/'+shareId,{method:'DELETE',expectedUser:id}),folderRead:shareId=>request('/api/folders/'+shareId)};
 })();

@@ -49,7 +49,7 @@
    if(latest[key]?.hash!==before.hash)throw Error('Password changed elsewhere. Please reload.');
    latest[key]={...latest[key],salt,hash:nextHash};saveUsers(latest);
   }
-  window.LumoraAccount={isGuest:key==='guest',open(){if(key==='guest')out.click();else location.hash='#/account'},render(app){if(window.LumoraAccountSettings)window.LumoraAccountSettings.mount(app,{label,guest:key==='guest',online:!!prepared,changePassword,onSignIn:()=>out.click()});else{app.className='simple-home';app.innerHTML='<section class="empty-sets"><h2>Account settings unavailable</h2><p>Reload Lumora to update the app.</p><a class="btn" href="#/">Back to sets</a></section>'}}};
+  window.LumoraAccount={isGuest:key==='guest',cloudId:prepared?.session.user.id||null,open(){if(key==='guest')out.click();else location.hash='#/account'},render(app){if(window.LumoraAccountSettings)window.LumoraAccountSettings.mount(app,{label,guest:key==='guest',online:!!prepared,changePassword,onSignIn:()=>out.click()});else{app.className='simple-home';app.innerHTML='<section class="empty-sets"><h2>Account settings unavailable</h2><p>Reload Lumora to update the app.</p><a class="btn" href="#/">Back to sets</a></section>'}}};
   const sc=document.createElement('script');sc.src='app.js?v=20270101p';document.body.append(sc)
  }
  function panel(content){
@@ -57,7 +57,7 @@
   const o=document.createElement('div');o.className='auth';o.innerHTML=content;document.body.append(o);return o
  }
  function finish(o,key,label,prepared){o.remove();boot(key,label,prepared)}
- const directStudy=location.hash.startsWith('#/import/')||location.hash.startsWith('#/atlas-import/')||location.hash.startsWith('#/atlas-import?')||/^#\/(?:anatomy|atlas-quiz|atlas-flash)(?:\?|$)/.test(location.hash);
+ const directStudy=()=>location.hash==='#/sets'||location.hash==='#/import'||location.hash.startsWith('#/folder/')||location.hash.startsWith('#/import/')||location.hash.startsWith('#/atlas-import/')||location.hash.startsWith('#/atlas-import?')||/^#\/(?:anatomy|atlas-quiz|atlas-flash)(?:\?|$)/.test(location.hash);
  const accountName=s=>String(s.user?.username||s.user?.user_metadata?.name||'Account').slice(0,80);
  async function enterCloud(o,s){const p=await cloud.prepare(s,oldData());sessionStorage.removeItem(CHOICE);finish(o,'cloud',accountName(s),p)}
  function errorText(o,message,good=false){const el=$('.autherr',o);if(!el)return;el.textContent=message||'';el.classList.toggle('authsuccess',good)}
@@ -111,9 +111,11 @@
    }catch(e){cloudGate(e.message||'Could not open the cloud account');return}
    if(forceCloud){cloudGate();return}
   }
+  if((!location.hash||location.hash==='#/'||location.hash==='#/home')&&!forceCloud&&(!cur||cur==='guest')&&window.LumoraLanding){document.documentElement.dataset.theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';$('#th').onclick=()=>{document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark'};window.LumoraLanding.mount($('#app'));const enter=()=>{if(!location.hash||location.hash==='#/'||location.hash==='#/home')return;removeEventListener('hashchange',enter);void start()};addEventListener('hashchange',enter);return}
+  if(cur==='guest'&&location.hash==='#/signin'&&configured){cloudGate();return}
   if(cur==='guest'){boot('guest','Guest');return}
   if(cur&&Object.hasOwn(us,cur)){boot(cur,us[cur].name);return}
-  if(directStudy){boot('guest','Guest');return}
+  if(directStudy()){boot('guest','Guest');return}
   configured?cloudGate():deviceGate()
  }
  start();
