@@ -97,11 +97,12 @@
     const t=Array.isArray(c)?c[0]:c?.t??c?.term??c?.front??c?.question;
     const d=Array.isArray(c)?c[1]:c?.d??c?.definition??c?.back??c?.answer;
     let issue=(Array.isArray(c)&&c.length!==2)||c?.invalid||typeof t!=='string'||typeof d!=='string'?'Expected two text fields':'';
+    if(!issue&&c?.quiz!==undefined&&!window.LumoraExam.quiz(c.quiz))issue='Invalid authored quiz (needs four distinct options and a correct index)';
     const img=c?.image??c?.img??s.imgs?.[c?.id]??backup?.data?.imgs?.[c?.id];
-    const atlas=window.LumoraAnatavio?.cardMeta(c?.atlas);return row(typeof t==='string'?t:'',typeof d==='string'?d:'',k+1,issue,{...schedule(c),...(window.LumoraAnatavio?.chapterMeta(c)||{}),...(window.LumoraAnatavio?.studyMeta(c)||{}),...(atlas?{atlas}:{})},img);
+    const atlas=window.LumoraAnatavio?.cardMeta(c?.atlas);return row(typeof t==='string'?t:'',typeof d==='string'?d:'',k+1,issue,{...schedule(c),...(window.LumoraAnatavio?.chapterMeta(c)||{}),...(window.LumoraAnatavio?.studyMeta(c)||{}),...window.LumoraExam.cardMeta(c),...(atlas?{atlas}:{})},img);
    });
    const meta={};const atlasSource=window.LumoraAnatavio?.setMeta(s.atlasSource||s);if(atlasSource)meta.atlasSource=atlasSource;if(typeof s.courseMetaVersion==='string'&&/^hc-membership-[a-zA-Z0-9._-]{1,60}$/.test(s.courseMetaVersion))meta.courseMetaVersion=s.courseMetaVersion;if(s.courseLevel==='all'||s.courseLevel==='easy')meta.courseLevel=s.courseLevel;if(Array.isArray(s.chapterSelection))meta.chapterSelection=s.chapterSelection.map(v=>window.LumoraAnatavio?.normalizeHC(v)).filter(Boolean);
-   if(typeof s.folder==='string')meta.folder=s.folder.slice(0,80);
+   if(Array.isArray(s.sectionSelection))meta.sectionSelection=window.LumoraExam.selection(s.sectionSelection);if(typeof s.folder==='string')meta.folder=s.folder.slice(0,80);
    if(typeof s.lang==='string'&&/^[a-zA-Z0-9-]{0,40}$/.test(s.lang))meta.lang=s.lang;
    if(finite(s.best,0,10000000))meta.best=s.best;
    return deck(s.title??(sets.length>1?stem(name)+' '+(i+1):stem(name)),s.desc??s.description,cards,meta,true);
@@ -163,7 +164,7 @@
     const seen=sharedSeen??new Set();
     out.push(set.cards.map(c=>{
      const issue=c.issue||(!c.t.trim()||!c.d.trim()?'Both fields are required':c.t.length>10000||c.d.length>30000?'A field exceeds the text limit':'');
-     const key=pairKey(c.t,c.d)+(c.meta?.atlas?JSON.stringify(c.meta.atlas):'')+JSON.stringify(window.LumoraAnatavio?.chapters(c.meta)||[]),duplicate=!issue&&seen.has(key);
+     const key=pairKey(c.t,c.d)+(c.meta?.atlas?JSON.stringify(c.meta.atlas):'')+JSON.stringify(window.LumoraAnatavio?.chapters(c.meta)||[])+JSON.stringify(window.LumoraExam.cardMeta(c.meta)),duplicate=!issue&&seen.has(key);
      const include=!!c.wanted&&!issue&&(!skipDup||!duplicate);
      // Only included cards establish new duplicates; skipped rows never hide later valid rows.
      if(include)seen.add(key);

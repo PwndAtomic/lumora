@@ -90,6 +90,8 @@
   if(local===undefined)return remote;
   if(remote===undefined)return local;
   if(path[0]==='days'&&path.length===2&&Number.isFinite(local)&&Number.isFinite(remote))return Number.isFinite(base)?Math.max(0,local+remote-base):Math.max(local,remote);
+  // Quiz options and correct index form one indivisible authored question.
+  if(path[0]==='sets'&&path.at(-1)==='quiz')return local;
   // A run is indivisible: combining indexes with a different shuffled order would corrupt it.
   if(path.length===2&&path[0]==='setRuns'&&isObject(local)&&isObject(remote))return Number(local.updatedAt||0)>=Number(remote.updatedAt||0)?local:remote;
   if(path.length===2&&path[0]==='anatomyRuns'&&isObject(local)&&isObject(remote)){
