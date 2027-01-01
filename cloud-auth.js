@@ -39,7 +39,7 @@
  const normalize=s=>String(s||'').trim().toLowerCase();
  async function verifier(password,salt){
   if(!/^[0-9a-f]{32}$/.test(salt))throw Error('Invalid server response');
-  const key=await crypto.subtle.importKey('raw',enc(password),'PBKDF2',false,['deriveBits']);
+  const key=await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveBits']);
   const saltBytes=Uint8Array.from(salt.match(/../g),x=>parseInt(x,16));
   return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:saltBytes,iterations:600000},key,256));
  }
