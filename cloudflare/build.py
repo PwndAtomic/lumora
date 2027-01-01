@@ -12,7 +12,7 @@ ROOT = pathlib.Path(".").resolve()
 DIST = ROOT / "dist"
 SITE_URL = "https://uselumora.pages.dev"
 VERSION = re.sub(r"[^a-zA-Z0-9._-]", "", os.environ.get("GITHUB_SHA","dev"))[:12] or "dev"
-CORE = {"index.html","app.js","sw.js","auth-config.js","manifest.webmanifest","favicon.svg","logo.svg","og-image.svg","robots.txt","sitemap.xml","_headers"}
+CORE = {"index.html","app.js","sw.js","auth-config.js","manifest.webmanifest","favicon.svg","logo.svg","og-image.svg","robots.txt","sitemap.xml","_headers","google1224cc0560562635.html"}
 class Assets(HTMLParser):
     def __init__(self):
         super().__init__()

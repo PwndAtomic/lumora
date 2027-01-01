@@ -52,3 +52,17 @@ jobs:
           done
           echo "::error::Lumora was uploaded, but the live D1 binding could not be verified."
           exit 1
+
+      - name: Verify the exact Google ownership file
+        env:
+          SITE_URL: ${{ steps.provision.outputs.url }}
+        run: |
+          for attempt in 1 2 3 4 5 6; do
+            if curl -fsSL --max-time 10 "$SITE_URL/google1224cc0560562635.html?build=$GITHUB_SHA" -o /tmp/lumora-google-verification.html && cmp -s "google1224cc0560562635.html" /tmp/lumora-google-verification.html; then
+              echo "Google ownership file served byte-for-byte at $SITE_URL/google1224cc0560562635.html" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error:: Google ownership file is not reachable with exact contents."
+          exit 1
