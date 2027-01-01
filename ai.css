@@ -25,3 +25,7 @@
 .generator .btn:disabled{opacity:.5;cursor:default}
 .generator>*,.generator fieldset>*,.generator article>*{min-width:0}
 @media(max-width:640px){.generator .input{font-size:16px}.generator .ai-row .btn{flex:auto}.generator #ai-go{flex:1 1 50%}}
+.generator .ai-ocr-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-block:8px 12px}
+.generator .ai-ocr-settings .ai-option{grid-column:1/-1}
+.generator #ai-ocr-notice{margin:0}
+@media(max-width:540px){.generator .ai-ocr-settings{grid-template-columns:1fr}}

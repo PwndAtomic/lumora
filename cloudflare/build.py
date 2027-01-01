@@ -8,6 +8,7 @@ import shutil
 from html.parser import HTMLParser
 from urllib.parse import urlsplit
 from seo import build_public_pages
+from ocr_build import build_ocr
 
 ROOT = pathlib.Path(".").resolve()
 DIST = ROOT / "dist"
@@ -68,9 +69,9 @@ for file in sorted(parser.files):
 (DIST/"shell-manifest.json").write_text(json.dumps({"version":VERSION,"assets":list(dict.fromkeys(assets))},separators=(",",":"))+"\n")
 # Lazy modules stay outside the service worker install manifest.
 import base64, hashlib, subprocess, tarfile, tempfile
-for name in ('ai-ui.mjs','ai-files.mjs','ai-core.mjs'):
+for name in ('ai-ui.mjs','ai-files.mjs','ai-core.mjs','ai-ocr.mjs'):
     shutil.copyfile(ROOT/name,DIST/name)
-for name in ('app.js','ai-ui.mjs'):
+for name in ('app.js','ai-ui.mjs','ai-files.mjs'):
     asset=DIST/name
     asset.write_text(re.sub(r'(\./ai-[a-z]+\.mjs)',r'\g<1>?v='+VERSION,asset.read_text()))
 with tempfile.TemporaryDirectory() as work:
@@ -81,8 +82,16 @@ with tempfile.TemporaryDirectory() as work:
         raise ValueError('Unexpected PDF.js package')
     with tarfile.open(package) as archive:
         for name in ('pdf.min.mjs','pdf.worker.min.mjs','LICENSE'):
-            src='package/'+('build/' if name!='LICENSE' else '')+name
+            src='package/'+('legacy/build/' if name!='LICENSE' else '')+name
             (DIST/(name if name!='LICENSE' else 'pdfjs-LICENSE.txt')).write_bytes(archive.extractfile(src).read())
+        # PDF rendering and CJK fonts used by scanned/mixed PDFs. Lazy fetched.
+        for member in archive.getmembers():
+            if member.isfile() and member.name.startswith(('package/cmaps/','package/standard_fonts/')):
+                target = DIST / member.name.removeprefix('package/')
+                target.parent.mkdir(parents=True,exist_ok=True)
+                target.write_bytes(archive.extractfile(member).read())
+
+build_ocr(ROOT,DIST)
 
 sizes=[f.stat().st_size for f in DIST.rglob('*') if f.is_file()]
 print(f"Lumora static bundle: {len(sizes)} files, {sum(sizes)/1024:.1f} KiB; no API responses or legacy anatomy assets included.")

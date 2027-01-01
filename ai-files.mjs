@@ -1,3 +1,4 @@
+import {needsOCR} from './ai-ocr.mjs'
 // Read only XML parts, never macros, relationships, linked images or external data.
 async function office(bytes,ppt,signal){
  const view=new DataView(bytes.buffer),u16=i=>view.getUint16(i,true),u32=i=>view.getUint32(i,true)
@@ -39,45 +40,85 @@ async function office(bytes,ppt,signal){
  }
  return slides.join('\n\n')
 }
-export async function readFile(file,signal,progress){
+export async function readFile(file,signal,progress=()=>{},options={}){
  if(file.size>40000000)throw Error('size')
  const ext=file.name.split('.').pop().toLowerCase()
- if(['png','jpeg','jpg','webp'].includes(ext)){
-  const model=globalThis.LanguageModel,opts={expectedInputs:[{type:'text'},{type:'image'}]}
-  if(!model||await model.availability(opts)!=='available')throw Error('image')
-  const session=await model.create({...opts,signal})
-  try{return await session.prompt([{role:'user',content:[{type:'text',value:'Transcribe only visible text and table labels in reading order. Never guess. Omit unclear text. No commentary.'},{type:'image',value:file}]}],{signal})}finally{session.destroy()}
+ let ocr,usedOCR=false,failed=0,low=0,pageNumber=1,total=1,ocrUnavailable=false
+ const mode=options.mode||'auto'
+ const notify=()=>options.summary?.({usedOCR,failed,low})
+ let module
+ async function recognize(c){
+  usedOCR=true
+  try{
+   module??=await import('./ai-ocr.mjs')
+   ocr??=module.createOCR({lang:options.lang,english:options.english,signal,onProgress:(stage,value)=>progress(pageNumber-1+value,total,{ocr:true,page:pageNumber,stage,value})})
+   const result=await ocr.recognize(c)
+   if(result.text&&result.confidence<65)low++
+   return result.text
+  }finally{c.width=c.height=0}
  }
- if(['txt','md','csv','tsv','srt'].includes(ext))return file.text()
- const bytes=new Uint8Array(await file.arrayBuffer())
- if(['docx','pptx'].includes(ext))return office(bytes,ext==='pptx',signal)
- if(ext!=='pdf')throw Error('file')
- const pdf=await import('./pdf.min.mjs')
- pdf.GlobalWorkerOptions.workerSrc=new URL('./pdf.worker.min.mjs',import.meta.url).href
- const job=pdf.getDocument({data:bytes,isEvalSupported:false,useWasm:false,disableFontFace:true,enableXfa:false})
- const cancel=()=>job.destroy()
- signal.addEventListener('abort',cancel,{once:true})
  try{
-  const doc=await job.promise
-  let text=''
-  for(let n=1;n<=doc.numPages;n++){
-   signal.throwIfAborted()
-   progress(n,doc.numPages)
-   const page=await doc.getPage(n),{items}=await page.getTextContent()
-   let line='',prev
-   for(const item of items){
-    if(typeof item.str!=='string')continue
-    if(prev&&Math.abs(prev.transform[5]-item.transform[5])>Math.max(3,item.height*.6)){line+='\n';prev=null}
-    if(prev&&item.transform[4]-prev.transform[4]-prev.width>1)line+=' '
-    line+=item.str+(item.hasEOL?'\n':'')
-    prev=item.hasEOL?null:item
-   }
-   text+=line+'\n\n'
-   page.cleanup()
-   if(text.length>2000000)throw Error('size')
+  if(['png','jpeg','jpg','webp','bmp'].includes(ext)){
+   // Images always run through OCR; no generative AI or network upload.
+   module=await import('./ai-ocr.mjs')
+   const text=await recognize(await module.imageCanvas(file,signal))
+   progress(1,1);notify()
+   return text
   }
-  return text
- }finally{signal.removeEventListener('abort',cancel);await job.destroy()}
+  if(['txt','md','csv','tsv','srt'].includes(ext))return file.text()
+  const bytes=new Uint8Array(await file.arrayBuffer())
+  signal.throwIfAborted()
+  if(['docx','pptx'].includes(ext))return office(bytes,ext==='pptx',signal)
+  if(ext!=='pdf')throw Error('file')
+  const pdf=await import('./pdf.min.mjs')
+  pdf.GlobalWorkerOptions.workerSrc=new URL('./pdf.worker.min.mjs',import.meta.url).href
+  const job=pdf.getDocument({data:bytes,isEvalSupported:false,useWasm:false,disableFontFace:false,enableXfa:false,cMapUrl:new URL('./cmaps/',import.meta.url).href,cMapPacked:true,standardFontDataUrl:new URL('./standard_fonts/',import.meta.url).href})
+  const cancel=()=>{void job.destroy().catch(()=>{})}
+  signal.addEventListener('abort',cancel,{once:true})
+  let text=''
+  try{
+   signal.throwIfAborted()
+   const doc=await job.promise
+   total=doc.numPages
+   for(let n=1;n<=total;n++){
+    signal.throwIfAborted()
+    pageNumber=n
+    progress(n-1,total)
+    const page=await doc.getPage(n)
+    try{
+     const {items}=await page.getTextContent()
+     let line='',prev
+     for(const item of items){
+      if(typeof item.str!=='string')continue
+      if(prev&&Math.abs(prev.transform[5]-item.transform[5])>Math.max(3,item.height*.6)){line+='\n';prev=null}
+      if(prev&&item.transform[4]-prev.transform[4]-prev.width>1)line+=' '
+      line+=item.str+(item.hasEOL?'\n':'')
+      prev=item.hasEOL?null:item
+     }
+     // Load no OCR module at all for a normal text PDF. If forced, recognise
+     // every page; auto mode preserves a usable digital text layer.
+     const sparse=needsOCR(line)
+     if(mode==='always'||(mode==='auto'&&sparse)){
+      if(ocrUnavailable){failed++}else try{
+       module??=await import('./ai-ocr.mjs')
+       const scanned=await recognize(await module.pageCanvas(page,signal))
+       if(scanned&&(mode==='always'||scanned.length>line.trim().length))line=scanned
+       else if(!scanned&&!line.trim())failed++
+      }catch(e){
+       signal.throwIfAborted()
+       failed++;ocr?.close();ocr=null;ocrUnavailable=true
+      }
+     }
+     if(text.length+line.length+2>2000000)throw Error('size')
+     text+=line+'\n\n'
+     options.partial?.(text)
+     progress(n,total)
+    }finally{page.cleanup()}
+   }
+   if(!text.trim()&&failed)throw Error('ocr')
+   return text
+  }finally{signal.removeEventListener('abort',cancel);await job.destroy().catch(()=>{});notify()}
+ }finally{ocr?.close()}
 }
 export function split(text){
  if(text.length>2000000)throw Error('size')

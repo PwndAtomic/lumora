@@ -29,7 +29,14 @@ export async function mount(host,commit,lifetime){
  const btn=(id,label,cls='')=>`<button type="button" class="btn ${cls}" id="ai-${id}">${L[label]}</button>`
  root.innerHTML=`<a href="#/import" class="back">‹ ${window.LumoraI18n.t('Import flashcards')}</a><h1>${L[0]}</h1>
  <fieldset id="ai-input" disabled>
- <label>${L[1]}<input id="ai-file" type="file" accept=".txt,.md,.csv,.tsv,.srt,.docx,.pptx,.pdf,.png,.jpeg,.jpg,.webp"></label>
+ <details id="ai-ocr-options" open><summary>${L[40]} · OCR</summary>
+ <div class="ai-ocr-settings">
+ <label>${L[39]}<select class="input" id="ai-ocr-lang">${window.LumoraI18n.supported.map(x=>`<option value="${x.code}">${x.label}</option>`).join('')}</select></label>
+ <label>${L[40]}<select class="input" id="ai-ocr-mode"><option value="auto">${L[41]}</option><option value="always">${L[42]}</option><option value="off">${L[43]}</option></select></label>
+ <label class="ai-option"><input id="ai-ocr-eng" type="checkbox"> ${L[45]}</label>
+ </div><p class="muted">${L[44]}</p></details>
+ <label>${L[1]}<input id="ai-file" type="file" accept=".txt,.md,.csv,.tsv,.srt,.docx,.pptx,.pdf,.png,.jpeg,.jpg,.webp,.bmp"></label>
+ <p id="ai-ocr-notice" class="muted" role="status"></p>
  <textarea id="ai-text" aria-label="${L[1]}" dir="auto" class="input" rows="6" maxlength="2000000" placeholder="PDF · DOCX · PPTX · TXT · MD · CSV"></textarea>
  <details id="ai-parts" hidden><summary>${L[2]} <span id="ai-count"></span></summary><div id="ai-list"></div></details>
  <label>${L[3]}<select class="input" id="ai-lang">${window.LumoraI18n.supported.map(x=>`<option value="${x.code}">${x.label}</option>`).join('')}</select></label>
@@ -88,6 +95,7 @@ export async function mount(host,commit,lifetime){
  }).catch(()=>error(17))
  el('title').value=draft.title
  el('lang').value=draft.lang
+ el('ocr-lang').value=lang
  async function device(){
   const target=draft.lang,ok=await ready(target)
   if(target!==draft.lang)return
@@ -116,23 +124,39 @@ export async function mount(host,commit,lifetime){
  }
  let parsing
  el('text').oninput=()=>{clearTimeout(parsing);parsing=setTimeout(parse,400)}
- function progress(i,n){
-  el('progress').max=n;el('progress').value=i;info(i+' / '+n)
+ function progress(i,n,stage){
+  el('progress').max=n;el('progress').value=stage?.ocr?stage.page-1+(stage.stage==='recognizing text'?0.3+0.7*stage.value:0.15):i
+  if(stage?.ocr)info((stage.stage==='recognizing text'?L[46]:L[47])+' · '+stage.page+' / '+n+' · '+Math.round(stage.value*100)+'%')
+  else info(i+' / '+n)
  }
  el('file').onchange=async e=>{
   const file=e.target.files[0]
-  if(!file)return
-  clearTimeout(parsing);job=new AbortController();lock(true);error();info('');el('text').value='';parse()
+  if(!file||busy)return
+  clearTimeout(parsing);job=new AbortController();lock(true);error();info('')
+  let partial='',summary={usedOCR:false,failed:0,low:0}
+  const notice=el('ocr-notice')
+  notice.textContent='';el('progress').value=0
+  const apply=body=>{
+   el('text').value=body
+   if(!draft.title)el('title').value=draft.title=file.name.replace(/\.[^.]+$/,'').slice(0,200)
+   parse()
+  }
   try{
-   const body=await readFile(file,job.signal,progress)
+   const body=await readFile(file,job.signal,progress,{
+    lang:el('ocr-lang').value,mode:el('ocr-mode').value,english:el('ocr-eng').checked,
+    partial:text=>{partial=text},summary:v=>{summary=v}
+   })
    job.signal.throwIfAborted()
    if(body.length>2000000)throw Error('size')
    if(!body.trim())throw Error('file')
-   el('text').value=body
-   if(!draft.title)el('title').value=draft.title=file.name.replace(/\.[^.]+$/,'').slice(0,200)
-   parse();info('')
-  }catch(e){if(!job.signal.aborted)error(e.message==='size'?28:e.message==='image'?29:15)}
-  finally{lock(false);el('file').value=''}
+   apply(body);info('')
+  }catch(e){
+   if(partial.trim()){apply(partial);info(L[50])}
+   if(!job.signal.aborted)error(e.message==='size'?28:e.message==='ocr'?49:15)
+  }finally{
+   if(summary.usedOCR)notice.textContent=L[48]+(summary.failed+summary.low?' ('+(summary.failed+summary.low)+' '+L[51]+')':'')
+   lock(false);el('file').value=''
+  }
  }
  function render(){
   const n=draft.cards.length
@@ -239,6 +263,8 @@ export async function mount(host,commit,lifetime){
     if(i>=0)child.data=child.data.replace(L[i],next[i])
    }
   }
+  Array.from(el('ocr-mode').options).forEach((opt,i)=>opt.textContent=next[41+i])
+  el('ocr-options').querySelector('summary').textContent=next[40]+' · OCR'
   L=next
   root.querySelector('.back').textContent='‹ '+window.LumoraI18n.t('Import flashcards')
   el('text').setAttribute('aria-label',L[1])
