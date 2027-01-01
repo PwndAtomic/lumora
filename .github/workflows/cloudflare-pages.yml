@@ -66,3 +66,17 @@ jobs:
           done
           echo "::error:: Google ownership file is not reachable with exact contents."
           exit 1
+
+      - name: Verify the public sitemap and every canonical guide
+        env:
+          SITE_URL: ${{ steps.provision.outputs.url }}
+        run: |
+          for attempt in 1 2 3 4 5 6; do
+            if python3 cloudflare/verify_seo.py; then
+              echo "Google sitemap and all public canonical pages verified at $SITE_URL" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error:: The published sitemap or a canonical guide could not be verified."
+          exit 1

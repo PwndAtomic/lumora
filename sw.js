@@ -5,6 +5,9 @@ const base=new URL(self.registration.scope);
 const FALLBACK=['./','index.html','favicon.svg','manifest.webmanifest','styles.css','simple.css','auth.css','extras.css','atlas-quiz.css','app.js','auth.js','auth-config.js','cloud-auth.js','extras.js','atlas-quiz.js','import-tools.js','import-tools.css'];
 const local=u=>new URL(u,base).href;
 const isApi=(u,r)=>u.pathname.startsWith('/api/')||u.pathname.includes('/api/auth/')||r.headers.has('Authorization');
+// Public crawl/ownership metadata should always be read from the network.
+const publicMetadata=u=>/\/(?:robots\.txt|sitemap\.xml|google1224cc0560562635(?:\.html)?)$/i.test(u.pathname);
+const shellPath=u=>u.pathname===base.pathname||u.pathname===new URL('index.html',base).pathname;
 function usable(r,url){
  if(!r||!r.ok||r.type==='opaque')return false;
  const c=r.headers.get('Content-Type')||'';
@@ -28,7 +31,7 @@ self.addEventListener('activate',event=>{
 });
 self.addEventListener('fetch',event=>{
  const req=event.request,u=new URL(req.url);
- if(req.method!=='GET'||u.origin!==base.origin||!u.pathname.startsWith(base.pathname)||isApi(u,req))return;
+ if(req.method!=='GET'||u.origin!==base.origin||!u.pathname.startsWith(base.pathname)||isApi(u,req)||publicMetadata(u))return;
  event.respondWith((async()=>{
   const cache=await caches.open(CACHE);
   const navigation=req.mode==='navigate';
@@ -40,13 +43,13 @@ self.addEventListener('fetch',event=>{
    if(usable(r,u)){
     // Never cache any user data, transient server response or HTML masquerading as an asset.
     await cache.put(req,r.clone()).catch(()=>{});
-    if(navigation)await cache.put(local('index.html'),r.clone()).catch(()=>{});
+    if(navigation&&shellPath(u))await cache.put(local('index.html'),r.clone()).catch(()=>{});
    }
    if(!r.ok){const old=await cache.match(req);if(old)return old}
    return r
   }catch{
    const cached=await cache.match(req);if(cached)return cached;
-   if(navigation){const shell=await cache.match(local('index.html'))||await cache.match(local('./'));if(shell)return shell}
+   if(navigation&&shellPath(u)){const shell=await cache.match(local('index.html'))||await cache.match(local('./'));if(shell)return shell}
    const legacy=await cache.match(req,{ignoreSearch:true});if(legacy)return legacy;
    return new Response('Offline',{status:503,headers:{'Content-Type':'text/plain'}})
   }

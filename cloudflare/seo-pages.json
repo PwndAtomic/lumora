@@ -1,0 +1,1727 @@
+[
+  {
+    "slug": "study-guides",
+    "title": "Study guides and flashcard tools",
+    "desc": "Browse Lumora's study guides for making flashcards, reviewing them, importing existing sets and learning anatomy.",
+    "intro": "Choose a study guide to learn how to organize your own cards, select a practice mode, or start with an anatomy chapter from Anatavio.",
+    "sections": [
+      {
+        "heading": "Create, import and organize",
+        "paras": [
+          "A focused set makes a good first study session. Use one topic per set, with a precise prompt and a clear answer on each card. Bring existing tab-separated notes or a flashcard export into the import preview, then decide which rows to keep."
+        ],
+        "items": [
+          "Create a set from scratch.",
+          "Import pasted text or a supported file.",
+          "Export a backup of important sets."
+        ]
+      },
+      {
+        "heading": "Pick the practice method that matches your goal",
+        "paras": [
+          "Flip cards for an initial check, use Review for scheduled cards, and move to typing or a practice test when you can recall the answer. Anatomy students can import linked chapters and recognize available structures in interactive 3D."
+        ],
+        "items": [
+          "Recognition: flashcards and multiple choice.",
+          "Recall: typed answers and practice tests.",
+          "Anatomy: structure identification and course chapters."
+        ]
+      }
+    ],
+    "links": [],
+    "cta": {
+      "href": "/#/",
+      "label": "Open Lumora"
+    },
+    "hub": "all"
+  },
+  {
+    "slug": "flashcards",
+    "title": "Free online flashcards for active recall",
+    "desc": "Make and study your own flashcards in Lumora. Flip cards, star difficult terms and use spaced repetition to review them later.",
+    "intro": "A useful flashcard asks you to retrieve an answer before revealing it. Lumora gives you a place to create sets, flip through cards, and concentrate on the terms that need more practice.",
+    "sections": [
+      {
+        "heading": "Design an effective card",
+        "paras": [
+          "Put one question, term or image-based prompt on the front and a short answer on the back. A card such as “What is a prime number?” calls for a precise answer; a card containing an entire page of notes is harder to judge."
+        ],
+        "items": [
+          "Split large concepts into a few smaller prompts.",
+          "Keep the answer specific enough to mark yourself fairly.",
+          "Use examples when a definition alone is ambiguous."
+        ]
+      },
+      {
+        "heading": "Study your deck in Lumora",
+        "paras": [
+          "Open a set and choose Flashcards. Try to answer before flipping. Mark especially difficult cards with a star, then use the starred-card filter when you want a smaller revision session. Review mode schedules cards that are due."
+        ],
+        "items": [
+          "Start with a short set, then add cards after each lesson.",
+          "Return to difficult cards instead of only repeating familiar ones.",
+          "Use a mixed practice test to check recall."
+        ]
+      }
+    ],
+    "links": [
+      {
+        "path": "/flashcard-maker/",
+        "label": "Make your first set"
+      },
+      {
+        "path": "/spaced-repetition/",
+        "label": "Review with spaced repetition"
+      },
+      {
+        "path": "/study-modes/",
+        "label": "Compare study modes"
+      }
+    ],
+    "cta": {
+      "href": "/#/edit/new",
+      "label": "Create a flashcard set"
+    }
+  },
+  {
+    "slug": "flashcard-maker",
+    "title": "Online flashcard maker",
+    "desc": "Create a custom flashcard set with terms, definitions, optional images and study modes. Start a new Lumora set.",
+    "intro": "Build a study set around what you actually need to remember. Lumora's set editor lets you enter a term and definition, add more cards, and study the set in several ways.",
+    "sections": [
+      {
+        "heading": "Create a set",
+        "paras": [
+          "Choose New set, give it a useful name, and enter the front and back of each flashcard. You can group related sets by folder and attach an image when it clarifies a concept."
+        ],
+        "items": [
+          "For vocabulary: put the word on one side and its meaning on the other.",
+          "For a class: put a short question on the front and your answer on the back.",
+          "For diagrams: attach an image and specify exactly what should be identified."
+        ]
+      },
+      {
+        "heading": "Refine as you revise",
+        "paras": [
+          "If you repeatedly miss a card, check whether its prompt is too broad. Rewrite the confusing question or split the answer into smaller pieces. Keep your own examples rather than adding every line from a textbook."
+        ],
+        "items": [
+          "Save the set before changing study modes.",
+          "Export a backup if you want to move or retain a copy.",
+          "Use Review when you want to revisit cards on their schedule."
+        ]
+      }
+    ],
+    "links": [
+      {
+        "path": "/import-flashcards/",
+        "label": "Import existing notes"
+      },
+      {
+        "path": "/flashcards/",
+        "label": "How to study flashcards"
+      },
+      {
+        "path": "/write-mode/",
+        "label": "Practice typing answers"
+      }
+    ],
+    "cta": {
+      "href": "/#/edit/new",
+      "label": "Create a flashcard set"
+    }
+  },
+  {
+    "slug": "import-flashcards",
+    "title": "Import flashcards from CSV, TSV, text or JSON",
+    "desc": "Bring existing flashcards into Lumora using pasted text or supported files. Preview rows and choose the cards to import.",
+    "intro": "Use Lumora's import tool rather than retyping an existing deck. The importer accepts term-definition pairs from common delimited files, pasted text and compatible JSON, and gives you a preview before adding cards.",
+    "sections": [
+      {
+        "heading": "Prepare your file",
+        "paras": [
+          "Each ordinary row should contain a front and a back. You can use a tab, comma, semicolon or pipe between the two fields. Quoted CSV fields are supported, which is useful when your answer contains commas. An optional recognizable term/definition header helps identify columns."
+        ],
+        "items": [
+          "Example CSV row: photosynthesis, conversion of light energy into chemical energy.",
+          "Example tab-separated row: bonjour [tab] hello.",
+          "A JSON set may contain a title and cards with front/back or term/definition fields."
+        ]
+      },
+      {
+        "heading": "Preview before saving",
+        "paras": [
+          "Open Import file or paste in Lumora. Upload a compatible text or JSON file, or paste its contents. Choose the delimiter and header options if auto-detection needs adjustment. Inspect the preview, correct or skip any problematic rows, and confirm the intended cards. Lumora supports files up to 5 MB; split very large decks."
+        ],
+        "items": [
+          "Keep the original file until the new set is saved.",
+          "Review duplicates and empty rows before import.",
+          "Use a Lumora backup to restore a complete exported collection."
+        ]
+      }
+    ],
+    "links": [
+      {
+        "path": "/quizlet-import/",
+        "label": "Import a Quizlet text export"
+      },
+      {
+        "path": "/flashcard-maker/",
+        "label": "Create a set manually"
+      },
+      {
+        "path": "/share-flashcard-sets/",
+        "label": "Share and back up your sets"
+      }
+    ],
+    "cta": {
+      "href": "/#/import",
+      "label": "Import your flashcards"
+    }
+  },
+  {
+    "slug": "quizlet-import",
+    "title": "Import Quizlet flashcards into Lumora",
+    "desc": "Move a flashcard set you can export from Quizlet into Lumora using copied term-definition text. Review the import before saving.",
+    "intro": "Already have flashcards in Quizlet? If you own the set or have permission to export it, you can bring its term-definition text into Lumora's importer. Lumora is an independent study app, not an affiliated Quizlet service.",
+    "sections": [
+      {
+        "heading": "Use a permitted export",
+        "paras": [
+          "Copy or export your flashcard terms and definitions from the original set when the source provides that option. If it creates text with a tab between the term and definition and a new line between cards, Lumora can read this directly. Other supported delimiters and CSV files can also be imported."
+        ],
+        "items": [
+          "Keep one term-definition pair per row.",
+          "Avoid importing restricted or copyrighted material without permission.",
+          "The importer does not fetch private Quizlet sets or require your Quizlet password."
+        ]
+      },
+      {
+        "heading": "Bring the deck into Lumora",
+        "paras": [
+          "Open the Lumora importer, choose paste or a file, and check that each pair is displayed on the intended sides. Give the imported set a meaningful title and confirm. Open your new set and choose Flashcards, Learn, Write or scheduled Review."
+        ],
+        "items": [
+          "Preview the imported cards before saving.",
+          "Correct reversed columns or delimiters if needed.",
+          "Keep the original export as a backup."
+        ]
+      }
+    ],
+    "links": [
+      {
+        "path": "/import-flashcards/",
+        "label": "CSV and text import formats"
+      },
+      {
+        "path": "/study-modes/",
+        "label": "Study-mode comparison"
+      },
+      {
+        "path": "/spaced-repetition/",
+        "label": "Scheduled review"
+      }
+    ],
+    "cta": {
+      "href": "/#/import",
+      "label": "Import your flashcards"
+    }
+  },
+  {
+    "slug": "spaced-repetition",
+    "title": "Spaced repetition flashcards and scheduled review",
+    "desc": "Use Lumora Review mode to focus on cards that are due. Grade recall and revisit difficult terms sooner.",
+    "intro": "Spaced repetition organizes study across multiple sessions instead of asking you to repeat every card every time. Lumora's Review mode shows cards that are due and uses your selected grade to adjust their next review.",
+    "sections": [
+      {
+        "heading": "Grade the answer honestly",
+        "paras": [
+          "Reveal a card only after attempting to recall it. Use Again when you cannot retrieve the answer, and choose a stronger grade when you remember it with less difficulty. Scheduling adapts to your own grades rather than requiring every card to have the same interval."
+        ],
+        "items": [
+          "Read the prompt without looking at the back.",
+          "Try to answer aloud or in your mind.",
+          "Grade your actual recall, not how familiar the revealed answer looks."
+        ]
+      },
+      {
+        "heading": "Create a consistent routine",
+        "paras": [
+          "Keep daily review sessions small enough to finish. New cards can be studied in Flashcards mode before they enter the review rotation. If one prompt repeatedly causes confusion, edit it into a clearer question. The set page and home view show due-card counts and study activity."
+        ],
+        "items": [
+          "Finish due cards regularly.",
+          "Add new cards after a lesson instead of all at once.",
+          "Use a practice test occasionally to see which ideas still need attention."
+        ]
+      }
+    ],
+    "links": [
+      {
+        "path": "/flashcards/",
+        "label": "Active recall with flashcards"
+      },
+      {
+        "path": "/practice-test/",
+        "label": "Check your understanding"
+      },
+      {
+        "path": "/study-modes/",
+        "label": "Compare modes"
+      }
+    ],
+    "cta": {
+      "href": "/#/",
+      "label": "Open Lumora"
+    }
+  },
+  {
+    "slug": "learn-mode",
+    "title": "Learn mode: multiple-choice flashcard practice",
+    "desc": "Practice a deck with multiple-choice questions and retries in Lumora Learn mode.",
+    "intro": "Learn is a useful bridge between reading a flashcard and answering without options. Choose a set, then select Learn to work through multiple-choice questions generated from that set.",
+    "sections": [
+      {
+        "heading": "Practice with plausible alternatives",
+        "paras": [
+          "Read the prompt and choose the matching answer from the available options. Incorrect responses return for more practice, while correct responses help you work through the deck. Similar terms in the same set can make the choices more useful than completely unrelated distractors."
+        ],
+        "items": [
+          "Make a set from one related topic.",
+          "Read the entire question before selecting.",
+          "After a mistake, explain to yourself why the correct option fits."
+        ]
+      },
+      {
+        "heading": "Move beyond recognition",
+        "paras": [
+          "Being able to recognize a correct answer is not the same as producing one independently. Once multiple-choice questions feel comfortable, switch to Write mode or use flashcards without looking at the answer. For linked anatomy course sets, Lumora can present available 3D structures in its identification quiz."
+        ],
+        "items": [
+          "Use Learn early in revision.",
+          "Use Write when spelling or exact terminology matters.",
+          "Combine practice modes rather than treating one score as mastery."
+        ]
+      }
+    ],
+    "links": [
+      {
+        "path": "/write-mode/",
+        "label": "Type answers"
+      },
+      {
+        "path": "/practice-test/",
+        "label": "Practice test"
+      },
+      {
+        "path": "/anatomy/3d-quiz/",
+        "label": "3D anatomy quiz"
+      }
+    ],
+    "cta": {
+      "href": "/#/",
+      "label": "Open Lumora"
+    }
+  },
+  {
+    "slug": "write-mode",
+    "title": "Write mode: type your flashcard answers",
+    "desc": "Practice recall by typing answers instead of choosing from a list. Lumora Write mode supports active terminology practice.",
+    "intro": "Write mode asks you to produce the answer to a card rather than selecting it from alternatives. This helps you check whether you can generate the term or definition independently.",
+    "sections": [
+      {
+        "heading": "Make typed questions manageable",
+        "paras": [
+          "Short, precise answers work well: vocabulary meanings, dates, terms or a clearly defined fact. Long paragraphs, multiple possible explanations and overly strict wording can make exact text comparison less useful. Split those cards or use a manual flashcard grade."
+        ],
+        "items": [
+          "Choose Write on your set page.",
+          "Type the answer before checking it.",
+          "Read the expected answer carefully after an error."
+        ]
+      },
+      {
+        "heading": "Use mistakes as a prompt to refine",
+        "paras": [
+          "A typo need not mean you misunderstood the topic, but accuracy matters when you are learning exact names. Compare the expected answer and adjust your card wording if it accepts several genuinely equivalent terms. Linked anatomy course cards can ask you to type the anatomical name of a displayed structure."
+        ],
+        "items": [
+          "Create separate cards for common confusions.",
+          "Return to difficult terms using Review.",
+          "Check recognition with Learn, then recall with Write."
+        ]
+      }
+    ],
+    "links": [
+      {
+        "path": "/learn-mode/",
+        "label": "Multiple-choice practice"
+      },
+      {
+        "path": "/flashcard-maker/",
+        "label": "Make precise prompts"
+      },
+      {
+        "path": "/anatomy/",
+        "label": "Anatomy flashcards"
+      }
+    ],
+    "cta": {
+      "href": "/#/",
+      "label": "Open Lumora"
+    }
+  },
+  {
+    "slug": "match-mode",
+    "title": "Flashcard matching game for quick revision",
+    "desc": "Match flashcard terms and their definitions against the clock with Lumora Match mode.",
+    "intro": "Match turns a small selection of a set into pairs. It is a quick way to practice relationships between familiar terms and answers, with a timer so you can repeat a short round.",
+    "sections": [
+      {
+        "heading": "How a matching round works",
+        "paras": [
+          "Open your set and choose Match. Select a term tile and its corresponding answer tile. Correct pairs disappear and the round ends when every pair is matched. Your set keeps a best time so you can compare later attempts."
+        ],
+        "items": [
+          "Build a set with distinct prompts and answers.",
+          "Make accurate matches before trying to improve speed.",
+          "If two terms have identical answers, refine the cards to avoid ambiguity."
+        ]
+      },
+      {
+        "heading": "Use it as a warm-up",
+        "paras": [
+          "Matching supports fast recognition, but it does not require the same retrieval as Write mode. Try Match before a longer review session, then practice the terms you could not produce without seeing the alternatives."
+        ],
+        "items": [
+          "Use short rounds during a study break.",
+          "Switch to flashcard review for difficult concepts.",
+          "Use a test when you want a more varied challenge."
+        ]
+      }
+    ],
+    "links": [
+      {
+        "path": "/learn-mode/",
+        "label": "Learn with multiple choice"
+      },
+      {
+        "path": "/write-mode/",
+        "label": "Recall without options"
+      },
+      {
+        "path": "/study-modes/",
+        "label": "Other practice modes"
+      }
+    ],
+    "cta": {
+      "href": "/#/",
+      "label": "Open Lumora"
+    }
+  },
+  {
+    "slug": "practice-test",
+    "title": "Create a practice test from flashcards",
+    "desc": "Use Lumora Test mode for a mixed practice test generated from your own study set.",
+    "intro": "A practice test lets you check what you can remember without going through every card in the same order. Lumora generates a short mixed test from the selected set.",
+    "sections": [
+      {
+        "heading": "What to expect",
+        "paras": [
+          "For ordinary flashcard sets, Test mode combines multiple-choice, true-or-false and written questions, with up to 20 cards per test. Your own cards determine the content, so a clear set of questions makes a more useful practice test."
+        ],
+        "items": [
+          "Open the set and choose Test.",
+          "Answer independently before submitting.",
+          "Review missed cards after seeing the results."
+        ]
+      },
+      {
+        "heading": "Build better revision questions",
+        "paras": [
+          "Separate related but different concepts so alternatives are meaningful. Include definitions, relationships and short examples in your study set. When you need a recognition test for anatomy, linked course flashcards can instead ask you to identify displayed structures."
+        ],
+        "items": [
+          "Choose smaller sets for a focused topic.",
+          "Combine topics when you want cumulative revision.",
+          "Return to Review for cards you still miss."
+        ]
+      }
+    ],
+    "links": [
+      {
+        "path": "/flashcard-maker/",
+        "label": "Build a testable set"
+      },
+      {
+        "path": "/spaced-repetition/",
+        "label": "Review missed topics"
+      },
+      {
+        "path": "/anatomy/3d-quiz/",
+        "label": "Anatomy practice quiz"
+      }
+    ],
+    "cta": {
+      "href": "/#/",
+      "label": "Open Lumora"
+    }
+  },
+  {
+    "slug": "blast-mode",
+    "title": "Blast flashcard game",
+    "desc": "Practice quick term-definition recognition with the Lumora Blast study game.",
+    "intro": "Blast gives a short, game-like recognition session. Open an existing set, choose Blast from the available study modes, and pick the answer that matches the prompt before the moving choices reach the bottom.",
+    "sections": [
+      {
+        "heading": "Choose cards that fit a short game",
+        "paras": [
+          "A set of concise, distinguishable answers works best. For example, vocabulary pairs, symbols, and short definitions are easier to compare quickly than an entire paragraph. Focus on the correct answer, not the motion of the alternatives."
+        ],
+        "items": [
+          "Keep answers short enough to read comfortably.",
+          "Start with familiar terms before mixing more difficult ones.",
+          "Use distinct wording for similar concepts."
+        ]
+      },
+      {
+        "heading": "After the game",
+        "paras": [
+          "A fast answer can show fluent recognition, but a missed option can reveal a concept worth revisiting. Use a manual flashcard session to explain the definitions, then return to Write or scheduled Review to check your memory without game pressure."
+        ],
+        "items": [
+          "Identify the terms you still confuse.",
+          "Use Write for independent recall.",
+          "Take a break if timed practice is distracting."
+        ]
+      }
+    ],
+    "links": [
+      {
+        "path": "/match-mode/",
+        "label": "Timed matching"
+      },
+      {
+        "path": "/learn-mode/",
+        "label": "Untimed multiple choice"
+      },
+      {
+        "path": "/study-modes/",
+        "label": "Study-mode overview"
+      }
+    ],
+    "cta": {
+      "href": "/#/",
+      "label": "Open Lumora"
+    }
+  },
+  {
+    "slug": "study-modes",
+    "title": "Flashcards, Learn, Write, Match and practice tests",
+    "desc": "Compare Lumora's available study tools and choose the right flashcard practice mode for your task.",
+    "intro": "Different study sessions call for different forms of practice. Use the same set in several Lumora modes to check familiarity, recognition, independent recall and scheduled review.",
+    "sections": [
+      {
+        "heading": "Start with understanding",
+        "paras": [
+          "Use Flashcards to read a clear prompt and attempt an answer before revealing it. Learn asks you to choose from alternatives; this is useful while you are still distinguishing similar ideas. Match and Blast make brief recognition rounds more interactive."
+        ],
+        "items": [
+          "Flashcards: self-directed flipping.",
+          "Learn: multiple choice with retries.",
+          "Match and Blast: fast recognition games."
+        ]
+      },
+      {
+        "heading": "Then test independent recall",
+        "paras": [
+          "Write asks for typed answers. Test combines question types into a short session. Review focuses on cards according to their next due time. For a linked anatomy course, dedicated identification modes can ask you to recognize available 3D structures."
+        ],
+        "items": [
+          "Write: produce the answer without alternatives.",
+          "Test: a mixed set of questions.",
+          "Review: scheduled practice driven by your grades."
+        ]
+      }
+    ],
+    "links": [
+      {
+        "path": "/flashcards/",
+        "label": "Flashcards"
+      },
+      {
+        "path": "/learn-mode/",
+        "label": "Learn"
+      },
+      {
+        "path": "/write-mode/",
+        "label": "Write"
+      },
+      {
+        "path": "/match-mode/",
+        "label": "Match"
+      },
+      {
+        "path": "/blast-mode/",
+        "label": "Blast"
+      },
+      {
+        "path": "/practice-test/",
+        "label": "Test"
+      },
+      {
+        "path": "/spaced-repetition/",
+        "label": "Review"
+      }
+    ],
+    "cta": {
+      "href": "/#/",
+      "label": "Open Lumora"
+    }
+  },
+  {
+    "slug": "share-flashcard-sets",
+    "title": "Share and back up flashcard sets",
+    "desc": "Share a Lumora flashcard set or export a backup of your study collection. Keep control of your own learning material.",
+    "intro": "Lumora can create share links for sets and export study data, making it easier to retain a copy or move cards between personal study workflows.",
+    "sections": [
+      {
+        "heading": "Share only the material you intend to share",
+        "paras": [
+          "Open a set and use its sharing or export controls. A shared set includes card content, so avoid putting private notes, sensitive information or restricted learning materials into a link you intend to distribute. The recipient can preview imported flashcards before saving them."
+        ],
+        "items": [
+          "Share your own original cards or content you have permission to distribute.",
+          "Review the intended set before creating a link.",
+          "Use a file export if a large set is inconvenient to share as a link."
+        ]
+      },
+      {
+        "heading": "Keep a backup",
+        "paras": [
+          "Use the home page's Backup control to export a copy of your collection. Keep the file somewhere you control. A signed-in Lumora account can synchronize study progress across devices; guests keep their work on the current device. A separate export remains useful for important study data."
+        ],
+        "items": [
+          "Store important exports in a safe location.",
+          "Check the import preview before restoring an older backup.",
+          "Avoid sending personal study records publicly."
+        ]
+      }
+    ],
+    "links": [
+      {
+        "path": "/import-flashcards/",
+        "label": "Import and restore flashcards"
+      },
+      {
+        "path": "/flashcard-maker/",
+        "label": "Create your first set"
+      },
+      {
+        "path": "/study-modes/",
+        "label": "Practice your sets"
+      }
+    ],
+    "cta": {
+      "href": "/#/",
+      "label": "Open Lumora"
+    }
+  },
+  {
+    "slug": "anatomy",
+    "title": "3D anatomy flashcards and anatomy study guides",
+    "desc": "Study anatomy with Lumora flashcards imported from Anatavio. Browse HC3–HC14 chapters, anatomical regions and interactive 3D quizzes.",
+    "intro": "Lumora connects flashcard revision to the Anatavio 3D atlas. Import a public chapter set, study anatomical names, and interact with available linked structures. The 3D models stay in Anatavio, while Lumora keeps the actual flashcard set and your study progress.",
+    "sections": [
+      {
+        "heading": "Choose a chapter",
+        "paras": [
+          "The available course chapters cover upper and lower limb anatomy, the nervous system, body wall, skull, and head and neck. The chapter titles below correspond to the existing public course deck. Each chapter has its own guide with terminology and practical recall prompts."
+        ],
+        "items": [
+          "Import a chapter separately for focused study.",
+          "Import all chapters for cumulative revision.",
+          "Use available chapter and study-level filters in the set."
+        ]
+      },
+      {
+        "heading": "Practice identification",
+        "paras": [
+          "When a card has a supported Atlas reference, identify the highlighted structure and inspect the surrounding anatomy. Some cards have text prompts because not every term has a model or verified landmark. The native 3D atlas quiz offers another way to practice identification on the model."
+        ],
+        "items": [
+          "Start by recognizing larger structures and their orientation.",
+          "Use rotation, zoom and surrounding context when available.",
+          "Try typing the Latin name without looking at the answer."
+        ]
+      }
+    ],
+    "links": [
+      {
+        "path": "/anatomy/3d-quiz/",
+        "label": "3D anatomy quiz"
+      },
+      {
+        "path": "/anatomy/upper-limb/",
+        "label": "Upper limb"
+      },
+      {
+        "path": "/anatomy/lower-limb/",
+        "label": "Lower limb"
+      },
+      {
+        "path": "/anatomy/head-and-neck/",
+        "label": "Head and neck"
+      },
+      {
+        "path": "/anatomy/nervous-system/",
+        "label": "Nervous system"
+      }
+    ],
+    "cta": {
+      "href": "/#/atlas-import?deck=course&fc-hc=all&model-set=z-anatomy&fc-level=easy",
+      "label": "Import all anatomy chapters"
+    },
+    "hub": "anatomy",
+    "secondary": {
+      "href": "/#/atlas-quiz",
+      "label": "Open the 3D anatomy quiz"
+    }
+  },
+  {
+    "slug": "anatomy/3d-quiz",
+    "title": "Interactive 3D anatomy quiz",
+    "desc": "Practice anatomical identification on interactive 3D models using Lumora's native Anatavio quiz. Choose a study topic and recognize structures.",
+    "intro": "Test whether you can recognize anatomy spatially, not only as a word on a card. Lumora's native Atlas quiz uses the interactive Anatavio renderer and allows you to practice with anatomical structures in their model context.",
+    "sections": [
+      {
+        "heading": "Prepare a useful quiz",
+        "paras": [
+          "Start with one body region or tissue system. Choose a topic you have already explored, such as upper limb bones, the skull or nerves. Rotate the model to understand orientation before committing to an answer."
+        ],
+        "items": [
+          "Recognize the highlighted anatomical structure.",
+          "Use positional relationships, rather than memorizing one camera angle.",
+          "Follow the answer feedback and revisit structures you missed."
+        ]
+      },
+      {
+        "heading": "Connect the quiz to your flashcards",
+        "paras": [
+          "Import an anatomy chapter for term-by-term study before opening a native quiz. The course flashcard mode includes available 3D identification prompts and text cards, whereas the standalone Atlas quiz practices selection and recognition using the model."
+        ],
+        "items": [
+          "Learn the name on a flashcard.",
+          "Locate it on a 3D structure.",
+          "Repeat the quiz without hints when ready."
+        ]
+      }
+    ],
+    "links": [
+      {
+        "path": "/anatomy/",
+        "label": "All anatomy guides and chapters"
+      },
+      {
+        "path": "/anatomy/upper-limb/",
+        "label": "Upper limb identification"
+      },
+      {
+        "path": "/anatomy/head-and-neck/",
+        "label": "Head and neck identification"
+      }
+    ],
+    "cta": {
+      "href": "/#/atlas-quiz",
+      "label": "Start the 3D anatomy quiz"
+    },
+    "secondary": {
+      "href": "/#/atlas-import?deck=course&fc-hc=all&model-set=z-anatomy&fc-level=easy",
+      "label": "Import course flashcards"
+    }
+  },
+  {
+    "slug": "anatomy/upper-limb",
+    "title": "Upper limb anatomy flashcards",
+    "desc": "Review bones, muscles, joints and nerves of the arm, shoulder and hand with anatomy flashcards and 3D recognition.",
+    "intro": "The upper limb is easier to study as several connected regions: shoulder girdle, arm, forearm, wrist and hand. Begin with the skeleton and then use the same landmarks to orient muscles and nerves.",
+    "sections": [
+      {
+        "heading": "Build a map from shoulder to fingers",
+        "paras": [
+          "Identify clavicle, scapula and humerus first. Continue along radius and ulna into the wrist and hand, noticing which structures meet at each joint. Rotate a model to distinguish anterior and posterior surfaces rather than memorizing the front view only."
+        ],
+        "items": [
+          "Shoulder girdle: clavicle and scapula.",
+          "Arm and forearm: humerus, radius and ulna.",
+          "Hand: carpal bones, metacarpals and phalanges."
+        ]
+      },
+      {
+        "heading": "Integrate muscles and nerves",
+        "paras": [
+          "Study muscles by their region and action, then trace the major nerves of the brachial plexus into the arm and hand. The corresponding chapter sets separate skeletal terms, muscles and upper-limb nerves, making it easier to focus on one layer before combining them."
+        ],
+        "items": [
+          "HC3: bones and hand.",
+          "HC4: muscles of arm and shoulder.",
+          "HC7: brachial plexus and nerves."
+        ]
+      }
+    ],
+    "links": [
+      {
+        "path": "/anatomy/hc3/",
+        "label": "HC3 · Arm and hand bones"
+      },
+      {
+        "path": "/anatomy/hc4/",
+        "label": "HC4 · Arm and shoulder muscles"
+      },
+      {
+        "path": "/anatomy/hc7/",
+        "label": "HC7 · Upper-limb plexus and nerves"
+      },
+      {
+        "path": "/anatomy/3d-quiz/",
+        "label": "3D structure quiz"
+      }
+    ],
+    "cta": {
+      "href": "/#/atlas-import?deck=course&fc-hc=3&model-set=z-anatomy&fc-level=easy",
+      "label": "Import upper-limb bone flashcards"
+    },
+    "secondary": {
+      "href": "/#/atlas-import?deck=course&fc-hc=all&model-set=z-anatomy&fc-level=easy",
+      "label": "Import all course chapters"
+    }
+  },
+  {
+    "slug": "anatomy/lower-limb",
+    "title": "Lower limb anatomy flashcards",
+    "desc": "Learn anatomy of the pelvis, thigh, leg and foot, including bones, muscles and nerves, with linked flashcards.",
+    "intro": "Start with the bony framework of the lower limb, then attach the muscular and nervous anatomy to the regions you recognize. Think of the hip, thigh, knee, leg, ankle and foot as a connected sequence.",
+    "sections": [
+      {
+        "heading": "Orient the skeleton",
+        "paras": [
+          "Recognize the hip bone, femur, patella, tibia and fibula. Continue to the ankle and identify the talus and calcaneus, then learn the bones of the foot. Comparing the medial and lateral positions helps distinguish structures that are similar when viewed alone."
+        ],
+        "items": [
+          "At the hip: pelvis and femoral head.",
+          "At the knee: femur, tibia and patella.",
+          "At the ankle and foot: tibia, fibula, tarsals and toes."
+        ]
+      },
+      {
+        "heading": "Follow the muscles and nerves",
+        "paras": [
+          "Organize thigh and leg muscles by their compartments and movements, then follow major nerves such as the femoral and sciatic nerves. Use several views of the same model before trying a recognition quiz. HC8–HC10 divide the material into bones, muscles and plexus-related nerves."
+        ],
+        "items": [
+          "HC8: leg and foot bones.",
+          "HC9: muscles and movement.",
+          "HC10: major lower-limb nerves."
+        ]
+      }
+    ],
+    "links": [
+      {
+        "path": "/anatomy/hc8/",
+        "label": "HC8 · Leg and foot bones"
+      },
+      {
+        "path": "/anatomy/hc9/",
+        "label": "HC9 · Lower-limb muscles"
+      },
+      {
+        "path": "/anatomy/hc10/",
+        "label": "HC10 · Lower-limb plexus and nerves"
+      },
+      {
+        "path": "/anatomy/3d-quiz/",
+        "label": "3D structure quiz"
+      }
+    ],
+    "cta": {
+      "href": "/#/atlas-import?deck=course&fc-hc=8&model-set=z-anatomy&fc-level=easy",
+      "label": "Import lower-limb bone flashcards"
+    },
+    "secondary": {
+      "href": "/#/atlas-import?deck=course&fc-hc=all&model-set=z-anatomy&fc-level=easy",
+      "label": "Import all course chapters"
+    }
+  },
+  {
+    "slug": "anatomy/head-and-neck",
+    "title": "Head and neck anatomy flashcards",
+    "desc": "Study skull bones, facial anatomy and head-and-neck musculature with chapter flashcards from Anatavio.",
+    "intro": "The head and neck contain many closely related structures, so the order of study matters. Begin by separating the braincase from the facial skeleton, then move to surrounding muscles and other soft tissues.",
+    "sections": [
+      {
+        "heading": "Recognize skull landmarks",
+        "paras": [
+          "Look at a skull from its front, side, base and back. Identify frontal, parietal, temporal, occipital, sphenoid and ethmoid bones before learning their smaller landmarks. Then identify the maxilla, mandible and zygomatic bones of the face."
+        ],
+        "items": [
+          "Braincase: HC11.",
+          "Facial skeleton: HC12.",
+          "Muscles of head and neck: HC13."
+        ]
+      },
+      {
+        "heading": "Use function as a second check",
+        "paras": [
+          "For a muscle, identify its position and then recall its action, such as moving the jaw or changing facial expression. For a bone, ask which cavity or boundary it contributes to. Using several model views helps avoid confusing neighbouring structures."
+        ],
+        "items": [
+          "Distinguish bones of the orbit from surrounding facial structures.",
+          "Compare muscles of mastication with facial expression.",
+          "Locate structures from more than one view."
+        ]
+      }
+    ],
+    "links": [
+      {
+        "path": "/anatomy/hc11/",
+        "label": "HC11 · Neurocranium"
+      },
+      {
+        "path": "/anatomy/hc12/",
+        "label": "HC12 · Facial skeleton"
+      },
+      {
+        "path": "/anatomy/hc13/",
+        "label": "HC13 · Head and neck"
+      },
+      {
+        "path": "/anatomy/3d-quiz/",
+        "label": "3D structure quiz"
+      }
+    ],
+    "cta": {
+      "href": "/#/atlas-import?deck=course&fc-hc=11&model-set=z-anatomy&fc-level=easy",
+      "label": "Import skull flashcards"
+    },
+    "secondary": {
+      "href": "/#/atlas-import?deck=course&fc-hc=all&model-set=z-anatomy&fc-level=easy",
+      "label": "Import all course chapters"
+    }
+  },
+  {
+    "slug": "anatomy/nervous-system",
+    "title": "Nervous system anatomy flashcards",
+    "desc": "Review central and peripheral nervous system anatomy, the brachial plexus and lower-limb nerves with anatomy flashcards.",
+    "intro": "Nervous system study combines structure identification and pathways. Start by separating central nervous system structures from peripheral nerves, then learn named nerves in the context of their body region.",
+    "sections": [
+      {
+        "heading": "Central nervous system",
+        "paras": [
+          "Identify the brainstem, cerebellum, diencephalon and cerebral structures in a general model before studying smaller regions. Follow the relationship between spinal cord and spinal nerve roots. Remember that visual location and functional descriptions are separate pieces of knowledge."
+        ],
+        "items": [
+          "HC5 introduces nervous system anatomy.",
+          "Use the same anatomical orientation in every model view.",
+          "Compare structures that lie near each other instead of learning names alone."
+        ]
+      },
+      {
+        "heading": "Peripheral pathways",
+        "paras": [
+          "Learn one limb at a time. Trace a major nerve from its proximal region toward its distal course, and compare the other nerves alongside it. The upper-limb and lower-limb plexus chapters provide distinct starting points for revision."
+        ],
+        "items": [
+          "HC7: upper-limb plexus and nerves.",
+          "HC10: lower-limb plexus and nerves.",
+          "Use the mixed review chapter after learning individual regions."
+        ]
+      }
+    ],
+    "links": [
+      {
+        "path": "/anatomy/hc5/",
+        "label": "HC5 · Nervous system"
+      },
+      {
+        "path": "/anatomy/hc7/",
+        "label": "HC7 · Upper-limb nerves"
+      },
+      {
+        "path": "/anatomy/hc10/",
+        "label": "HC10 · Lower-limb nerves"
+      },
+      {
+        "path": "/anatomy/hc14/",
+        "label": "HC14 · Mixed review"
+      }
+    ],
+    "cta": {
+      "href": "/#/atlas-import?deck=course&fc-hc=5&model-set=z-anatomy&fc-level=easy",
+      "label": "Import nervous system flashcards"
+    }
+  },
+  {
+    "slug": "anatomy/hc3",
+    "title": "HC3 – Arm en hand: botten en gewrichten",
+    "desc": "Botten, gewrichten en oriëntatie van schouder, arm, onderarm en hand. Oefen Latijnse namen met anatomie-flashcards in Lumora.",
+    "intro": "Begin met de volledige bovenste ledemaat. Herken de schoudergordel en volg de botten tot aan de vingers. Benoem daarna kleinere herkenningspunten zonder de samenhang met het hele skelet te verliezen.",
+    "sections": [
+      {
+        "heading": "Oriënteer je van proximaal naar distaal",
+        "paras": [
+          "Zoek eerst clavicula, scapula en humerus. Volg daarna radius en ulna tot aan de handwortel. Vergelijk de carpale botten, metacarpalia en phalanges en bekijk hoe ze met elkaar verbonden zijn."
+        ],
+        "items": [
+          "Schouder: cavitas glenoidalis, acromion en caput humeri.",
+          "Elleboog: olecranon, trochlea humeri en caput radii.",
+          "Hand: carpus, metacarpus en phalanges."
+        ]
+      },
+      {
+        "heading": "Leer met meer dan één aanzicht",
+        "paras": [
+          "Draai het model om ventraal, dorsaal en lateraal te vergelijken. Leg bij elk herkenningspunt uit op welk bot het ligt. Gebruik de flashcards eerst voor herkenning en daarna voor het zelfstandig benoemen van de structuur."
+        ]
+      }
+    ],
+    "links": [
+      {
+        "path": "/anatomy/upper-limb/",
+        "label": "Volledige bovenste ledemaat"
+      },
+      {
+        "path": "/anatomy/hc4/",
+        "label": "HC4 · Arm en schouderspieren"
+      },
+      {
+        "path": "/anatomy/hc7/",
+        "label": "HC7 · Armplexus en zenuwen"
+      }
+    ],
+    "cta": {
+      "href": "/#/atlas-import?deck=course&fc-hc=3&model-set=z-anatomy&fc-level=easy",
+      "label": "Importeer HC3 in Lumora"
+    },
+    "lang": "nl",
+    "chapter": "3",
+    "practice": [
+      [
+        "Welk onderarmbot ligt aan de duimzijde in anatomische positie?",
+        "Radius."
+      ],
+      [
+        "Tot welk bot behoort het olecranon?",
+        "Ulna."
+      ],
+      [
+        "Op welk bot ligt het acromion?",
+        "Scapula."
+      ]
+    ],
+    "secondary": {
+      "href": "/#/atlas-import?deck=course&fc-hc=all&model-set=z-anatomy&fc-level=easy",
+      "label": "Importeer alle hoofdstukken"
+    }
+  },
+  {
+    "slug": "anatomy/hc4",
+    "title": "HC4 – Arm en schouder: spieren",
+    "desc": "Spieren van de schoudergordel, arm en onderarm leren herkennen. Oefen Latijnse namen met anatomie-flashcards in Lumora.",
+    "intro": "Gebruik de botten uit HC3 als vertrekpunt. Koppel iedere spier aan haar ligging en een belangrijke beweging. Besteed extra aandacht aan spieren die in hetzelfde gebied naast elkaar liggen.",
+    "sections": [
+      {
+        "heading": "Schouder en bovenarm",
+        "paras": [
+          "Herken de musculi van de rotator cuff rondom het schoudergewricht, en vergelijk ze met de musculus deltoideus. Lokaliseer daarna de spieren aan de voor- en achterzijde van de bovenarm."
+        ],
+        "items": [
+          "Musculus supraspinatus, infraspinatus, teres minor en subscapularis.",
+          "Musculus biceps brachii en musculus brachialis.",
+          "Musculus triceps brachii."
+        ]
+      },
+      {
+        "heading": "Verband tussen ligging en beweging",
+        "paras": [
+          "Verdeel onderarmspieren in functionele groepen. Denk niet alleen aan een naam, maar ook aan de beweging die een spier mogelijk maakt. Vergelijk spieren die op een model dicht bij elkaar liggen en benoem ze vanuit verschillende aanzichten."
+        ]
+      }
+    ],
+    "links": [
+      {
+        "path": "/anatomy/hc3/",
+        "label": "HC3 · Arm en hand"
+      },
+      {
+        "path": "/anatomy/hc7/",
+        "label": "HC7 · Armplexus"
+      },
+      {
+        "path": "/anatomy/upper-limb/",
+        "label": "Bovenste ledemaat"
+      }
+    ],
+    "cta": {
+      "href": "/#/atlas-import?deck=course&fc-hc=4&model-set=z-anatomy&fc-level=easy",
+      "label": "Importeer HC4 in Lumora"
+    },
+    "lang": "nl",
+    "chapter": "4",
+    "practice": [
+      [
+        "Welke spiergroep omvat supraspinatus en subscapularis?",
+        "De rotator cuff."
+      ],
+      [
+        "Welke bovenarmspier is een belangrijke extensor van de elleboog?",
+        "Musculus triceps brachii."
+      ],
+      [
+        "Welke spier helpt de abductie van de arm op gang te brengen?",
+        "Musculus supraspinatus."
+      ]
+    ],
+    "secondary": {
+      "href": "/#/atlas-import?deck=course&fc-hc=all&model-set=z-anatomy&fc-level=easy",
+      "label": "Importeer alle hoofdstukken"
+    }
+  },
+  {
+    "slug": "anatomy/hc5",
+    "title": "HC5 – Zenuwstelsel",
+    "desc": "Het centrale en perifere zenuwstelsel anatomisch leren herkennen. Oefen Latijnse namen met anatomie-flashcards in Lumora.",
+    "intro": "Maak eerst onderscheid tussen centrale structuren en perifere zenuwen. Gebruik algemene positie en onderlinge relaties om hersenstructuren en onderdelen van het ruggenmerg te herkennen.",
+    "sections": [
+      {
+        "heading": "Grote structuren herkennen",
+        "paras": [
+          "Lokaliseer cerebrum, cerebellum en hersenstam voordat je kleinere gebieden benoemt. Vergelijk pons en medulla oblongata en let op hun relatie tot het ruggenmerg."
+        ],
+        "items": [
+          "Cerebrum en corpus callosum.",
+          "Diencephalon: onder andere thalamus en hypothalamus.",
+          "Hersenstam en ruggenmerg."
+        ]
+      },
+      {
+        "heading": "Van centraal naar perifeer",
+        "paras": [
+          "Vergelijk voorste en achterste wortels van een spinale zenuw. Probeer bij de perifere zenuwen de richting van hun verloop te volgen in plaats van alleen de naam uit het hoofd te leren. Gebruik later HC7 en HC10 voor de ledematen."
+        ]
+      }
+    ],
+    "links": [
+      {
+        "path": "/anatomy/nervous-system/",
+        "label": "Zenuwstelseloverzicht"
+      },
+      {
+        "path": "/anatomy/hc7/",
+        "label": "HC7 · Armplexus"
+      },
+      {
+        "path": "/anatomy/hc10/",
+        "label": "HC10 · Beenplexus"
+      }
+    ],
+    "cta": {
+      "href": "/#/atlas-import?deck=course&fc-hc=5&model-set=z-anatomy&fc-level=easy",
+      "label": "Importeer HC5 in Lumora"
+    },
+    "lang": "nl",
+    "chapter": "5",
+    "practice": [
+      [
+        "Tot welk deel van het zenuwstelsel behoren hersenen en ruggenmerg?",
+        "Het centrale zenuwstelsel."
+      ],
+      [
+        "Welke structuur verbindt de grote hersenhelften?",
+        "Corpus callosum."
+      ],
+      [
+        "Welke wortel voert hoofdzakelijk sensibele informatie naar het ruggenmerg?",
+        "Radix posterior."
+      ]
+    ],
+    "secondary": {
+      "href": "/#/atlas-import?deck=course&fc-hc=all&model-set=z-anatomy&fc-level=easy",
+      "label": "Importeer alle hoofdstukken"
+    }
+  },
+  {
+    "slug": "anatomy/hc6",
+    "title": "HC6 – Lichaamswand en ademhalingsspieren",
+    "desc": "Spieren van borstkas, buikwand en middenrif leren herkennen. Oefen Latijnse namen met anatomie-flashcards in Lumora.",
+    "intro": "Bestudeer de lichaamswand per laag. Begin met de ribben en het middenrif, vergelijk daarna de buikspieren en hun positie ten opzichte van de middellijn.",
+    "sections": [
+      {
+        "heading": "Borstkas en middenrif",
+        "paras": [
+          "Volg de intercostale ruimten tussen de ribben en lokaliseer de verschillende intercostale spieren. Herken het diaphragma als scheiding tussen borst- en buikholte."
+        ],
+        "items": [
+          "Musculi intercostales externi en interni.",
+          "Diaphragma en de onderzijde van de thorax.",
+          "Ribben en hun onderlinge oriëntatie."
+        ]
+      },
+      {
+        "heading": "Lagen van de buikwand",
+        "paras": [
+          "Vergelijk musculus obliquus externus, obliquus internus en transversus abdominis. Lokaliseer ook de musculus rectus abdominis en de linea alba. Gebruik oppervlakkige en diepere aanzichten om de lagen te herkennen."
+        ]
+      }
+    ],
+    "links": [
+      {
+        "path": "/anatomy/hc4/",
+        "label": "HC4 · Arm en schouder"
+      },
+      {
+        "path": "/anatomy/hc14/",
+        "label": "HC14 · Herhaling"
+      },
+      {
+        "path": "/anatomy/3d-quiz/",
+        "label": "3D-anatomiequiz"
+      }
+    ],
+    "cta": {
+      "href": "/#/atlas-import?deck=course&fc-hc=6&model-set=z-anatomy&fc-level=easy",
+      "label": "Importeer HC6 in Lumora"
+    },
+    "lang": "nl",
+    "chapter": "6",
+    "practice": [
+      [
+        "Welke structuur scheidt borstholte en buikholte?",
+        "Diaphragma."
+      ],
+      [
+        "Wat betekent intercostaal?",
+        "Tussen de ribben."
+      ],
+      [
+        "Is de linea alba een spier?",
+        "Nee, het is een bindweefselstructuur in de middellijn."
+      ]
+    ],
+    "secondary": {
+      "href": "/#/atlas-import?deck=course&fc-hc=all&model-set=z-anatomy&fc-level=easy",
+      "label": "Importeer alle hoofdstukken"
+    }
+  },
+  {
+    "slug": "anatomy/hc7",
+    "title": "HC7 – Arm: plexus en zenuwen",
+    "desc": "De plexus brachialis en belangrijke zenuwen van arm en hand herkennen. Oefen Latijnse namen met anatomie-flashcards in Lumora.",
+    "intro": "Volg zenuwen vanaf het proximale deel van de bovenste ledemaat tot hun verloop in arm, onderarm en hand. Gebruik de skeletspieren als oriëntatiepunten.",
+    "sections": [
+      {
+        "heading": "Plexus brachialis",
+        "paras": [
+          "De plexus brachialis is typisch opgebouwd uit bijdragen van C5 tot T1. Leer de grote organisatie en onderscheid daarna de belangrijke zenuwen die naar de bovenste ledemaat lopen."
+        ],
+        "items": [
+          "Nervus axillaris en musculocutaneus.",
+          "Nervus medianus, ulnaris en radialis.",
+          "Nabijgelegen botten en spieren als referentie."
+        ]
+      },
+      {
+        "heading": "Vergelijk het verloop van zenuwen",
+        "paras": [
+          "Zoek de nervus radialis aan de achterzijde van de bovenarm, de nervus ulnaris bij de mediale elleboog en de medianus ter hoogte van de pols. Benoem telkens de zenuw en leg uit waar je hem in het model hebt gevonden."
+        ]
+      }
+    ],
+    "links": [
+      {
+        "path": "/anatomy/hc3/",
+        "label": "HC3 · Arm en handbotten"
+      },
+      {
+        "path": "/anatomy/hc4/",
+        "label": "HC4 · Spieren"
+      },
+      {
+        "path": "/anatomy/nervous-system/",
+        "label": "Zenuwstelsel"
+      }
+    ],
+    "cta": {
+      "href": "/#/atlas-import?deck=course&fc-hc=7&model-set=z-anatomy&fc-level=easy",
+      "label": "Importeer HC7 in Lumora"
+    },
+    "lang": "nl",
+    "chapter": "7",
+    "practice": [
+      [
+        "Op welke wortelniveaus is de plexus brachialis typisch gebaseerd?",
+        "C5–T1."
+      ],
+      [
+        "Welke zenuw loopt door de carpale tunnel?",
+        "Nervus medianus."
+      ],
+      [
+        "Welke zenuw is belangrijk voor de achterste spierloges van de bovenste ledemaat?",
+        "Nervus radialis."
+      ]
+    ],
+    "secondary": {
+      "href": "/#/atlas-import?deck=course&fc-hc=all&model-set=z-anatomy&fc-level=easy",
+      "label": "Importeer alle hoofdstukken"
+    }
+  },
+  {
+    "slug": "anatomy/hc8",
+    "title": "HC8 – Been en voet: botten en gewrichten",
+    "desc": "Botten van bekken, bovenbeen, onderbeen en voet leren identificeren. Oefen Latijnse namen met anatomie-flashcards in Lumora.",
+    "intro": "Volg het skelet vanuit het bekken via heup en knie naar enkel en voet. Let op mediale en laterale ligging en vergelijk de gewrichtsvlakken vanuit meerdere richtingen.",
+    "sections": [
+      {
+        "heading": "Van bekken tot enkel",
+        "paras": [
+          "Herken os coxae, femur, patella, tibia en fibula. Bekijk hoe de femurkop in het bekken articuleert en vergelijk daarna beide onderbeenbotten."
+        ],
+        "items": [
+          "Bekken en heupgewricht.",
+          "Femur, condyli en patella.",
+          "Tibia, fibula en malleoli."
+        ]
+      },
+      {
+        "heading": "De voet in groepen leren",
+        "paras": [
+          "Begin met de grotere voetwortelbeenderen zoals talus en calcaneus. Ga vervolgens naar de metatarsalia en de phalanges. Benoem elk bot in de context van zijn buren, in plaats van een los bot alleen te memoriseren."
+        ]
+      }
+    ],
+    "links": [
+      {
+        "path": "/anatomy/hc9/",
+        "label": "HC9 · Beenspieren"
+      },
+      {
+        "path": "/anatomy/hc10/",
+        "label": "HC10 · Beenplexus"
+      },
+      {
+        "path": "/anatomy/lower-limb/",
+        "label": "Onderste ledemaat"
+      }
+    ],
+    "cta": {
+      "href": "/#/atlas-import?deck=course&fc-hc=8&model-set=z-anatomy&fc-level=easy",
+      "label": "Importeer HC8 in Lumora"
+    },
+    "lang": "nl",
+    "chapter": "8",
+    "practice": [
+      [
+        "Welk onderbeenbot ligt mediaal?",
+        "Tibia."
+      ],
+      [
+        "Welk bot vormt de hiel?",
+        "Calcaneus."
+      ],
+      [
+        "Welk bot is de knieschijf?",
+        "Patella."
+      ]
+    ],
+    "secondary": {
+      "href": "/#/atlas-import?deck=course&fc-hc=all&model-set=z-anatomy&fc-level=easy",
+      "label": "Importeer alle hoofdstukken"
+    }
+  },
+  {
+    "slug": "anatomy/hc9",
+    "title": "HC9 – Been: spieren",
+    "desc": "Spieren van heup, dij, onderbeen en voet leren herkennen. Oefen Latijnse namen met anatomie-flashcards in Lumora.",
+    "intro": "Verdeel de spieren van de onderste ledemaat in regio's en compartimenten. Gebruik hun ligging ten opzichte van de botten als herkenningspunt en koppel de spieren aan hun belangrijkste beweging.",
+    "sections": [
+      {
+        "heading": "Heup en dij",
+        "paras": [
+          "Herken de gluteale spieren rondom de heup. Vergelijk de voorste dijspieren met de hamstrings aan de achterzijde en de adductoren aan de mediale zijde."
+        ],
+        "items": [
+          "Gluteale spieren en heupregio.",
+          "Quadriceps femoris en hamstrings.",
+          "Adductoren van de dij."
+        ]
+      },
+      {
+        "heading": "Onderbeen en enkel",
+        "paras": [
+          "Vergelijk voorste, laterale en achterste spiergroepen van het onderbeen. Lokaliseer musculus tibialis anterior, gastrocnemius en soleus in het model. Zoek naar de richting van de pezen en probeer de spier uit verschillende aanzichten te identificeren."
+        ]
+      }
+    ],
+    "links": [
+      {
+        "path": "/anatomy/hc8/",
+        "label": "HC8 · Been en voetbotten"
+      },
+      {
+        "path": "/anatomy/hc10/",
+        "label": "HC10 · Beenplexus"
+      },
+      {
+        "path": "/anatomy/lower-limb/",
+        "label": "Onderste ledemaat"
+      }
+    ],
+    "cta": {
+      "href": "/#/atlas-import?deck=course&fc-hc=9&model-set=z-anatomy&fc-level=easy",
+      "label": "Importeer HC9 in Lumora"
+    },
+    "lang": "nl",
+    "chapter": "9",
+    "practice": [
+      [
+        "Welke spiergroep strekt de knie?",
+        "Musculus quadriceps femoris."
+      ],
+      [
+        "Welke spier is een belangrijke dorsaalflexor van de enkel?",
+        "Musculus tibialis anterior."
+      ],
+      [
+        "Welke spier draagt bij aan plantairflexie van de enkel?",
+        "Musculus soleus."
+      ]
+    ],
+    "secondary": {
+      "href": "/#/atlas-import?deck=course&fc-hc=all&model-set=z-anatomy&fc-level=easy",
+      "label": "Importeer alle hoofdstukken"
+    }
+  },
+  {
+    "slug": "anatomy/hc10",
+    "title": "HC10 – Been: plexus en zenuwen",
+    "desc": "De plexus lumbalis, plexus sacralis en zenuwen van de onderste ledemaat leren herkennen. Oefen Latijnse namen met anatomie-flashcards in Lumora.",
+    "intro": "Leer eerst de grote plexussen en zenuwen, daarna hun verloop in het bekken, de dij en het onderbeen. Bouw verder op de spier- en botkennis uit HC8 en HC9.",
+    "sections": [
+      {
+        "heading": "Van plexus naar perifere zenuw",
+        "paras": [
+          "Vergelijk nervus femoralis, obturatorius en ischiadicus. Benoem waar ze de ledemaat bereiken en welke regio's je als herkenningspunt gebruikt."
+        ],
+        "items": [
+          "Plexus lumbalis en plexus sacralis.",
+          "Nervus femoralis en obturatorius.",
+          "Nervus ischiadicus en zijn verdere takken."
+        ]
+      },
+      {
+        "heading": "Takken rond knie en onderbeen",
+        "paras": [
+          "Volg de grote zenuwen door meerdere aanzichten. Vergelijk de nervus tibialis met de nervus fibularis communis en onderscheid vervolgens oppervlakkige en diepe fibulaire takken. Let op hun verschillende posities in de beencompartimenten."
+        ]
+      }
+    ],
+    "links": [
+      {
+        "path": "/anatomy/hc8/",
+        "label": "HC8 · Been en voet"
+      },
+      {
+        "path": "/anatomy/hc9/",
+        "label": "HC9 · Beenspieren"
+      },
+      {
+        "path": "/anatomy/nervous-system/",
+        "label": "Zenuwstelsel"
+      }
+    ],
+    "cta": {
+      "href": "/#/atlas-import?deck=course&fc-hc=10&model-set=z-anatomy&fc-level=easy",
+      "label": "Importeer HC10 in Lumora"
+    },
+    "lang": "nl",
+    "chapter": "10",
+    "practice": [
+      [
+        "Welke grote zenuw splitst zich doorgaans in tibialis en fibularis communis?",
+        "Nervus ischiadicus."
+      ],
+      [
+        "Welke belangrijke zenuw loopt naar de voorste dij?",
+        "Nervus femoralis."
+      ],
+      [
+        "Welke zenuw is belangrijk voor de mediale adductoren van de dij?",
+        "Nervus obturatorius."
+      ]
+    ],
+    "secondary": {
+      "href": "/#/atlas-import?deck=course&fc-hc=all&model-set=z-anatomy&fc-level=easy",
+      "label": "Importeer alle hoofdstukken"
+    }
+  },
+  {
+    "slug": "anatomy/hc11",
+    "title": "HC11 – Hersenschedel: neurocranium",
+    "desc": "Botten en herkenningspunten van het neurocranium leren herkennen. Oefen Latijnse namen met anatomie-flashcards in Lumora.",
+    "intro": "Bestudeer de hersenschedel vanuit voor-, zij-, achter- en onderaanzicht. Oriënteer de grote botten eerst en werk daarna naar kleinere herkenningspunten op de schedelbasis.",
+    "sections": [
+      {
+        "heading": "De grote schedelbeenderen",
+        "paras": [
+          "Identificeer os frontale, ossa parietalia, ossa temporalia en os occipitale. Voeg daarna os sphenoideum en os ethmoideum toe. Vergelijk de gepaarde en ongepaarde schedelbeenderen."
+        ],
+        "items": [
+          "Voorzijde: os frontale.",
+          "Zijkant en dak: os parietale en os temporale.",
+          "Achterzijde en basis: os occipitale, sphenoideum en ethmoideum."
+        ]
+      },
+      {
+        "heading": "Herkenningspunten en openingen",
+        "paras": [
+          "Zoek het foramen magnum aan de schedelbasis en lokaliseer de schedelnaden. Benoem een herkenningspunt altijd samen met het bot waartoe het behoort. Vergelijk hetzelfde bot in een los model en in de volledige schedel."
+        ]
+      }
+    ],
+    "links": [
+      {
+        "path": "/anatomy/hc12/",
+        "label": "HC12 · Aangezichtsschedel"
+      },
+      {
+        "path": "/anatomy/hc13/",
+        "label": "HC13 · Hoofd en hals"
+      },
+      {
+        "path": "/anatomy/head-and-neck/",
+        "label": "Hoofd en hals"
+      }
+    ],
+    "cta": {
+      "href": "/#/atlas-import?deck=course&fc-hc=11&model-set=z-anatomy&fc-level=easy",
+      "label": "Importeer HC11 in Lumora"
+    },
+    "lang": "nl",
+    "chapter": "11",
+    "practice": [
+      [
+        "Welk bot bevat het foramen magnum?",
+        "Os occipitale."
+      ],
+      [
+        "Zijn de parietale beenderen gepaard?",
+        "Ja."
+      ],
+      [
+        "Tot welk bot behoort de sella turcica?",
+        "Os sphenoideum."
+      ]
+    ],
+    "secondary": {
+      "href": "/#/atlas-import?deck=course&fc-hc=all&model-set=z-anatomy&fc-level=easy",
+      "label": "Importeer alle hoofdstukken"
+    }
+  },
+  {
+    "slug": "anatomy/hc12",
+    "title": "HC12 – Aangezichtsschedel: viscerocranium",
+    "desc": "Gezichtsbeenderen, bovenkaak, onderkaak en neusregio leren herkennen. Oefen Latijnse namen met anatomie-flashcards in Lumora.",
+    "intro": "Herken de aangezichtsschedel als onderdeel van de volledige schedel. Vergelijk de kaakbeenderen, jukbeenderen en kleinere botten rond neus en oogkas vanuit meerdere richtingen.",
+    "sections": [
+      {
+        "heading": "Kaak en aangezicht",
+        "paras": [
+          "Lokaliseer maxilla, mandibula en os zygomaticum. Bekijk hun relaties met de mondholte, oogkas en omliggende schedelstructuren. Ga daarna verder met de kleinere beenderen."
+        ],
+        "items": [
+          "Maxilla en mandibula.",
+          "Os zygomaticum.",
+          "Ossa nasalia, ossa lacrimalia en os palatinum."
+        ]
+      },
+      {
+        "heading": "Neus, gehemelte en oogkas",
+        "paras": [
+          "Bestudeer de benige begrenzingen van de neusholte, het harde gehemelte en de oogkas. Zoek structuren zoals de vomer in de complete schedel om hun positie te begrijpen. Gebruik meerdere modeloriëntaties om nabijgelegen botten van elkaar te onderscheiden."
+        ]
+      }
+    ],
+    "links": [
+      {
+        "path": "/anatomy/hc11/",
+        "label": "HC11 · Hersenschedel"
+      },
+      {
+        "path": "/anatomy/hc13/",
+        "label": "HC13 · Hoofd en hals"
+      },
+      {
+        "path": "/anatomy/head-and-neck/",
+        "label": "Hoofd en hals"
+      }
+    ],
+    "cta": {
+      "href": "/#/atlas-import?deck=course&fc-hc=12&model-set=z-anatomy&fc-level=easy",
+      "label": "Importeer HC12 in Lumora"
+    },
+    "lang": "nl",
+    "chapter": "12",
+    "practice": [
+      [
+        "Welk bot is de onderkaak?",
+        "Mandibula."
+      ],
+      [
+        "Welk bot vormt het jukbeen?",
+        "Os zygomaticum."
+      ],
+      [
+        "Welke botten dragen bij aan het harde gehemelte?",
+        "Maxilla en os palatinum."
+      ]
+    ],
+    "secondary": {
+      "href": "/#/atlas-import?deck=course&fc-hc=all&model-set=z-anatomy&fc-level=easy",
+      "label": "Importeer alle hoofdstukken"
+    }
+  },
+  {
+    "slug": "anatomy/hc13",
+    "title": "HC13 – Hoofd en hals: spieren en regio's",
+    "desc": "Spieren van hoofd, hals en mondregio leren herkennen. Oefen Latijnse namen met anatomie-flashcards in Lumora.",
+    "intro": "Ga na de schedelbeenderen verder met de spieren van hoofd en hals. Deel de leerstof op in spieren rond de mond en ogen, kauwspieren en spieren van de hals en mondbodem.",
+    "sections": [
+      {
+        "heading": "Kauwen en gelaatsuitdrukking",
+        "paras": [
+          "Vergelijk musculus masseter en musculus temporalis met spieren die bijdragen aan de mimiek. Lokaliseer musculus orbicularis oris rond de mond en musculus orbicularis oculi rond het oog."
+        ],
+        "items": [
+          "Kauwspieren bij mandibula en temporale regio.",
+          "Mimische spieren rondom ogen en mond.",
+          "Oppervlakkige versus diepere spieren."
+        ]
+      },
+      {
+        "heading": "Hals en mondbodem",
+        "paras": [
+          "Herken musculus sternocleidomastoideus, platysma en de spieren rondom de mondbodem. Gebruik de oriëntatie van de schedel en hals als basis voordat je individuele spiernamen leert. Benoem de spier en bespreek een belangrijke werking."
+        ]
+      }
+    ],
+    "links": [
+      {
+        "path": "/anatomy/hc11/",
+        "label": "HC11 · Hersenschedel"
+      },
+      {
+        "path": "/anatomy/hc12/",
+        "label": "HC12 · Aangezichtsschedel"
+      },
+      {
+        "path": "/anatomy/head-and-neck/",
+        "label": "Hoofd en hals"
+      }
+    ],
+    "cta": {
+      "href": "/#/atlas-import?deck=course&fc-hc=13&model-set=z-anatomy&fc-level=easy",
+      "label": "Importeer HC13 in Lumora"
+    },
+    "lang": "nl",
+    "chapter": "13",
+    "practice": [
+      [
+        "Welke kauwspier ligt opvallend aan de zijkant van de mandibula?",
+        "Musculus masseter."
+      ],
+      [
+        "Welke kringspier ligt rond de mond?",
+        "Musculus orbicularis oris."
+      ],
+      [
+        "Welke oppervlakkige halsspier loopt van borstbeen en clavicula naar het processus mastoideus?",
+        "Musculus sternocleidomastoideus."
+      ]
+    ],
+    "secondary": {
+      "href": "/#/atlas-import?deck=course&fc-hc=all&model-set=z-anatomy&fc-level=easy",
+      "label": "Importeer alle hoofdstukken"
+    }
+  },
+  {
+    "slug": "anatomy/hc14",
+    "title": "HC14 – Herhalingsronde anatomie",
+    "desc": "Gemengde anatomische herkenningsoefeningen uit de voorgaande hoofdstukken. Oefen Latijnse namen met anatomie-flashcards in Lumora.",
+    "intro": "Combineer onderwerpen uit eerdere hoofdstukken in een herhalingsronde. Wissel botten, spieren en zenuwen af, zodat je de structuur niet alleen herkent doordat je weet welk hoofdstuk wordt gevraagd.",
+    "sections": [
+      {
+        "heading": "Herhaal gemengd",
+        "paras": [
+          "Start met een korte ronde van verschillende lichaamsregio's. Benoem de structuur, zeg waar ze ligt en voeg daarna een relevant verband toe. Wissel tussen bovenste ledemaat, onderste ledemaat, schedel en zenuwstelsel."
+        ],
+        "items": [
+          "Herken botten en hun grotere landmarks.",
+          "Vergelijk spieren met nabijgelegen structuren.",
+          "Volg zenuwen van proximaal naar distaal."
+        ]
+      },
+      {
+        "heading": "Gebruik fouten om gericht verder te leren",
+        "paras": [
+          "Noteer welke termen je moeilijk vindt en keer terug naar het betreffende hoofdstuk. Kies daarna opnieuw een gemengde ronde. Gebruik de 3D-quiz naast flashcards om te oefenen met verschillende aanzichten."
+        ]
+      }
+    ],
+    "links": [
+      {
+        "path": "/anatomy/",
+        "label": "Alle hoofdstukken"
+      },
+      {
+        "path": "/anatomy/hc3/",
+        "label": "HC3 · Arm en hand"
+      },
+      {
+        "path": "/anatomy/hc8/",
+        "label": "HC8 · Been en voet"
+      },
+      {
+        "path": "/anatomy/hc11/",
+        "label": "HC11 · Hersenschedel"
+      },
+      {
+        "path": "/anatomy/3d-quiz/",
+        "label": "3D-anatomiequiz"
+      }
+    ],
+    "cta": {
+      "href": "/#/atlas-import?deck=course&fc-hc=14&model-set=z-anatomy&fc-level=easy",
+      "label": "Importeer HC14 in Lumora"
+    },
+    "lang": "nl",
+    "chapter": "14",
+    "practice": [
+      [
+        "Welk bot ligt aan de duimzijde van de onderarm?",
+        "Radius (HC3)."
+      ],
+      [
+        "Welk bot bevat het foramen magnum?",
+        "Os occipitale (HC11)."
+      ],
+      [
+        "Welke grote zenuw loopt door de carpale tunnel?",
+        "Nervus medianus (HC7)."
+      ]
+    ],
+    "secondary": {
+      "href": "/#/atlas-import?deck=course&fc-hc=all&model-set=z-anatomy&fc-level=easy",
+      "label": "Importeer alle hoofdstukken"
+    }
+  }
+]
