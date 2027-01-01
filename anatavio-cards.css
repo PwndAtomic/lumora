@@ -1,0 +1,20 @@
+/* A single large interactive viewport, with controls outside the model. */
+.study .scene.atlas-card-scene{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr) auto;gap:6px;max-width:none;overflow:hidden}
+.atlas-card-layout{display:contents}
+.atlas-model-slot{grid-column:1/-1;grid-row:1;position:relative;min-width:0;min-height:0;border:1px solid var(--line);border-radius:16px;background:var(--surface);overflow:hidden}
+.atlas-model-placeholder{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:14px;padding:12px}
+.study .atlas-card-scene .tools{position:static;grid-column:2;grid-row:2;align-self:start;display:flex;gap:4px;padding-top:1px}
+.atlas-card-copy{grid-column:1;grid-row:2;min-width:0;min-height:48px;display:flex;align-items:center;gap:8px;max-height:28dvh;overflow:auto;overscroll-behavior:contain}
+.atlas-card-flip{min-width:0;flex:1;min-height:48px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-weight:650;font-size:clamp(1rem,2.1vw,1.35rem);line-height:1.35;overflow-wrap:anywhere;white-space:pre-wrap;cursor:pointer;text-align:left}
+.atlas-card-flip:hover{border-color:var(--brand)}
+.atlas-card-back small{display:block;color:var(--muted);font-size:.76em;font-weight:450;margin-top:3px;white-space:pre-wrap}
+.atlas-card-open.btn{flex:0 0 auto;min-height:44px;font-size:12px;padding:8px;text-align:center}
+.atlas-card-frame-host{position:fixed;z-index:8;isolation:isolate;border-radius:16px;overflow:hidden;background:var(--surface);min-width:0;min-height:0}
+.atlas-card-frame-host iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.atlas-card-status{position:absolute;inset:0;background:var(--surface);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;text-align:center;padding:clamp(12px,4vw,36px);color:var(--muted);overflow:auto}
+.atlas-card-clue{white-space:pre-wrap;overflow-wrap:anywhere;max-width:60ch;color:var(--ink);font-size:14px}
+.atlas-card-frame-host[hidden],.atlas-card-frame-host [hidden],.atlas-card-copy [hidden]{display:none!important}
+.atlas-card-badge{display:inline-block;margin-left:6px;padding:2px 6px;border-radius:6px;background:color-mix(in srgb,var(--brand) 13%,transparent);color:var(--brand);font-weight:650;font-size:.7rem;vertical-align:middle}
+@media(min-width:1000px){.study:has(.atlas-card-scene){max-width:1240px}.atlas-card-flip{text-align:center}}
+@media(max-width:600px){.atlas-card-copy{display:grid;gap:4px;max-height:31dvh}.atlas-card-open.btn{justify-self:start;min-height:38px;padding:4px 8px}.atlas-card-flip{font-size:1rem;padding:8px}.atlas-card-frame-host,.atlas-model-slot{border-radius:12px}.study .atlas-card-scene .tools{flex-direction:row}.study .atlas-card-scene .tools .mini{min-width:44px;width:44px}}
+@media(max-height:500px) and (orientation:landscape){.atlas-card-copy{max-height:22dvh}.atlas-card-flip{font-size:.95rem;min-height:36px;padding:5px}.atlas-card-open.btn{min-height:35px;font-size:11px}}

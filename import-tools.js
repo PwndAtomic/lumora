@@ -98,9 +98,9 @@
     const d=Array.isArray(c)?c[1]:c?.d??c?.definition??c?.back??c?.answer;
     let issue=(Array.isArray(c)&&c.length!==2)||c?.invalid||typeof t!=='string'||typeof d!=='string'?'Expected two text fields':'';
     const img=c?.image??c?.img??s.imgs?.[c?.id]??backup?.data?.imgs?.[c?.id];
-    return row(typeof t==='string'?t:'',typeof d==='string'?d:'',k+1,issue,schedule(c),img);
+    const atlas=window.LumoraAnatavio?.cardMeta(c?.atlas);return row(typeof t==='string'?t:'',typeof d==='string'?d:'',k+1,issue,{...schedule(c),...(atlas?{atlas}:{})},img);
    });
-   const meta={};
+   const meta={};const atlasSource=window.LumoraAnatavio?.setMeta(s.atlasSource);if(atlasSource)meta.atlasSource=atlasSource;
    if(typeof s.folder==='string')meta.folder=s.folder.slice(0,80);
    if(typeof s.lang==='string'&&/^[a-zA-Z0-9-]{0,40}$/.test(s.lang))meta.lang=s.lang;
    if(finite(s.best,0,10000000))meta.best=s.best;
@@ -156,12 +156,12 @@
   function showError(e){status.className='import-status import-error';status.textContent=e?.message||String(e||'Import failed');}
   function showStatus(text){status.className='import-status';status.textContent=text;}
   function analyses(){
-   const out=[];let sharedSeen=append?new Set(existing.filter(c=>c.t&&c.d).map(c=>pairKey(c.t,c.d))):null;
+   const out=[];let sharedSeen=append?new Set(existing.filter(c=>c.t&&c.d).map(c=>pairKey(c.t,c.d)+(c.atlas?JSON.stringify(c.atlas):''))):null;
    for(const set of decks){
     const seen=sharedSeen??new Set();
     out.push(set.cards.map(c=>{
      const issue=c.issue||(!c.t.trim()||!c.d.trim()?'Both fields are required':c.t.length>10000||c.d.length>30000?'A field exceeds the text limit':'');
-     const key=pairKey(c.t,c.d),duplicate=!issue&&seen.has(key);
+     const key=pairKey(c.t,c.d)+(c.meta?.atlas?JSON.stringify(c.meta.atlas):''),duplicate=!issue&&seen.has(key);
      const include=!!c.wanted&&!issue&&(!skipDup||!duplicate);
      // Only included cards establish new duplicates; skipped rows never hide later valid rows.
      if(include)seen.add(key);

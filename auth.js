@@ -40,14 +40,14 @@
   if(prepared){chip.append(status);sync=cloud.startSync(prepared,s=>{last=s;status.textContent=s.text;status.title=s.conflict?'Click to reload and merge device changes':'Click to sync now';status.dataset.pending=String(s.pending)});status.onclick=()=>last?.conflict?location.reload():sync.flush()}
   else if(configured&&key!=='guest'){const btn=document.createElement('button');btn.className='btn ghost';btn.textContent='Online account';btn.onclick=chooseCloud;chip.append(btn)}
   chip.append(out);$('header').insertBefore(chip,$('#th'));
-  const sc=document.createElement('script');sc.src='app.js?v=20270101i';document.body.append(sc)
+  const sc=document.createElement('script');sc.src='app.js?v=20270101j';document.body.append(sc)
  }
  function panel(content){
   const before=$('.auth');if(before)before.remove();
   const o=document.createElement('div');o.className='auth';o.innerHTML=content;document.body.append(o);return o
  }
  function finish(o,key,label,prepared){o.remove();boot(key,label,prepared)}
- const directStudy=location.hash.startsWith('#/import/')||/^#\/(?:anatomy|atlas-quiz|atlas-flash)(?:\?|$)/.test(location.hash);
+ const directStudy=location.hash.startsWith('#/import/')||location.hash.startsWith('#/atlas-import/')||location.hash.startsWith('#/atlas-import?')||/^#\/(?:anatomy|atlas-quiz|atlas-flash)(?:\?|$)/.test(location.hash);
  const accountName=s=>String(s.user?.username||s.user?.user_metadata?.name||'Account').slice(0,80);
  async function enterCloud(o,s){const p=await cloud.prepare(s,oldData());sessionStorage.removeItem(CHOICE);finish(o,'cloud',accountName(s),p)}
  function errorText(o,message,good=false){const el=$('.autherr',o);if(!el)return;el.textContent=message||'';el.classList.toggle('authsuccess',good)}
