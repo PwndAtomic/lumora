@@ -8,7 +8,7 @@
  let cleanup=()=>{};
  function mount(app,db,save,bump){
   cleanup();
-  let dead=false,ready=false,timedOut=false,catalog=null,liveCards=null,models=new Map(),session=null,active=false,revealed=false,token=0,request='',status='text',options=[];
+  let dead=false,ready=false,timedOut=false,catalog=null,liveCards=null,modelSet='',models=new Map(),session=null,active=false,revealed=false,token=0,request='',status='text',options=[];
   const params=new URLSearchParams(location.hash.split('?')[1]||'');
   let hc=params.get('fc-hc')||'all',hard=params.get('fc-level')==='hard',quiz=params.get('fc-mode')==='quiz';
   const structure=params.get('fc-structure'),term=params.get('fc-term'),clue=params.get('fc-clue');
@@ -47,7 +47,7 @@
   };
   const shareUrl=()=>location.origin+location.pathname+'#/anatomy?'+new URLSearchParams({...Object.fromEntries(params), 'fc-hc':hc,'fc-level':hard?'hard':'easy','fc-mode':quiz?'quiz':'flip'}).toString();
   function updateUrl(){history.replaceState(null,'',shareUrl())}
-  const link=id=>ATLAS+'?structure='+encodeURIComponent(id)+'&xray=1';
+  const link=(id,c)=>{const p=new URLSearchParams({structure:id,q:c.term,study:'1',detail:'1',xray:'1'});const marker=models.get(c.id)?.marker;if(marker)p.set('landmark',marker);if(modelSet)p.set('model-set',modelSet);return ATLAS+'?'+p.toString()};
   const askShare=async()=>{let url=shareUrl();try{if(navigator.share)await navigator.share({title:title(),url});else{await navigator.clipboard.writeText(url);const b=app.querySelector('[data-share]');if(b)b.textContent='Link gekopieerd';}}catch(e){if(e.name!=='AbortError')window.prompt('Kopieer de link',url)}};
   function showMenu(){
    if(dead)return;active=false;stage.classList.remove('active');root.hidden=false;post({type:'clear'});session=restore();
@@ -94,7 +94,7 @@
    media.dataset.state=status;
    text.innerHTML=visual?(status==='loading'?'<p role="status">3D-model laden…</p><button class="btn" data-text-fallback>Gebruik tekstkaart</button>':''):'<div class="anatomy-text-content"><small>'+(revealed?'ANTWOORD':'TEKSTKAART · BENOEM DE STRUCTUUR')+'</small><h2>'+esc(revealed?c.term:c.clue)+'</h2>'+(revealed?'<p>'+esc(c.clue)+'</p>':'')+'</div>';
    const atlasId=models.get(c.id)?.structure||(c.id.startsWith('atlas:')?c.id.slice(6):null);
-   answer.innerHTML=revealed?((quiz?'<p class="'+(session.picked===c.term?'okmsg':'badmsg')+'">'+(session.picked===c.term?'✓ Juist':'✕ Onjuist · jouw keuze: '+esc(session.picked))+'</p>':'')+(visual?'<p>'+esc(c.clue)+'</p>':'')+(atlasId?'<a class="btn" href="'+link(atlasId)+'" target="_blank" rel="noopener">Bekijk in Anatavio ↗</a>':'')):'';
+   answer.innerHTML=revealed?((quiz?'<p class="'+(session.picked===c.term?'okmsg':'badmsg')+'">'+(session.picked===c.term?'✓ Juist':'✕ Onjuist · jouw keuze: '+esc(session.picked))+'</p>':'')+(visual?'<p>'+esc(c.clue)+'</p>':'')+(atlasId?'<a class="btn" href="'+esc(link(atlasId,c))+'" target="_blank" rel="noopener">Bekijk in Anatavio ↗</a>':'')):'';
    actions.innerHTML=revealed?(quiz?'<button class="btn primary" data-next>Volgende →</button>':'<button class="btn" data-grade="again">← Opnieuw</button><button class="btn primary" data-grade="good">Goed →</button>'):(quiz?options.map(p=>'<button class="btn" data-pick="'+esc(p.term)+'" '+(status==='loading'?'disabled':'')+'>'+esc(p.term)+'</button>').join(''):'<button class="btn primary" data-flip '+(status==='loading'?'disabled':'')+'>Omdraaien</button>');
    const fallback=text.querySelector('[data-text-fallback]');if(fallback)fallback.onclick=()=>{post({type:'clear'});request=String(++token);status='text';paint()};
    question.querySelector('[data-menu]').onclick=showMenu;question.querySelector('[data-share]').onclick=askShare;
@@ -113,7 +113,7 @@
   const receive=e=>{
    if(dead||e.origin!==ORIGIN||e.source!==frame.contentWindow||e.data?.channel!==REPLY)return;
    if(e.data.type==='ready'){
-    ready=true;models=new Map((e.data.models||[]).filter(m=>typeof m.key==='string'&&typeof m.structure==='string').map(m=>[m.key,m]));
+    ready=true;modelSet=['bodyparts3d','z-anatomy'].includes(e.data.modelSet)?e.data.modelSet:'';models=new Map((e.data.models||[]).filter(m=>typeof m.key==='string'&&typeof m.structure==='string').map(m=>[m.key,m]));
     if(Array.isArray(e.data.cards)&&e.data.cards.length&&e.data.cards.length<10000){liveCards=e.data.cards;if(catalog&&!active)catalog={...catalog,cards:liveCards};}
     if(active){if(status==='text'&&!revealed){const c=lookup(session.order[session.index]);if(mapped(c)){status='loading';post({type:'card',key:c.id,request});paint()}}}else showMenu();
    }else if(e.data.type==='status'&&active&&e.data.request===request&&['ready','text','loading'].includes(e.data.status)){

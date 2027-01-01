@@ -26,3 +26,8 @@
 .anatomy-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.anatomy-actions .btn{min-height:50px;justify-content:center;white-space:normal;overflow-wrap:anywhere;font-size:clamp(14px,1.65vw,20px)}.anatomy-actions .btn:only-child{grid-column:1/-1}
 @media(max-width:600px){.lumora-anatomy{padding:0 9px 18px}.anatomy-header strong{font-size:12px}.anatomy-card{padding:8px;border-radius:16px}.anatomy-media{height:clamp(200px,43dvh,440px);border-radius:12px}.anatomy-text-content h2{font-size:clamp(21px,5.7vw,34px)}.anatomy-actions .btn{min-height:46px}.anatomy-progress .btn{font-size:12px}.anatomy-setup{gap:10px;padding:16px}}
 @media(orientation:landscape) and (max-height:600px){.anatomy-card{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr}.anatomy-media{grid-row:1/3;min-height:190px;height:52dvh}.anatomy-question,.anatomy-answer{grid-column:2}.anatomy-text-content h2{font-size:20px}}
+
+/* Extra room for full-limb models, without shrinking the answer/quiz controls. */
+.anatomy-media{height:clamp(280px,58dvh,760px)}
+@media(max-width:600px){.anatomy-media{height:clamp(250px,49dvh,520px)}}
+@media(orientation:landscape) and (max-height:600px){.anatomy-media{height:62dvh}}
