@@ -14,7 +14,7 @@ progress has been sent to a server.
    the per-user `public.lumora_state` table with row-level security. No anonymous
    read or write access is granted.
 3. Authentication → URL Configuration: set the Site URL and permitted
-   Redirect URL to `https://pwndatomic.github.io/lumora-flash-7k2q/`. This is the
+   Redirect URL to `https://pwndatomic.github.io/lumora/`. This is the
    return location for signup confirmation and password recovery links.
 4. Set `window.LUMORA_AUTH.url` and `publishableKey` in `auth-config.js` to the
    project's API URL and **public publishable key** (legacy anon JWT also
