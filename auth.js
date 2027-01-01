@@ -57,7 +57,7 @@
   const o=document.createElement('div');o.className='auth';o.innerHTML=content;document.body.append(o);return o
  }
  function finish(o,key,label,prepared){o.remove();boot(key,label,prepared)}
- const directStudy=()=>location.hash==='#/sets'||location.hash==='#/import'||location.hash.startsWith('#/folder/')||location.hash.startsWith('#/import/')||location.hash.startsWith('#/atlas-import/')||location.hash.startsWith('#/atlas-import?')||/^#\/(?:anatomy|atlas-quiz|atlas-flash)(?:\?|$)/.test(location.hash);
+ const directStudy=()=>location.hash==='#/sets'||location.hash==='#/import'||location.hash==='#/edit/new'||location.hash==='#/edit/new/ai'||location.hash.startsWith('#/folder/')||location.hash.startsWith('#/import/')||location.hash.startsWith('#/atlas-import/')||location.hash.startsWith('#/atlas-import?')||/^#\/(?:anatomy|atlas-quiz|atlas-flash)(?:\?|$)/.test(location.hash);
  const accountName=s=>String(s.user?.username||s.user?.user_metadata?.name||'Account').slice(0,80);
  async function enterCloud(o,s){const p=await cloud.prepare(s,oldData());sessionStorage.removeItem(CHOICE);finish(o,'cloud',accountName(s),p)}
  function errorText(o,message,good=false){const el=$('.autherr',o);if(!el)return;el.textContent=message||'';el.classList.toggle('authsuccess',good)}
