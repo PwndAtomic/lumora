@@ -57,3 +57,26 @@ html.lumora-quiz-active body>header{display:none!important}
 .lq-result-grid span{font-size:12px;color:var(--muted)}
 @media(max-width:760px){#app.lumora-native-quiz{padding:max(4px,env(safe-area-inset-top)) 5px max(5px,env(safe-area-inset-bottom));gap:5px}.lq-layout{grid-template-columns:1fr;grid-template-rows:minmax(0,1.15fr) minmax(0,1fr);gap:5px}.lq-question{padding:9px;gap:6px;border-radius:12px}.lq-model{border-radius:12px}.lq-tools{padding:3px;gap:4px}.lq-tools .btn{min-height:44px;font-size:12px}.lq-tools small{display:none}.lq-nav .btn{font-size:12px;min-height:44px}.lq-question-body{gap:7px;justify-content:flex-start}.lq-content h2{font-size:20px}.lq-term{font-size:25px}.lq-mode-grid .lq-mode{min-height:52px;padding:7px}.lq-actions .btn{min-height:44px;font-size:13px}.lq-fields{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(orientation:landscape) and (max-height:600px){.lq-layout{grid-template-columns:minmax(0,1.25fr) minmax(250px,1fr);grid-template-rows:1fr}.lq-question{padding:8px}.lq-question-body{justify-content:flex-start}.lq-tools .btn{min-height:40px}.lq-tools small{display:none}}
+
+
+/* Match the native workspace to set practice without sacrificing the canvas. */
+#app.lumora-native-quiz{padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+.lq-nav{min-height:44px;border:0;padding:0 4px;gap:8px}
+.lq-nav strong{min-width:0;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.lq-model,.lq-question{border-radius:var(--r)}
+.lq-viewport{background:#e5e9ef}
+[data-theme=dark] .lq-viewport{background:#252936}
+.lq-tools{background:var(--surface);gap:5px;padding:6px}
+.lq-tools .btn{font-size:12px;min-height:44px;padding:8px 9px}
+.lq-tools .btn[aria-pressed=true],.lq-mode[aria-pressed=true]{background:#5547d0;border-color:#5547d0;color:#fff}
+.lq-question{padding:clamp(12px,1.6vw,22px)}
+.lq-content{scrollbar-gutter:stable;min-width:0;padding:3px}
+.lq-question-body{justify-content:safe center}
+.lq-content h1,.lq-content h2,.lq-term{letter-spacing:-.025em;line-height:1.2}
+.lq-options .btn{min-height:48px;line-height:1.35}
+.lq-feedback{overflow-wrap:anywhere}
+.lq-actions .btn.primary{background:#5547d0;border-color:#5547d0;color:#fff}
+.lq-result-grid{flex-wrap:wrap;justify-content:center}
+.lq-result-grid>div{min-width:86px}
+@media(max-width:760px){#app.lumora-native-quiz{padding:max(4px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}.lq-layout{grid-template-rows:minmax(0,1.15fr) minmax(0,1fr)}.lq-question{padding:8px;gap:5px}.lq-content{padding:2px;scrollbar-gutter:auto}.lq-tools{flex-wrap:nowrap;justify-content:flex-start;overflow:auto;scrollbar-width:thin;padding:4px}.lq-tools .btn{flex:none;padding-inline:10px;min-height:44px}.lq-question-body{justify-content:flex-start}.lq-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(orientation:landscape) and (max-height:600px){.lq-layout{grid-template-rows:1fr}.lq-tools{flex-wrap:nowrap;overflow:auto;justify-content:flex-start}.lq-tools .btn{flex:none;min-height:40px}.lq-question{padding:8px}}

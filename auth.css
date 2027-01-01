@@ -6,3 +6,22 @@
 .lumora-account .lumora-sync{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.73rem;color:var(--muted)}
 .lumora-account .lumora-sync[data-pending="true"]{font-weight:600;color:var(--accent)}
 @media(max-width:600px){.lumora-account{gap:4px}.lumora-account .lumora-sync{max-width:112px;font-size:.66rem}.lumora-account .btn{padding-inline:7px}}
+
+
+/* Account controls keep their space without crowding the brand or study view. */
+.auth{padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));background:#0a0c19a0;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);overflow:auto;transition:opacity .16s}
+.authcard{border-radius:20px;padding:clamp(16px,5vw,28px);box-shadow:0 16px 40px #0003;max-height:100%;overflow:auto;overscroll-behavior:contain;gap:12px}
+.authcard .btn,.tabs button{min-height:44px;border-radius:var(--control)}
+.tabs{border-radius:var(--control);border:1px solid var(--line);margin:4px 0}
+.tabs button.on{box-shadow:none}
+.authcard .input{min-height:48px;font-size:16px}
+.autherr{line-height:1.4}
+.avatar{border-radius:10px;flex-shrink:0;background:#5547d0}
+.chip{min-width:0}
+.chip b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lumora-account{justify-content:flex-end;flex-wrap:nowrap}
+.lumora-account .lumora-sync{max-width:124px;line-height:1.2}
+.lumora-account .btn{white-space:nowrap}
+.lumora-account .lumora-sync[data-pending=true]{color:var(--brand)}
+@media(max-width:600px){.lumora-account{gap:4px}.lumora-account .lumora-sync{max-width:82px}.lumora-account .btn{min-height:44px;font-size:12px;padding:6px}.chip{gap:4px;margin-right:2px}.avatar{width:28px;height:28px}.chip b{display:none}}
+@media(max-width:370px){.lumora-account .lumora-sync{max-width:52px}.lumora-account .avatar{display:none}}
