@@ -25,7 +25,7 @@
  class ApiError extends Error{constructor(status,message){super(message);this.status=status}}
  async function request(path,{method='GET',body,token,signal}={}){
   if(!enabled)throw Error('Cloud accounts are not connected');
-  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),path.startsWith('/api/ai')?48000:method==='PUT'?60000:15000);
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),path.startsWith('/api/ai')?(method==='GET'?12000:48000):method==='PUT'?60000:15000);
   const cancel=()=>controller.abort();
   if(signal?.aborted)cancel();else signal?.addEventListener('abort',cancel,{once:true});
   try{
