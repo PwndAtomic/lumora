@@ -28,7 +28,7 @@ export function unique(cards,c){
 export function cloze(text,lang){
  const lines=Array.from(new Intl.Segmenter(lang,{granularity:'sentence'}).segment(text),s=>s.segment.trim())
  const words=s=>Array.from(new Intl.Segmenter(lang,{granularity:'word'}).segment(s)).filter(x=>x.isWordLike&&x.segment.length>=(lang==='zh-Hans'?2:4)).map(x=>x.segment)
- const bank=[...new Set(words(text))].filter(x=>x.length<=80)
+ const bank=[...new Map(words(text).filter(x=>x.length<=80).map(word=>[norm(word),word])).values()]
  const result=[]
  // In glossaries the given terms make better distractors than random words.
  const pairs=text.split(/\n/).map(line=>line.match(/^([^:：\t]{2,80})(?:[:：\t]| +[–—-] +)\s*(.{12,380})$/u)).filter(Boolean)
@@ -44,9 +44,14 @@ export function cloze(text,lang){
  }
  for(const line of lines){
   if(line.length<20||line.length>430)continue
-  const answer=words(line).filter(w=>bank.includes(w)&&line.split(w).length===2).sort((a,b)=>b.length-a.length)[0]
+  const answer=words(line).filter(w=>w.length<=80&&line.split(w).length===2).sort((a,b)=>b.length-a.length)[0]
   if(!answer)continue
-  const options=bank.filter(x=>!norm(line).includes(norm(x))).slice(0,3)
+  const answerKey=norm(answer),sentence=norm(line)
+  const distractors=bank.filter(word=>norm(word)!==answerKey)
+  const options=distractors.filter(word=>!sentence.includes(norm(word)))
+  // A short passage may contain only one sentence. Use other words from that source.
+  if(options.length<3)options.push(...distractors.filter(word=>sentence.includes(norm(word))))
+  options.length=Math.min(3,options.length)
   const correct=Math.floor(Math.random()*4)
   options.splice(correct,0,answer)
   const c={question:line.replace(answer,'[…]'),options,correct,explanation:line,quote:line}
