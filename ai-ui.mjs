@@ -21,7 +21,7 @@ export async function mount(host,commit,lifetime,options={}){
  const account=window.LumoraAccount,uid=account.cloudId
  const api=(path,opts)=>window.LumoraCloud.ai(uid,path,opts)
  const lang=window.LumoraI18n.language
- let draft={title:'',cards:[],done:[],lang},rev=0,groups=[],page=0,busy=false,job,delay,queue=Promise.resolve(),synced=!!uid,dirty=false,version=0
+ let availableProviders=[],draft={title:'',cards:[],done:[],lang},rev=0,groups=[],page=0,busy=false,job,delay,queue=Promise.resolve(),synced=!!uid,dirty=false,version=0
  const root=document.createElement('section')
  root.className='generator'+(embedded?' embedded-generator':'')
  root.dataset.noI18n=''
@@ -43,7 +43,7 @@ export async function mount(host,commit,lifetime,options={}){
  <label>${L[3]}<select class="input" id="ai-lang">${window.LumoraI18n.supported.map(x=>`<option value="${x.code}">${x.label}</option>`).join('')}</select></label>
  <div class="ai-local"><strong>${L[4]}</strong><label class="ai-option"><input id="ai-local" type="checkbox" disabled> ${L[35]}</label><small id="ai-device"></small><label class="ai-option"><input id="ai-cloze" type="checkbox" ${uid?'':'checked'}><span data-editor-label="9">${E[9]}</span></label></div>
  <div class="ai-cloud" ${uid?'':'hidden'}><strong data-editor-label="2">${E[2]}</strong><p class="muted" data-editor-label="15">${E[15]}</p><label class="ai-option" id="ai-select-wrap" hidden><input type="checkbox" id="ai-select-all"><span data-editor-label="3">${E[3]}</span></label>
- <div class="ai-service-grid" id="ai-services"></div><p class="muted" id="ai-provider-status" role="status">…</p><button class="btn ghost" id="ai-retry" type="button" data-editor-label="11" hidden>${E[11]}</button></div>
+ <p class="muted" id="ai-services"></p><p class="muted" id="ai-provider-status" role="status">…</p><button class="btn ghost" id="ai-retry" type="button" data-editor-label="11" hidden>${E[11]}</button></div>
  <p class="muted">${uid?L[5]:L[24]}</p>
  </fieldset>
  <div class="ai-row">${btn('go',6,'primary')}${btn('stop',7)}<progress id="ai-progress" aria-label="${L[6]}"></progress><output id="ai-info"></output></div>
@@ -86,25 +86,19 @@ export async function mount(host,commit,lifetime,options={}){
  lifetime.addEventListener('abort',()=>{job?.abort();persist()},{once:true})
  async function loadProviders(){
   if(!uid)return
-  const selected=new Set([...el('services').querySelectorAll(':checked')].map(x=>x.value))
+  availableProviders=[]
   el('retry').hidden=true;el('provider-status').textContent='…'
   try{
    const {providers}=await api('',{signal:lifetime})
    if(lifetime.aborted)return
-   el('services').replaceChildren()
-   for(const p of providers.filter(p=>Object.hasOwn(names,p))){
-    const label=document.createElement('label'),input=document.createElement('input')
-    label.className='ai-option';input.type='checkbox';input.value=p;input.checked=selected.has(p)
-    label.append(input,document.createTextNode(names[p]));el('services').append(label)
-   }
-   el('select-wrap').hidden=!el('services').children.length
-   el('provider-status').textContent=el('services').children.length?'':E[5]
-   if(!el('services').children.length)el('cloze').checked=true
-  }catch{if(lifetime.aborted)return;el('provider-status').textContent=L[17];el('retry').hidden=false;el('cloze').checked=true}
+   availableProviders=providers.filter(p=>Object.hasOwn(names,p))
+   el('services').textContent=availableProviders.map(p=>names[p]).join(' · ')
+   el('select-wrap').hidden=!availableProviders.length
+   el('provider-status').textContent=availableProviders.length?'':E[5]
+   if(!availableProviders.length)el('cloze').checked=true
+  }catch{if(lifetime.aborted)return;el('provider-status').textContent=L[17];el('select-wrap').hidden=true;el('services').textContent='';el('retry').hidden=false;el('cloze').checked=true}
  }
  el('retry').onclick=loadProviders
- el('select-all').onchange=e=>el('services').querySelectorAll('input').forEach(x=>x.checked=e.target.checked)
- el('services').onchange=()=>{const all=el('services').querySelectorAll('input'),picked=el('services').querySelectorAll(':checked').length;el('select-all').checked=picked===all.length;el('select-all').indeterminate=picked>0&&picked<all.length}
  void loadProviders()
  try{
   if(uid){
@@ -237,7 +231,7 @@ export async function mount(host,commit,lifetime,options={}){
    return g.passages.filter(text=>text.length>=15).map(text=>({text,section:g.title.length<=65?g.title:L[2]+' '+(Number(x.value)+1)}))
   })
   let useLocal=el('local').checked;const useCloze=el('cloze').checked
-  const providers=Array.from(el('services').querySelectorAll(':checked'),x=>x.value)
+  const providers=el('select-all').checked?[...availableProviders]:[]
   if(!groups.length)return error(15)
   if(!work.length||!(useLocal||useCloze||providers.length))return error(27)
   if(!valid())return error(21)
@@ -264,7 +258,7 @@ export async function mount(host,commit,lifetime,options={}){
       cards=checked({cards:data.cards},text);last=names[data.provider]
      }catch(e){
       failure=e.status===429?16:e.status===422?18:17
-      if(e.status===429||e.status===401||e.status===503)providers.length=0
+      if(e.status===429||e.status===401)providers.length=0
      }
     }
     signal.throwIfAborted()
@@ -280,7 +274,7 @@ export async function mount(host,commit,lifetime,options={}){
     if(!cards.length&&!providers.length&&!useCloze&&!useLocal)break
     await new Promise(resolve=>setTimeout(resolve,0))
    }
-   if(failure||skipped)error(failure||18)
+   if(skipped)error(failure||18)
    if(i===work.length&&!skipped)info(i+' / '+work.length+' · '+(last||L[37]))
   }catch{if(!signal.aborted)error(17)}
   finally{job=null;lock(false);render();await persist()}
