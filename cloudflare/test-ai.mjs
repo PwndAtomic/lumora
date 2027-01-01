@@ -94,3 +94,24 @@ const before=seen.length
 await assert.rejects(req({...body,providers:['naga']}),/429/)
 assert.equal(seen.length,before)
 console.log('Additional provider opt-in, free selection, fallback and atomic budgets passed')
+
+// Tolerate only a complete JSON envelope; still require exact evidence and schema.
+assert.equal(checked('  '+String.fromCharCode(96).repeat(3)+'json\n'+JSON.stringify({cards:[card]})+'\n'+String.fromCharCode(96).repeat(3),text).length,1)
+assert.equal(checked('<think>analysis</think>'+JSON.stringify({cards:[card]}),text).length,1)
+assert.equal(checked('not valid JSON',text).length,0)
+assert.equal(checked(JSON.stringify({cards:[{...card,quote:'made up'}]}),text).length,0)
+// A per-model ModelScope limit must not disable every other model.
+env.MODELSCOPE_FREE_MODELS='Qwen/limited,Qwen/second-free'
+const scopeCalls=[]
+globalThis.fetch=async(url,opts)=>{
+ assert.ok(url.includes('modelscope'))
+ const model=JSON.parse(opts.body).model
+ scopeCalls.push(model)
+ return model==='Qwen/limited'?new Response('',{status:429}):goodReply()
+}
+assert.equal((await req({...body,providers:['modelscope']},'','scope-user')).provider,'modelscope')
+assert.deepEqual(scopeCalls,['Qwen/limited','Qwen/second-free'])
+scopeCalls.length=0
+assert.equal((await req({...body,providers:['modelscope']},'','scope-user')).provider,'modelscope')
+assert.deepEqual(scopeCalls,['Qwen/second-free'])
+console.log('JSON envelope handling and ModelScope model-specific fallback passed')
