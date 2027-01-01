@@ -4,7 +4,7 @@
 
 A modern, minimalist flashcard study app inspired by Quizlet. Zero dependencies, runs fully in the browser, data is stored locally.
 
-**Live:** https://pwndatomic.github.io/lumora/
+**Live:** https://uselumora.pages.dev/ (Cloudflare Pages). The GitHub Pages version remains available for existing links and local study data.
 
 ## Features
 - Create, edit, duplicate, delete, import and export sets (JSON)
@@ -30,3 +30,6 @@ Sets and history are held in browser localStorage. Browsers can clear local stor
 
 ## Anatomy integration
 Open `#/anatomy` for the integrated anatomy course: chapter decks, easy/hard study modes, flashcards and multiple-choice quizzes. Lumora saves the session and study statistics locally. Anatavio hosts only the interactive full-detail 3D viewport in an iframe; a card's answer can open the corresponding model directly in the atlas. The bundled public course data allows text practice when the atlas is unavailable, and the live atlas supplies updated model mappings and course cards.
+
+## Cloudflare accounts
+Lumora uses its existing Cloudflare Pages project `uselumora` and a private D1 database `lumora-state` for usernames, secure password verifiers, sessions and study progress. Registration, sign-in and sign-out require no email or external account provider. The database and API are not a separate public site. The Cloudflare deploy provisions the D1 database using repository secrets `CLOUDFLARE_API_TOKEN` (Pages Edit + D1 Edit) and `CLOUDFLARE_ACCOUNT_ID`, applies the idempotent schema and verifies the live binding. The database is in the EU when newly provisioned. Old local accounts and data remain on their original browser and can be imported into an online account. No email password reset is configured; keep your password safe.

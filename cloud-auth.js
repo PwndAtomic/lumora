@@ -1,79 +1,64 @@
-/* Lumora cloud accounts: Supabase Auth + row-level protected progress.
- * Public key only. Passwords are handled by Supabase and never stored here.
+/* Lumora cloud accounts: Cloudflare Pages Functions + private D1.
+ * Passwords are derived in the browser with PBKDF2 before sending a verifier.
  * Local storage is an offline cache; database revisions prevent stale writes.
  */
 (()=>{
  const cfg=window.LUMORA_AUTH||{}, rawGet=Storage.prototype.getItem,rawSet=Storage.prototype.setItem,rawRemove=Storage.prototype.removeItem;
  const get=k=>rawGet.call(localStorage,k),set=(k,v)=>rawSet.call(localStorage,k,v),del=k=>rawRemove.call(localStorage,k);
  const parse=(raw,fallback=null)=>{try{return raw?JSON.parse(raw):fallback}catch{return fallback}};
- const AUTH='lumora.cloud.session.v1', META='lumora.cloud.meta.v1.', CACHE='lumora.v1.cloud.', LIMIT=2800000;
+ const AUTH='lumora.cloud.session.v2', META='lumora.cloud.meta.v1.', CACHE='lumora.v1.cloud.', LIMIT=1550000;
  const validState=v=>!!v&&typeof v==='object'&&!Array.isArray(v)&&Array.isArray(v.sets)&&v.days&&typeof v.days==='object'&&!Array.isArray(v.days);
  const uuid=v=>typeof v==='string'&&/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(v);
- const jwtPayload=s=>{try{return JSON.parse(atob(s.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))}catch{return null}};
- let endpoint='',key='';
- try{const u=new URL(String(cfg.url||''));const k=String(cfg.publishableKey||'');
-  if(u.protocol==='https:'&&u.pathname==='/'&&!u.username&&!u.password&&!u.search&&!u.hash&&(k.startsWith('sb_publishable_')||jwtPayload(k)?.role==='anon')){endpoint=u.origin;key=k}
- }catch{}
- const enabled=!!(endpoint&&key);
- const validSession=s=>s&&uuid(s.user?.id)&&typeof s.access_token==='string'&&typeof s.refresh_token==='string';
+ const allowed=new Set(['https://uselumora.pages.dev']);
+ let endpoint='';
+ try{const u=new URL(String(cfg.url||''));if(allowed.has(u.origin)&&u.pathname==='/'&&!u.username&&!u.password&&!u.search&&!u.hash)endpoint=u.origin}catch{}
+ const enabled=!!endpoint;
+ const validSession=s=>s&&uuid(s.user?.id)&&typeof s.access_token==='string'&&/^[0-9a-f]{64}$/.test(s.access_token);
  function readSession(){const s=parse(get(AUTH));return validSession(s)&&s.project===endpoint?s:null}
- function remember(r,fallbackUser){
-  const s={project:endpoint,access_token:r.access_token,refresh_token:r.refresh_token,expires_at:Number(r.expires_at)||Math.floor(Date.now()/1000)+(Number(r.expires_in)||3600),user:r.user||fallbackUser};
-  if(!validSession(s))throw Error('Authentication response is incomplete');
+ function remember(r){
+  const s={project:endpoint,access_token:r.access_token,expires_at:Number(r.expires_at),user:r.user};
+  if(!validSession(s)||!Number.isFinite(s.expires_at))throw Error('Authentication response is incomplete');
   set(AUTH,JSON.stringify(s));return s
  }
  class ApiError extends Error{constructor(status,message){super(message);this.status=status}}
- async function request(path,{method='GET',body,token,headers={}}={}){
-  if(!enabled)throw Error('Cloud accounts are not configured');
-  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
+ async function request(path,{method='GET',body,token}={}){
+  if(!enabled)throw Error('Cloud accounts are not connected');
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
   try{
-   const r=await fetch(endpoint+path,{method,signal:controller.signal,credentials:'omit',cache:'no-store',headers:{apikey:key,...(body===undefined?{}:{'Content-Type':'application/json'}),...(token?{Authorization:'Bearer '+token}:{}),...headers},...(body===undefined?{}:{body:JSON.stringify(body)})});
+   const r=await fetch(endpoint+path,{method,signal:controller.signal,credentials:'omit',cache:'no-store',headers:{...(body===undefined?{}:{'Content-Type':'application/json'}),...(token?{Authorization:'Bearer '+token}:{})},...(body===undefined?{}:{body:JSON.stringify(body)})});
    const t=await r.text(),d=parse(t,t);
-   if(!r.ok)throw new ApiError(r.status,(typeof d==='object'&&(d.msg||d.message||d.error_description||d.error))||('Server returned '+r.status));
+   if(!r.ok)throw new ApiError(r.status,(typeof d==='object'&&(d?.error||d?.message))||('Server returned '+r.status));
    return d
   }finally{clearTimeout(timer)}
  }
- let refreshInFlight=null;
- async function session(force=false){
-  let s=readSession();if(!s)throw new ApiError(401,'Please sign in again');
-  if(!force&&s.expires_at>Date.now()/1000+60)return s;
-  if(refreshInFlight)return refreshInFlight;
-  const refresh=async()=>{
-   const current=readSession();if(!current)throw new ApiError(401,'Please sign in again');
-   if(current.access_token!==s.access_token&&current.expires_at>Date.now()/1000+60)return current;
-   const r=await request('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:current.refresh_token}});
-   // A concurrent sign-out must not resurrect a session.
-   if(readSession()?.user.id!==current.user.id)throw new ApiError(401,'Signed out');
-   return remember(r,current.user)
-  };
-  refreshInFlight=(navigator.locks?.request('lumora-cloud-session',refresh)||refresh()).finally(()=>refreshInFlight=null);
-  return refreshInFlight
- }
  async function authed(path,opts={}){
-  const initial=await session();try{return await request(path,{...opts,token:initial.access_token})}
-  catch(e){if(e.status!==401)throw e;const next=await session(true);if(next.user.id!==initial.user.id)throw new ApiError(401,'Account changed');return request(path,{...opts,token:next.access_token})}
+  const s=readSession();if(!s||s.expires_at<=Date.now()/1000)throw new ApiError(401,'Please sign in again');
+  return request(path,{...opts,token:s.access_token})
  }
- const redirect=()=>location.origin+location.pathname;
- async function signIn(email,password){const r=await request('/auth/v1/token?grant_type=password',{method:'POST',body:{email,password}});return remember(r)}
- async function signUp(email,password,name){const r=await request('/auth/v1/signup?redirect_to='+encodeURIComponent(redirect()),{method:'POST',body:{email,password,data:{name}}});return r?.access_token?remember(r):null}
- async function recover(email){await request('/auth/v1/recover?redirect_to='+encodeURIComponent(redirect()),{method:'POST',body:{email}})}
- async function changePassword(password){await authed('/auth/v1/user',{method:'PUT',body:{password}})}
- async function restore(){
-  // Supabase's client-only confirmation/recovery redirect uses a URL fragment.
-  // Never leave credentials in the shareable Lumora URL.
-  const hash=new URLSearchParams(location.hash.slice(1)),access=hash.get('access_token'),refresh=hash.get('refresh_token'),error=hash.get('error_description');
-  if(access||refresh||error){
-   history.replaceState(null,'',location.pathname+location.search+'#/');
-   if(error)throw Error(error);
-   if(!access||!refresh)throw Error('Confirmation link is incomplete');
-   const user=await request('/auth/v1/user',{token:access});const s=remember({access_token:access,refresh_token:refresh,expires_in:hash.get('expires_in'),user});
-   return {session:s,recovery:hash.get('type')==='recovery'}
-  }
-  return {session:readSession(),recovery:false}
+ const enc=new TextEncoder(),hex=b=>Array.from(new Uint8Array(b),n=>n.toString(16).padStart(2,'0')).join('');
+ const normalize=s=>String(s||'').trim().toLowerCase();
+ async function verifier(password,salt){
+  if(!/^[0-9a-f]{32}$/.test(salt))throw Error('Invalid server response');
+  const key=await crypto.subtle.importKey('raw',enc(password),'PBKDF2',false,['deriveBits']);
+  const saltBytes=Uint8Array.from(salt.match(/../g),x=>parseInt(x,16));
+  return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:saltBytes,iterations:600000},key,256));
  }
- async function signOut(){
-  try{if(readSession())await authed('/auth/v1/logout?scope=local',{method:'POST'})}catch{}finally{del(AUTH)}
+ async function signIn(username,password){
+  username=normalize(username);
+  const challenge=await request('/api/auth/challenge',{method:'POST',body:{username}});
+  if(challenge?.iterations!==600000)throw Error('Account server is not ready');
+  const proof=await verifier(password,challenge.salt);
+  return remember(await request('/api/auth/login',{method:'POST',body:{username,verifier:proof}}))
  }
+ async function signUp(username,password){
+  username=normalize(username);
+  if(!/^[a-z0-9][a-z0-9_.-]{2,31}$/.test(username))throw Error('Username: 3–32 letters or numbers, . _ -');
+  if(password.length<8||password.length>256)throw Error('Use a password of 8–256 characters');
+  const salt=hex(crypto.getRandomValues(new Uint8Array(16))),proof=await verifier(password,salt);
+  return remember(await request('/api/auth/register',{method:'POST',body:{username,salt,verifier:proof}}))
+ }
+ async function restore(){return {session:readSession(),recovery:false}}
+ async function signOut(){try{if(readSession())await authed('/api/auth/logout',{method:'POST'})}catch{}finally{del(AUTH)}}
  const safeKeys=o=>Object.keys(o||{}).filter(k=>!['__proto__','prototype','constructor'].includes(k));
  const eq=(a,b)=>a===b||JSON.stringify(a)===JSON.stringify(b);
  const isObject=o=>o&&typeof o==='object'&&!Array.isArray(o);
@@ -120,8 +105,7 @@
   return {data,omitted}
  }
  function preserveLocalImages(remote,local,omitted){if(!remote||!local?.imgs||!omitted?.length)return remote;const ids=new Set((remote.sets||[]).flatMap(s=>(s.cards||[]).map(c=>c.id)));const out={...remote,imgs:{...(remote.imgs||{})}};for(const id of omitted)if(ids.has(id)&&typeof local.imgs[id]==='string'&&!out.imgs[id])out.imgs[id]=local.imgs[id];return out}
- const ownRow=id=>'/rest/v1/lumora_state?user_id=eq.'+encodeURIComponent(id);
- async function pull(id){const rows=await authed(ownRow(id)+'&select=state,revision');const r=Array.isArray(rows)?rows[0]:null;if(r&&!validState(r.state))throw Error('Invalid cloud study data. No changes were made.');return r}
+ async function pull(id){const r=await authed('/api/state');if(r&&!validState(r.state))throw Error('Invalid cloud study data. No changes were made.');return r}
  function meta(id){return parse(get(META+id),{})}
  function saveMeta(id,m){set(META+id,JSON.stringify(m))}
  async function prepare(s,migration){
@@ -168,10 +152,7 @@
    status('Syncing…',true);
    try{
     const out=payload(state),rev=Number(m.revision)||0;
-    let rows;
-    if(rev===0)rows=await authed('/rest/v1/lumora_state',{method:'POST',body:{user_id:id,state:out.data,revision:1},headers:{Prefer:'return=representation'}});
-    else rows=await authed(ownRow(id)+'&revision=eq.'+rev,{method:'PATCH',body:{state:out.data,revision:rev+1},headers:{Prefer:'return=representation'}});
-    const result=Array.isArray(rows)?rows[0]:null;
+    const result=await authed('/api/state',{method:'PUT',body:{state:out.data,expectedRevision:rev}});
     if(!result)throw new ApiError(409,'Cloud state changed');
     await baseline(id,{revision:result.revision,state:out.data});
     const again=get(cache)!==raw;saveMeta(id,{revision:Number(result.revision),dirty:again,omitted:out.omitted});
@@ -196,5 +177,5 @@
   if(prepared.pending)schedule(100);
   return sync
  }
- window.LumoraCloud={enabled,signIn,signUp,recover,changePassword,restore,signOut,prepare,startSync};
+ window.LumoraCloud={enabled,signIn,signUp,restore,signOut,prepare,startSync};
 })();

@@ -1,9 +1,4 @@
-name: Deploy to Cloudflare Pages
-
-# Optional second home for Lumora next to GitHub Pages. It does nothing until the repository secrets
-# CLOUDFLARE_API_TOKEN (template "Edit Cloudflare Workers" plus permission Cloudflare Pages: Edit) and CLOUDFLARE_ACCOUNT_ID exist.
-# Lumora is a plain static site (no build step). GitHub Pages keeps working as before.
-# The site address is https://<PROJECT>.pages.dev, so https://uselumora.pages.dev.
+name: Deploy Lumora and its Cloudflare database
 
 on:
   push:
@@ -23,27 +18,48 @@ jobs:
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      PROJECT: uselumora
     steps:
-      - name: Check the Cloudflare secrets
-        id: cf
-        run: |
-          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
-            echo "ready=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "Cloudflare secrets are not set: skipping the deploy."
-          fi
       - uses: actions/checkout@v4
-        if: steps.cf.outputs.ready == 'true'
-      - name: Collect the site files
-        if: steps.cf.outputs.ready == 'true'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify the existing Pages project and provision the D1 database
+        id: provision
+        run: python3 cloudflare/provision.py
+      - name: Apply the private database schema
+        run: npx --yes wrangler@4 d1 execute DB --remote --file=cloudflare/schema.sql --config wrangler.jsonc
+      - name: Collect Lumora site files
+        env:
+          SITE_URL: ${{ steps.provision.outputs.url }}
         run: |
           mkdir -p dist
-          cp -r index.html *.js *.css *.json *.svg *.webmanifest _headers dist/
-      - name: Create the Pages project if it does not exist yet
-        if: steps.cf.outputs.ready == 'true'
-        run: npx --yes wrangler@3 pages project create "$PROJECT" --production-branch=main || echo "Project exists already."
-      - name: Deploy
-        if: steps.cf.outputs.ready == 'true'
-        run: npx --yes wrangler@3 pages deploy dist --project-name="$PROJECT" --branch=main
+          cp index.html *.js *.css *.json *.svg *.webmanifest _headers dist/
+          cp cloudflare/_routes.json dist/_routes.json
+          python3 - <<'PY'
+          import json, os, pathlib
+          url=os.environ["SITE_URL"]
+          pathlib.Path("dist/auth-config.js").write_text("window.LUMORA_AUTH = " + json.dumps({"url":url}) + ";\n")
+          p=pathlib.Path("dist/index.html")
+          html=p.read_text()
+          if 'rel="canonical"' not in html and "rel='canonical'" not in html:
+              html=html.replace('</head>', '<link rel="canonical" href="'+url+'/"></head>')
+          p.write_text(html)
+          PY
+      - name: Publish Lumora to the existing Pages project
+        env:
+          PROJECT: ${{ steps.provision.outputs.project }}
+          BRANCH: ${{ steps.provision.outputs.branch }}
+        run: npx --yes wrangler@4 pages deploy dist --project-name="$PROJECT" --branch="$BRANCH" --commit-dirty=true
+      - name: Verify the published D1 binding
+        env:
+          SITE_URL: ${{ steps.provision.outputs.url }}
+        run: |
+          for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            if curl -fsS --max-time 10 "$SITE_URL/api/health?build=$GITHUB_SHA&attempt=$attempt" > /tmp/lumora-health.json && python3 -c 'import json; d=json.load(open("/tmp/lumora-health.json")); assert d.get("ok") and d.get("service")=="lumora-d1"'; then
+              echo "Lumora and its D1 database are online at $SITE_URL" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::Lumora was uploaded, but the live D1 binding could not be verified."
+          exit 1

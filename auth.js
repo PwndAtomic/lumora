@@ -1,4 +1,4 @@
-/* Local accounts remain available offline; cloud sessions use Supabase Auth. */
+/* Simple server accounts on Cloudflare. Legacy device accounts remain available to migrate progress. */
 (()=>{
  const K='lumora.v1',UK='lumora.users',SK='lumora.session',CHOICE='lumora.auth.openCloud';
  const $=(s,e=document)=>e.querySelector(s), cloud=window.LumoraCloud,configured=!!cloud?.enabled;
@@ -38,9 +38,9 @@
   };
   chip.append(av,nm);
   if(prepared){chip.append(status);sync=cloud.startSync(prepared,s=>{last=s;status.textContent=s.text;status.title=s.conflict?'Click to reload and merge device changes':'Click to sync now';status.dataset.pending=String(s.pending)});status.onclick=()=>last?.conflict?location.reload():sync.flush()}
-  else if(configured&&key!=='guest'){const btn=document.createElement('button');btn.className='btn ghost';btn.textContent='Connect cloud';btn.onclick=chooseCloud;chip.append(btn)}
+  else if(configured&&key!=='guest'){const btn=document.createElement('button');btn.className='btn ghost';btn.textContent='Online account';btn.onclick=chooseCloud;chip.append(btn)}
   chip.append(out);$('header').insertBefore(chip,$('#th'));
-  const sc=document.createElement('script');sc.src='app.js?v=20270101c';document.body.append(sc)
+  const sc=document.createElement('script');sc.src='app.js?v=20270101e';document.body.append(sc)
  }
  function panel(content){
   const before=$('.auth');if(before)before.remove();
@@ -48,31 +48,25 @@
  }
  function finish(o,key,label,prepared){o.remove();boot(key,label,prepared)}
  const directStudy=/^#\/(?:anatomy|atlas-quiz|atlas-flash)(?:\?|$)/.test(location.hash);
- const accountName=s=>String(s.user?.user_metadata?.name||s.user?.email?.split('@')[0]||'Cloud account').slice(0,80);
+ const accountName=s=>String(s.user?.username||s.user?.user_metadata?.name||'Account').slice(0,80);
  async function enterCloud(o,s){const p=await cloud.prepare(s,oldData());sessionStorage.removeItem(CHOICE);finish(o,'cloud',accountName(s),p)}
  function errorText(o,message,good=false){const el=$('.autherr',o);if(!el)return;el.textContent=message||'';el.classList.toggle('authsuccess',good)}
  async function switchLocal(o){if(configured)await cloud.signOut();sessionStorage.removeItem(CHOICE);deviceGate()}
  function cloudGate(initial=''){
-  const o=panel(`<form class="authcard"><img src="favicon.svg" alt="" width="56" height="56"><h2>Welcome to Lumora</h2><p class="muted">Your cloud account keeps flashcards and study progress available across devices.</p><div class="tabs"><button type="button" data-m="in" class="on">Sign in</button><button type="button" data-m="up">Create account</button></div><input class="input" type="email" name="email" placeholder="Email address" aria-label="Email address" required autocomplete="email"><input class="input" name="name" placeholder="Display name (optional)" aria-label="Display name" autocomplete="nickname" hidden><input class="input" name="pw" type="password" placeholder="Password" aria-label="Password" required autocomplete="current-password"><input class="input" name="pw2" type="password" placeholder="Repeat password" aria-label="Repeat password" autocomplete="new-password" hidden><button type="button" class="btn ghost recover">Forgot password?</button><p class="autherr" role="status" aria-live="polite"></p><button class="btn primary" type="submit">Sign in</button><button type="button" class="btn ghost guest">Continue as guest</button><button type="button" class="btn ghost local">Use an existing device-only account</button><small class="muted">Cloud accounts use verified email. Device-only accounts remain available separately.</small></form>`);
-  const f=$('form',o),email=f.elements.email,name=f.elements.name,pw=f.elements.pw,pw2=f.elements.pw2,go=$('[type=submit]',o);let mode='in';
+  const o=panel(`<form class="authcard"><img src="favicon.svg" alt="" width="56" height="56"><h2>Welcome to Lumora</h2><p class="muted">Sign in to keep your study progress on any device.</p><div class="tabs"><button type="button" data-m="in" class="on">Sign in</button><button type="button" data-m="up">Create account</button></div><input class="input" name="user" placeholder="Username" aria-label="Username" required autocomplete="username" minlength="3" maxlength="32"><input class="input" name="pw" type="password" placeholder="Password" aria-label="Password" required autocomplete="current-password" maxlength="256"><p class="autherr" role="status" aria-live="polite"></p><button class="btn primary" type="submit">Sign in</button><button type="button" class="btn ghost guest">Continue as guest</button>${Object.keys(users()).length?'<button type="button" class="btn ghost local">Existing local account</button>':''}</form>`);
+  const f=$('form',o),user=f.elements.user,pw=f.elements.pw,go=$('[type=submit]',o);let mode='in';
   const msg=(m,good=false)=>errorText(o,m,good);msg(initial);
-  o.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;o.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));name.hidden=pw2.hidden=mode==='in';pw2.required=mode==='up';go.textContent=mode==='in'?'Sign in':'Create account';pw.autocomplete=mode==='in'?'current-password':'new-password';$('.recover',o).hidden=mode==='up';msg('')});
+  o.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;o.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));go.textContent=mode==='in'?'Sign in':'Create account';pw.autocomplete=mode==='in'?'current-password':'new-password';msg('')});
   $('.guest',o).onclick=async()=>{await cloud.signOut();sessionStorage.removeItem(CHOICE);finish(o,'guest','Guest')};
-  $('.local',o).onclick=()=>switchLocal(o);
-  $('.recover',o).onclick=async()=>{if(!email.value.trim()||!email.checkValidity()){msg('Enter your email address first.');email.focus();return}try{await cloud.recover(email.value.trim());msg('If this email has an account, a password reset link is on its way.',true)}catch(e){msg(e.message||'Could not request password reset')}};
+  const local=$('.local',o);if(local)local.onclick=()=>switchLocal(o);
   f.onsubmit=async e=>{e.preventDefault();msg('');go.disabled=true;try{
    if(mode==='up'&&pw.value.length<8){msg('Use a password of at least 8 characters.');return}
-   if(mode==='up'&&pw.value!==pw2.value){msg('Passwords do not match.');return}
-   const s=mode==='up'?await cloud.signUp(email.value.trim(),pw.value,name.value.trim()||email.value.split('@')[0]):await cloud.signIn(email.value.trim(),pw.value);
-   if(!s){msg('Check your email to confirm your new account, then sign in.',true);return}
+   const username=user.value.trim();
+   const s=mode==='up'?await cloud.signUp(username,pw.value):await cloud.signIn(username,pw.value);
    await enterCloud(o,s)
-  }catch(e){msg(e.message||'Cloud login failed. Your local study data is unchanged.')}finally{go.disabled=false}};
-  email.focus()
- }
- function passwordGate(s){
-  const o=panel(`<form class="authcard"><h2>Choose a new password</h2><input class="input" name="pw" type="password" aria-label="New password" placeholder="New password" autocomplete="new-password" required minlength="8"><input class="input" name="pw2" type="password" aria-label="Repeat password" placeholder="Repeat password" autocomplete="new-password" required minlength="8"><p class="autherr" role="status"></p><button type="submit" class="btn primary">Save password</button><button type="button" class="btn ghost cancel">Cancel</button></form>`);
-  const f=$('form',o),p=f.elements.pw,p2=f.elements.pw2,go=$('[type=submit]',o);$('.cancel',o).onclick=async()=>{await cloud.signOut();cloudGate()};
-  f.onsubmit=async e=>{e.preventDefault();if(p.value!==p2.value){errorText(o,'Passwords do not match.');return}go.disabled=true;try{await cloud.changePassword(p.value);await enterCloud(o,s)}catch(e){errorText(o,e.message||'Could not save your password')}finally{go.disabled=false}}
+  }catch(e){msg(e.message||'Could not sign in. Your local study data is unchanged.')}finally{go.disabled=false}};
+  if(firstDeviceAccount&&firstDeviceAccount!=='guest'&&!firstDeviceAccount.startsWith('cloud:'))user.value=firstDeviceAccount;
+  user.focus()
  }
  function deviceGate(initial=''){
   const o=panel(`<form class="authcard"><img src="favicon.svg" alt="" width="56" height="56"><h2>Welcome to Lumora</h2><p class="muted">Sign in to your existing device-only account. Progress remains on this device.</p><div class="tabs"><button type="button" data-m="in" class="on">Sign in</button><button type="button" data-m="up">Create local account</button></div><input class="input" name="user" aria-label="Username" placeholder="Username" autocomplete="username"><input class="input" name="pw" type="password" aria-label="Password" placeholder="Password" autocomplete="current-password"><input class="input" name="pw2" type="password" aria-label="Repeat password" placeholder="Repeat password" autocomplete="new-password" hidden><p class="autherr" role="status" aria-live="polite"></p><button class="btn primary" type="submit">Sign in</button><button type="button" class="btn ghost guest">Continue as guest</button>${configured?'<button type="button" class="btn ghost cloud">Use cloud account</button>':''}<small class="muted">${configured?'Local accounts are separate from cloud accounts. Existing data can be imported when you create the cloud account.':'Cloud accounts are not connected yet. Device accounts and progress are local only.'}</small></form>`);
@@ -101,7 +95,6 @@
    try{
     const r=await cloud.restore();
     if(r.session){
-     if(r.recovery){passwordGate(r.session);return}
      const o=panel('<div class="authcard"><h2>Opening your account…</h2><p class="muted">Loading cloud progress, or your offline copy.</p></div>');
      try{await enterCloud(o,r.session);return}catch(e){o.remove();cloudGate(e.message||'Could not open the cloud account');return}
     }
