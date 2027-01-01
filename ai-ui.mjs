@@ -1,6 +1,6 @@
 import {prompt,schema,checked,good,unique,cloze} from './ai-core.mjs'
 import {readFile,split} from './ai-files.mjs'
-const names={cloudflare:'Cloudflare Workers AI',groq:'Groq',pollinations:'Pollinations',zai:'Z.ai',openrouter:'OpenRouter (free)'}
+const names={cloudflare:'Cloudflare Workers AI',groq:'Groq',pollinations:'Pollinations',zai:'Z.ai',openrouter:'OpenRouter (free)',requesty:'Requesty',naga:'NagaAI',clod:'CLōD',modelscope:'ModelScope',axforge:'AxForge'}
 const hash=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))).slice(0,16),x=>x.toString(16).padStart(2,'0')).join('')
 const settings=lang=>({expectedOutputs:[{type:'text',languages:[lang.split('-')[0]]}]})
 async function ready(lang){
